@@ -1,6 +1,6 @@
 # Cost Module (Nera)
 
-Read this file first in every session, then `docs/PATTERNS.md`, `DESIGN.md` and the newest entries of `SESSIONS.md`. Everyone on the team (Abdul, Salma, any AI tool) works the same way.
+Read this file first in every session, then `docs/PATTERNS.md`, `docs/FIGMA.md` (before any Figma work), `DESIGN.md` and the newest entries of `SESSIONS.md`. Everyone on the team (Abdul, Salma, any AI tool) works the same way.
 
 ## What this is
 Cost Module is a Nera product built on the **same design system, shell, rules and patterns as Nera PMO**. It must look and behave exactly like PMO; only the modules (from the PRD / RSD) are new. When a question is not answered here, do what PMO does.
@@ -31,6 +31,7 @@ Cost Module is a Nera product built on the **same design system, shell, rules an
 - Design system: Figma "Design System - NERA". Cost components live only on its page **💰 Cost Component**; never change anything else in Nera (variables, styles, other pages).
 - Screens: Figma file **Cost Module**, same page structure as PMO SYSTEM (Cover, Final Designs, one page per module; per feature the empty state first, then the screen, then every popup, drawer, open dropdown and toast beside it).
 - Code and Figma must match: same component names, same texts, same states.
+- Full Figma working rules (Nera read-only except 💰 Cost Component, tokens and Space variables only, atomic tiers, naming, page layout, publish / accept updates, safety checks): `docs/FIGMA.md`.
 
 ## How we work together (Abdul + Salma)
 - **No pull requests and no waiting for review (Abdul, 2026-12-08).** Work on `main`: `git pull` before you start, work in small steps, run `npm run build`, then commit and push to `main` yourself. Lovable shows `main`, so the preview updates on its own. If a tool opened a branch or PR anyway, merge it into `main` yourself as soon as the build passes.
