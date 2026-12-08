@@ -1,0 +1,39 @@
+# Cost Module (Nera)
+
+Read this file first in every session, then `docs/PATTERNS.md`, `DESIGN.md` and the newest entries of `SESSIONS.md`. Everyone on the team (Abdul, Salma, any AI tool) works the same way.
+
+## What this is
+Cost Module is a Nera product built on the **same design system, shell, rules and patterns as Nera PMO**. It must look and behave exactly like PMO; only the modules (from the PRD / RSD) are new. When a question is not answered here, do what PMO does.
+
+- Stack: TanStack Start (React 19 + TypeScript), TanStack Router (file routes in `src/routes/`), Tailwind CSS v4 + shadcn/ui (restyled to DS02), sonner toasts, Poppins.
+- Connected to Lovable: pushes to `main` sync to the Lovable project and its preview. Keep `main` working (see `AGENTS.md`, Lovable block).
+- Product spec: `docs/PRD/` (add the PRD / RSD there when it arrives). Build only what it says; ask when it is unclear.
+
+## Design system (DS02, from PMO)
+- Tokens live only in `src/styles.css` (CSS variables, Light + Dark, dark is default). Never write hex / rgb / arbitrary colors or font sizes in components: use the Tailwind classes that map to the tokens (`bg-background`, `text-muted-foreground`, `bg-accent`, `border-border`, `bg-rag-red`...). A new color = a new token in `styles.css`, in both modes.
+- Full reference: `DESIGN.md` (shared rules: toolbar, filter drawer, modal vs drawer, dates, buttons, badges, empty states, confirmation and standard popups, forms, tables with row actions and pagination, charts) and `DS02/DESIGN.md` (scales and changelog).
+- Components: `src/components/ui/*` (DS02 shadcn), `src/components/ds/*` (PageShell, PageToolbar, EmptyState, ScrollableTabs, PageActionsSlot), plus `PageHeader`, `TableRowActions` (+ `StatusPill`), `StyledTable`, `TablePagination`, `ConfirmDeleteDialog`, `KpiCard`, `Pill`. Reuse them; never build a second version of something that exists.
+- Icons: only through `src/lib/icons.tsx` (Solar / Iconsax mapped names). Add a new icon there, never import an icon library directly in a page.
+- Shell: `AppSidebar` (token-driven, two levels max: page + sub-pages as `?tab=`), `AppTopbar` (Nera logo, notifications, empty-state preview wand, Light / Dark switch, user menu). New modules are added to the sidebar `items` list and to `MODULES` in `components/ds/PageShell.tsx`.
+
+## Rules every change follows
+1. **Same as PMO.** Before building anything, check how PMO does the same thing (pattern list: `docs/PATTERNS.md`). Same layout, spacing, wording style, popups, empty states and behaviors.
+2. **Every list, table, chart and section has an empty state** (shared `EmptyState`, an entry in `src/lib/empty-states.ts`) so the topbar wand can preview it.
+3. **Popups:** confirmation popups use `ui/confirm-dialog`; forms use the standard popup (`ui/form-dialog`) or a side drawer per the Modal vs Drawer rule in `DESIGN.md`. Destructive actions always confirm.
+4. **Tables:** `StyledTable` + `TableRowActions` (round Edit / Delete, red trash) + `TablePagination`; filters through `PageToolbar` (search + filter drawer + primary CTA).
+5. **Dates** follow the Date Display Standard in `DESIGN.md` (`src/lib/date-format.ts`).
+6. **Text:** sentence case, no ALL CAPS labels, English only (the product is LTR only; no RTL work).
+7. **No branding other than Nera / TeamSmart / SANS**; no vendor names in the UI.
+8. **Keep it small:** comments only when the why is not obvious; no dead code or unused files.
+9. **Check before done:** `npm run build` passes, the page is checked in the browser in Dark and Light, and the empty state is checked with the wand.
+
+## Figma (the design source)
+- Design system: Figma "Design System - NERA". Cost components live only on its page **💰 Cost Component**; never change anything else in Nera (variables, styles, other pages).
+- Screens: Figma file **Cost Module**, same page structure as PMO SYSTEM (Cover, Final Designs, one page per module; per feature the empty state first, then the screen, then every popup, drawer, open dropdown and toast beside it).
+- Code and Figma must match: same component names, same texts, same states.
+
+## How we work together (Abdul + Salma)
+- Pull before you start (`git pull`), work in small steps, push when a step works. Both may push to `main`; never force push or rewrite pushed history (Lovable sync).
+- Every session that changes code adds an entry at the top of `SESSIONS.md` (date, what changed, how it was verified). This is the shared memory: read it before starting.
+- A new rule or lesson that should apply from now on goes into this file or `docs/PATTERNS.md` in the same commit, so the next person's AI tool follows it.
+- Never commit secrets (`.env`, keys, tokens). Lovable manages secrets.

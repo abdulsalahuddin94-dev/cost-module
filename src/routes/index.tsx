@@ -1,15 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyRegion } from "@/lib/empty-preview";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Cost Module" }] }),
-  component: Index,
+  head: () => ({ meta: [{ title: "Dashboard · Cost Module" }] }),
+  component: Dashboard,
 });
 
-function Index() {
+function Dashboard() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-2">
-      <h1 className="text-4xl font-bold">Cost Module</h1>
-      <p className="text-muted-foreground">Coming soon</p>
-    </main>
+    <div>
+      <PageHeader title="Dashboard" />
+      {/* No Cost data model yet: the dashboard shows its empty state until the PRD defines the KPIs. */}
+      <EmptyRegion id="dashboard-overview" force>
+        {null}
+      </EmptyRegion>
+    </div>
   );
 }
