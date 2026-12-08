@@ -9,9 +9,9 @@ import { useState } from "react";
 import type { IconProps } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import sansLogo from "@/assets/sans-logo.png.asset.json";
-import teamsmartLogo from "@/assets/teamsmart-logo.png.asset.json";
-import teamsmartMark from "@/assets/teamsmart-mark.png.asset.json";
+import sansLogo from "@/assets/sans-logo.png";
+import teamsmartLogo from "@/assets/teamsmart-logo.png";
+import teamsmartMark from "@/assets/teamsmart-mark.png";
 
 /*
  * Sidebar is fully token-driven. All colors come from CSS variables defined
@@ -66,7 +66,7 @@ export function AppSidebar() {
         <div className="flex h-10 items-center justify-center">
           <Link to="/" className="flex items-center justify-center" aria-label="Home">
             <img
-              src={collapsed ? teamsmartMark.url : teamsmartLogo.url}
+              src={collapsed ? teamsmartMark : teamsmartLogo}
               alt="TeamSmart"
               className={cn("object-contain", collapsed ? "h-10 w-10" : "h-7 w-auto")}
             />
@@ -215,7 +215,7 @@ export function AppSidebar() {
       <SidebarFooter className="px-3 py-6">
         <div className="flex items-center justify-center">
           <img
-            src={sansLogo.url}
+            src={sansLogo}
             alt="SANS"
             className={cn("opacity-70", collapsed ? "h-10 w-10 object-contain" : "h-12 w-auto")}
           />

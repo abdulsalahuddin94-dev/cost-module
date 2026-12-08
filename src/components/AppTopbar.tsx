@@ -8,7 +8,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import neraLogo from "@/assets/nera-logo.png.asset.json";
+import neraLogo from "@/assets/nera-logo.png";
 
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger,
@@ -27,7 +27,7 @@ export function AppTopbar() {
       <SidebarTrigger className="text-foreground/80 hover:text-foreground" />
       <Link to="/" className="flex items-center gap-2" aria-label="Home">
         <span className="text-sm text-muted-foreground">By</span>
-        <img src={neraLogo.url} alt="nera" className="h-4 w-auto" />
+        <img src={neraLogo} alt="nera" className="h-4 w-auto" />
       </Link>
 
       <div className="ml-auto flex items-center gap-3">
