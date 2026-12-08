@@ -33,7 +33,8 @@ Cost Module is a Nera product built on the **same design system, shell, rules an
 - Code and Figma must match: same component names, same texts, same states.
 
 ## How we work together (Abdul + Salma)
-- Pull before you start (`git pull`), work in small steps, push when a step works. Both may push to `main`; never force push or rewrite pushed history (Lovable sync).
+- **No pull requests and no waiting for review (Abdul, 2026-12-08).** Work on `main`: `git pull` before you start, work in small steps, run `npm run build`, then commit and push to `main` yourself. Lovable shows `main`, so the preview updates on its own. If a tool opened a branch or PR anyway, merge it into `main` yourself as soon as the build passes.
+- Never force push or rewrite pushed history (Lovable sync). If `git push` is rejected, `git pull --rebase` (only your unpushed commits move), fix any conflict, build, push again.
 - Every session that changes code adds an entry at the top of `SESSIONS.md` (date, what changed, how it was verified). This is the shared memory: read it before starting.
 - A new rule or lesson that should apply from now on goes into this file or `docs/PATTERNS.md` in the same commit, so the next person's AI tool follows it.
 - Never commit secrets (`.env`, keys, tokens). Lovable manages secrets.
