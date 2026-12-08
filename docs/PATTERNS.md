@@ -1,0 +1,40 @@
+# Patterns and behaviors (carried over from Nera PMO)
+
+These are the behaviors PMO users already know. Cost follows them so both products feel like one system. Add a line here whenever a new pattern is agreed.
+
+## Pages and navigation
+- Sidebar has two levels only: a page and its sub-pages (sub-pages open the same route with `?tab=`). Anything deeper is in-page tabs (`ScrollableTabs`).
+- Breadcrumbs appear only from the third level (Module > Record > Page). Module roots show the plain page title; record pages show a back link or breadcrumb (`PageHeader` / `PageShell`).
+- Page header: title (and optional subtitle) on the left, page actions on the right (`PageActionsSlot`).
+- A list page = `PageToolbar` (search, Filter drawer, primary CTA "Add ...") + table + pagination.
+
+## Lists and tables
+- Row actions are round icon buttons: Edit (pencil) and Delete (red trash); extra actions follow the same shape (`TableRowActions`). Status uses `StatusPill` / badges, never colored text alone.
+- Pagination under every table that can grow (`TablePagination`).
+- Filters open in a side drawer with groups (multi-select with search for long lists), Apply / Reset in the drawer footer; active filters show as removable chips.
+- Tables keep readable widths; long text truncates with a tooltip, never wraps the row height out of shape.
+
+## Popups and drawers
+- Modal (centered) for short focused tasks and confirmations; side drawer for details, long forms and anything the user reads next to the page (rule in `DESIGN.md` > Overlays).
+- Confirmation popups: icon, title as a question ("Delete this item?"), one-line body that says what happens, Cancel + action button named after the action ("Delete", "Save", "Complete stage"). Destructive = Danger tone.
+- Saving a draft that removes items asks once with the count ("2 items have been deleted. Save to confirm..."); Cancel keeps the draft.
+- Unsaved changes: leaving asks "Discard unsaved changes?" (Keep editing / Discard).
+- Success feedback is a toast (top right) with a plain check mark.
+
+## Forms
+- Labels above fields, optional fields marked "(Optional)", required errors under the field. Dropdowns with more than 6 options get search. Radio groups only for 2 to 6 options.
+- Inline composers (add a row in place) sit above the list; editing loads the item into the composer and the add button becomes a check that applies the edit.
+- Buttons that need saved data first are disabled until the change is saved (e.g. a completion action is disabled while there are unsaved changes or an open edit).
+
+## Empty states
+- Every list, table, chart and section has its own empty state from `src/lib/empty-states.ts`, shown with `EmptyState` / `EmptyRegion` inside the data area (page title, tabs and toolbar stay). Editable areas say what to add ("No cost items yet" + CTA); read-only areas say there is nothing to review (no CTA).
+- The topbar wand previews the current page's empty states.
+
+## Data and state
+- Derived values (health, totals, progress) are calculated from the records, never stored separately, so every view agrees.
+- Demo data upgrades use a one-time version marker and stable record ids; never reset stored data the user may have edited.
+- Dates follow the Date Display Standard (`DESIGN.md`, `src/lib/date-format.ts`).
+
+## Technical notes
+- Tailwind v4 arbitrary custom properties are written `w-[var(--x)]` or `w-(--x)`; the old `w-[--x]` form compiles to nothing.
+- The app is LTR, English only.

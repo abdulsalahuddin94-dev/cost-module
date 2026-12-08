@@ -1,6 +1,8 @@
 # Cost Module
 
-Create an empty starter app called "Cost Module". React + TypeScript + Tailwind + shadcn/ui, with React Router. Only one page at "/" showing the title "Cost Module" and the text "Coming soon". No auth, no database, no extra pages, no sample data. Keep the code minimal; the design system will be added later.
+Nera Cost Module: built on the same design system (DS02), shell and patterns as Nera PMO.
+
+**Working on it with an AI tool?** Start with [`CLAUDE.md`](CLAUDE.md): rules, design system, Figma files and how the team works. Recent changes: [`SESSIONS.md`](SESSIONS.md).
 
 This project was built with [Lovable](https://lovable.dev).
 
