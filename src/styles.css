@@ -102,6 +102,13 @@
   --p-syntro-periwinkle: #878FC7;
   --p-syntro-indigo:     #7E89C1;
   --p-syntro-ink:        #061237;
+  --p-syntro-nav-dark:   #A1A8BD;   /* sidebar item text, dark */
+  --p-syntro-icon-light: #96A0B5;   /* sidebar + topbar icons, light */
+  --p-syntro-icon-dark:  #4D6089;   /* sidebar icons, dark */
+  --p-syntro-hover-tint: rgba(239, 238, 82, 0.03); /* sidebar hover / active fill, dark */
+  --p-syntro-rule:       #DDDDDD;   /* tagline rules */
+  --p-syntro-row-hover:  #FBF8FF;   /* table row hover, light (Indigo 0) */
+  --p-syntro-purple-ink: #332D44;   /* text on lilac buttons, dark (Purple 500) */
 
 
   /* Color · Success / Emerald (Green 50 → 900) */
@@ -491,9 +498,9 @@
 
   /* Table */
   --table-header-bg: var(--p-neutral-100);
-  --table-header-fg: var(--p-neutral-900);
-  --table-row-bg:    var(--p-neutral-25);
-  --table-row-hover: var(--p-neutral-50);
+  --table-header-fg: var(--p-neutral-600);
+  --table-row-bg:    var(--p-white);
+  --table-row-hover: var(--p-syntro-row-hover);
   --table-row-separator: var(--p-neutral-400);
 
   /* Header (Syntro: transparent on the page color in light) */
@@ -501,14 +508,16 @@
   --header-foreground: var(--p-neutral-900);
   --header-border:     transparent;
   --header-icon-bg:    var(--p-white);
-  --header-icon-fg:    var(--p-neutral-600);
+  --header-icon-fg:    var(--p-syntro-icon-light);
   --filter-button-border: var(--p-neutral-400);
+  --filter-button-bg:  var(--p-neutral-50);
+  --filter-button-fg:  var(--p-indigo-500);
 
   /* Syntro brand */
   --brand-corner:      var(--p-syntro-yellow);
   --brand-corner-alt:  var(--p-syntro-periwinkle);
   --brand-tagline:     linear-gradient(90deg, #252525, #8C8FC3, #878FC7);
-  --brand-tagline-border: var(--p-neutral-200);
+  --brand-tagline-border: var(--p-syntro-rule);
   --brand-glow:        rgba(151, 71, 255, 0.67);
 
   /* Sidebar (Syntro light: white) */
@@ -517,8 +526,9 @@
   --sidebar-muted-foreground:   var(--p-neutral-500);
   --sidebar-primary:            var(--p-indigo-500);
   --sidebar-primary-foreground: var(--p-white);
-  --sidebar-accent:             var(--p-neutral-50);
+  --sidebar-accent:             transparent;
   --sidebar-accent-foreground:  var(--p-indigo-500);
+  --sidebar-icon:               var(--p-syntro-icon-light);
   --sidebar-border:             var(--p-neutral-200);
   --sidebar-ring:               var(--p-indigo-a-40);
   --sidebar-active-bg:          transparent;
@@ -616,35 +626,38 @@
   --header-foreground: var(--p-white);
   --header-border:     transparent;
   --header-icon-bg:    var(--p-neutral-800);
-  --header-icon-fg:    var(--p-neutral-400);
-  --filter-button-border: var(--p-neutral-500);
+  --header-icon-fg:    var(--p-syntro-icon-light);
+  --filter-button-border: var(--p-neutral-600);
+  --filter-button-bg:  var(--p-charcoal-800);
+  --filter-button-fg:  var(--p-lavender-200);
 
   /* Syntro brand */
   --brand-corner:      var(--p-syntro-yellow);
   --brand-corner-alt:  var(--p-syntro-periwinkle);
-  --brand-tagline:     linear-gradient(90deg, #A0A0A0, #8C8FC3, #878FC7);
-  --brand-tagline-border: var(--p-white-a-8);
+  --brand-tagline:     linear-gradient(90deg, #F5EF1C, #FFFFFF, #878FC7);
+  --brand-tagline-border: var(--p-syntro-rule);
   --brand-glow:        rgba(151, 71, 255, 0.67);
 
   /* Table */
   --table-header-bg: var(--p-charcoal-800);
-  --table-header-fg: var(--p-white);
+  --table-header-fg: var(--p-neutral-300);
   --table-row-bg:    var(--p-charcoal-900);
-  --table-row-hover: var(--p-charcoal-700);
+  --table-row-hover: var(--p-neutral-600);
   --table-row-separator: var(--p-white-a-20);
 
   /* Sidebar */
   --sidebar:                    var(--p-charcoal-900);
-  --sidebar-foreground:         var(--p-charcoal-100);
+  --sidebar-foreground:         var(--p-syntro-nav-dark);
   --sidebar-muted-foreground:   var(--p-white-a-50);
   --sidebar-primary:            var(--p-lavender-200);
   --sidebar-primary-foreground: var(--p-neutral-950);
-  --sidebar-accent:             var(--p-white-a-8);
-  --sidebar-accent-foreground:  var(--p-syntro-indigo);
+  --sidebar-accent:             var(--p-syntro-hover-tint);
+  --sidebar-accent-foreground:  var(--p-lavender-200);
+  --sidebar-icon:               var(--p-syntro-icon-dark);
   --sidebar-border:             var(--p-white-a-8);
   --sidebar-ring:               var(--p-lavender-a-40);
-  --sidebar-active-bg:          transparent;
-  --sidebar-active-fg:          var(--p-syntro-indigo);
+  --sidebar-active-bg:          var(--p-syntro-hover-tint);
+  --sidebar-active-fg:          var(--p-lavender-200);
   --sidebar-badge-bg:           var(--p-white-a-10);
   --sidebar-badge-fg:           var(--p-white-a-75);
   --sidebar-badge-danger-bg:    var(--p-red-a-20);
@@ -735,6 +748,9 @@
   --color-header-border:     var(--header-border);
   --color-header-icon:       var(--header-icon-bg);
   --color-filter-button:     var(--filter-button-border);
+  --color-filter-button-bg:  var(--filter-button-bg);
+  --color-filter-button-fg:  var(--filter-button-fg);
+  --color-sidebar-icon:      var(--sidebar-icon);
   --color-header-icon-foreground: var(--header-icon-fg);
   --color-brand-corner:      var(--brand-corner);
   --color-brand-corner-alt:  var(--brand-corner-alt);
@@ -1110,7 +1126,7 @@
 .ds02-sidebar [data-sidebar="menu-button"][aria-current="page"] {
   background: var(--sidebar-active-bg) !important;
   color: var(--sidebar-active-fg) !important;
-  font-weight: 600;
+  font-weight: 500;
 }
 .ds02-sidebar [data-sidebar="footer"] {
   border-color: var(--sidebar-border);
@@ -1215,20 +1231,20 @@
    Warning  Yellow 300 → hover Yellow 700                                    */
 :root {
   --btn-primary-bg:            var(--p-lavender-200);
-  --btn-primary-fg:            var(--p-neutral-800);
-  --btn-primary-bg-hover:      var(--p-lavender-500);
-  --btn-primary-fg-hover:      var(--p-white);
+  --btn-primary-fg:            var(--p-syntro-purple-ink);
+  --btn-primary-bg-hover:      var(--p-lavender-200);
+  --btn-primary-fg-hover:      var(--p-syntro-purple-ink);
 
   --btn-secondary-bg:          var(--p-neutral-800);
   --btn-secondary-fg:          var(--p-neutral-200);
-  --btn-secondary-bg-hover:    var(--p-neutral-700);
+  --btn-secondary-bg-hover:    var(--p-neutral-800);
   --btn-secondary-border:      var(--p-neutral-400);
 
   --btn-outline-bg:            var(--p-neutral-800);
   --btn-outline-border:        var(--p-lavender-200);
   --btn-outline-fg:            var(--p-lavender-200);
-  --btn-outline-border-hover:  var(--p-lavender-500);
-  --btn-outline-fg-hover:      var(--p-lavender-500);
+  --btn-outline-border-hover:  var(--p-lavender-200);
+  --btn-outline-fg-hover:      var(--p-lavender-200);
   --btn-outline-bg-hover:      var(--p-neutral-800);
 
   --btn-outline-2-bg:          var(--p-white);
@@ -1261,20 +1277,20 @@
 [data-theme="light"] {
   --btn-primary-bg:            var(--accent);
   --btn-primary-fg:            var(--accent-foreground);
-  --btn-primary-bg-hover:      var(--p-indigo-700);
+  --btn-primary-bg-hover:      var(--accent);
   --btn-primary-fg-hover:      var(--p-white);
 
   --btn-secondary-bg:       var(--p-neutral-50);
   --btn-secondary-fg:       var(--accent);
-  --btn-secondary-bg-hover: var(--p-neutral-100);
+  --btn-secondary-bg-hover: var(--p-neutral-50);
   --btn-secondary-border:   var(--p-neutral-400);
 
   --btn-outline-bg:            var(--p-neutral-50);
   --btn-outline-border:        var(--accent);
   --btn-outline-fg:            var(--accent);
-  --btn-outline-border-hover:  var(--p-indigo-700);
-  --btn-outline-fg-hover:      var(--p-indigo-700);
-  --btn-outline-bg-hover:      var(--p-neutral-100);
+  --btn-outline-border-hover:  var(--accent);
+  --btn-outline-fg-hover:      var(--accent);
+  --btn-outline-bg-hover:      var(--p-neutral-50);
 
   --btn-outline-2-bg:       var(--p-neutral-900);
   --btn-outline-2-fg:       var(--p-white);
@@ -1568,6 +1584,13 @@
 .syntro-logo-glow { filter: drop-shadow(0 0 2em var(--brand-glow)); }
 .ds02-sidebar [data-sidebar="menu-button"] { font-size: 13px; }
 .ds02-sidebar .syntro-subnav { font-size: 13px; font-weight: 500; }
-.ds02-sidebar .syntro-subnav-active { color: var(--sidebar-active-fg); font-weight: 600; }
+.ds02-sidebar .syntro-subnav-active { color: var(--sidebar-active-fg); background: var(--sidebar-active-bg); }
+.ds02-sidebar .syntro-subnav:hover { color: var(--sidebar-accent-foreground); background: var(--sidebar-accent); }
+/* PPMS: icons are muted at rest and take the item color on hover / active / open. */
+.ds02-sidebar .syntro-nav-icon { color: var(--sidebar-icon); transition: color .15s; }
+.ds02-sidebar [data-sidebar="menu-button"]:hover .syntro-nav-icon,
+.ds02-sidebar [data-sidebar="menu-button"][data-active="true"] .syntro-nav-icon,
+.ds02-sidebar [data-sidebar="menu-button"][aria-expanded="true"] .syntro-nav-icon { color: currentColor; }
+.ds02-sidebar [data-sidebar="menu-button"][aria-expanded="true"] { color: var(--sidebar-active-fg); }
 /* The Syntro logo file has white lettering (made for the dark shell); flip it for the white light-mode sidebar. */
 [data-theme="light"] .syntro-logo { filter: invert(1) hue-rotate(180deg); }

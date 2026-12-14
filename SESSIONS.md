@@ -2,6 +2,12 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — PPMS colors and hover everywhere (Claude, for Salma)
+- Read the PPMS staging theme (`theme-tokens.css`, sidebar and button rules) in Light and Dark and mapped it onto our tokens: table header text (gray 600 / gray 300), white rows in Light, row hover #FBF8FF (Light) / #46464F (Dark), lilac buttons with #332D44 text in Dark, filter button (tags bg, input border, primary text).
+- Sidebar like PPMS: items #061237 (Light) / #A1A8BD (Dark) with muted icons (#96A0B5 / #4D6089); hover, active and open group turn text + icon primary (#515B92 / #DEC9FF); Dark adds the faint rgba(239,238,82,.03) fill on hover / active sub-items; open group has no fill; weight stays 500. Tagline gradient yellow → white → periwinkle in Dark, #DDD rules.
+- Hover behavior like PPMS: buttons keep their colors and fade to 90%; pagination numbers fade to 85%; the Filter button does not change on hover (replaces the purple hover from the previous session).
+- Verified: `npm run build` passes; Light and Dark checked with sidebar and table-row hover.
+
 ## 2026-12-14 — Syntro logo and Filter button (Claude, for Salma)
 - Sidebar uses the Syntro logo (`src/assets/syntro-logo.png`, collapsed `syntro-mark.png`, downloaded from the PPMS staging app with Salma's OK). The file has white lettering, so Light mode flips it with a CSS filter (`.syntro-logo`).
 - Filter button (shared `PageToolbar`) styled like Syntro: grey border (`--filter-button-border`), transparent fill, indigo text and 20 px icon, 8 px radius. Hover turns it purple (primary border + 10% primary tint) in both modes.

@@ -201,7 +201,7 @@ export function PageToolbar({
           type="button"
           variant="outline"
           onClick={openDrawer}
-          className="gap-2 rounded-lg border-filter-button bg-transparent px-6 text-primary hover:!border-primary hover:!bg-primary/10 hover:text-primary [&_svg]:size-5"
+          className="gap-2 rounded-lg border-filter-button !bg-filter-button-bg px-6 text-filter-button-fg hover:!border-filter-button hover:!bg-filter-button-bg hover:!text-filter-button-fg [&_svg]:size-5"
         >
           <Filter />
           Filter

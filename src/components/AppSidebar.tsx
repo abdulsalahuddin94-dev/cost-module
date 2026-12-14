@@ -67,7 +67,7 @@ export function AppSidebar() {
               {items.map((item) => {
                 const active = pathname.startsWith(item.url);
                 const icon = (
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                  <span className="syntro-nav-icon flex h-6 w-6 shrink-0 items-center justify-center">
                     <item.icon className="h-5 w-5" isActive={active} />
                   </span>
                 );
@@ -121,8 +121,8 @@ export function AppSidebar() {
                 }
                 return (
                   <SidebarMenuItem key={item.url}>
+                    {/* PPMS: an open group is colored (aria-expanded) but never filled; only sub-items get the fill. */}
                     <SidebarMenuButton
-                      isActive={active}
                       aria-expanded={open}
                       onClick={() => setOpenGroups((g) => ({ ...g, [item.url]: !open }))}
                       className="h-11 rounded-[10px] px-2 font-medium"

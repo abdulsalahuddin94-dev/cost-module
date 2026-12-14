@@ -111,7 +111,7 @@ export function TablePagination({
                 "h-9 min-w-9 rounded-lg px-2 text-xs font-medium transition-colors",
                 p === page
                   ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
-                  : "text-foreground hover:bg-secondary/30",
+                  : "text-foreground hover:opacity-85",
               )}
             >
               {p}
