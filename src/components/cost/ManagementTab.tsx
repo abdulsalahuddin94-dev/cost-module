@@ -12,7 +12,7 @@ import { TablePagination, usePagination } from "@/components/TablePagination";
 import { KpiCard } from "@/components/KpiCard";
 import { Pill } from "@/components/Pill";
 import { EmptyRegion } from "@/lib/empty-preview";
-import { DollarSign, Plus, Wallet } from "@/lib/icons";
+import { Plus, Wallet } from "@/lib/icons";
 import { formatDateWithYear } from "@/lib/date-format";
 import {
   STATUS_LABEL, actualOf, budgetFor, categoryPath, descendantIds, formatAmount, statistics, statusOf,
@@ -174,7 +174,7 @@ export function ManagementTab() {
                 onClick={() => setSpendDialog({ line: l })}
                 className={iconButton}
               >
-                <DollarSign size={16} />
+                <Plus size={16} />
               </Button>
             }
           />

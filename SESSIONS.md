@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Add actual spend icon (Claude, for Salma)
+- The "Add actual spend" row action in Cost management now uses the plus icon instead of the dollar icon.
+- Verified: `npm run build` passes.
+
 ## 2026-12-14 — Cost category and Cost management screens from the PRD (Claude, for Salma)
 - Added the PRD as `docs/PRD/cost-module-prd.md` (from the Google Doc) and `docs/PRD/questions.md` (PRD pending decisions + questions found while building, each with what the prototype does now).
 - New `Cost` sidebar item with sub-pages Cost category, Cost management and Dashboard (`/cost?tab=`). Home redirects to Cost category.
