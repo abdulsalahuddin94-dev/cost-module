@@ -97,6 +97,12 @@
   --p-indigo-900: #0B154B;                   /* ← anchor (sidebar bg light) */
   --p-indigo-950: #060b2c;
 
+  /* Color · Syntro brand accents (sidebar corners, tagline, dark active nav) */
+  --p-syntro-yellow:     #F5EF1C;
+  --p-syntro-periwinkle: #878FC7;
+  --p-syntro-indigo:     #7E89C1;
+  --p-syntro-ink:        #061237;
+
 
   /* Color · Success / Emerald (Green 50 → 900) */
   --p-emerald-50:  #d7fff6;                  /* Success Lighter · Green 50  */
@@ -490,30 +496,39 @@
   --table-row-hover: var(--p-neutral-50);
   --table-row-separator: var(--p-neutral-400);
 
-  /* Header */
-  --header:            var(--p-white);
+  /* Header (Syntro: transparent on the page color in light) */
+  --header:            var(--p-neutral-50);
   --header-foreground: var(--p-neutral-900);
-  --header-border:     var(--p-neutral-200);
+  --header-border:     transparent;
+  --header-icon-bg:    var(--p-white);
+  --header-icon-fg:    var(--p-neutral-600);
 
-  /* Sidebar */
-  --sidebar:                    var(--p-indigo-900);
-  --sidebar-foreground:         var(--p-white-a-70);
-  --sidebar-muted-foreground:   var(--p-white-a-50);
-  --sidebar-primary:            var(--p-lavender-200);
-  --sidebar-primary-foreground: var(--p-indigo-800);
-  --sidebar-accent:             var(--p-white-a-8);
-  --sidebar-accent-foreground:  var(--p-white);
-  --sidebar-border:             var(--p-white-a-8);
-  --sidebar-ring:               var(--p-lavender-a-40);
-  --sidebar-active-bg:          linear-gradient(180deg, #DEC9FF 0%, #A596BE 100%);
-  --sidebar-active-fg:          var(--p-indigo-800);
+  /* Syntro brand */
+  --brand-corner:      var(--p-syntro-yellow);
+  --brand-corner-alt:  var(--p-syntro-periwinkle);
+  --brand-tagline:     linear-gradient(90deg, #252525, #8C8FC3, #878FC7);
+  --brand-tagline-border: var(--p-neutral-200);
+  --brand-glow:        rgba(151, 71, 255, 0.67);
 
-  --sidebar-badge-bg:           var(--p-white-a-15);
-  --sidebar-badge-fg:           var(--p-white-a-70);
+  /* Sidebar (Syntro light: white) */
+  --sidebar:                    var(--p-white);
+  --sidebar-foreground:         var(--p-syntro-ink);
+  --sidebar-muted-foreground:   var(--p-neutral-500);
+  --sidebar-primary:            var(--p-indigo-500);
+  --sidebar-primary-foreground: var(--p-white);
+  --sidebar-accent:             var(--p-neutral-50);
+  --sidebar-accent-foreground:  var(--p-indigo-500);
+  --sidebar-border:             var(--p-neutral-200);
+  --sidebar-ring:               var(--p-indigo-a-40);
+  --sidebar-active-bg:          transparent;
+  --sidebar-active-fg:          var(--p-indigo-500);
+
+  --sidebar-badge-bg:           var(--p-neutral-100);
+  --sidebar-badge-fg:           var(--p-neutral-600);
   --sidebar-badge-danger-bg:    var(--p-red-a-20);
   --sidebar-badge-danger-fg:    var(--p-red-500);
-  --sidebar-scrollbar-thumb:        var(--p-white-a-18);
-  --sidebar-scrollbar-thumb-hover:  var(--p-white-a-32);
+  --sidebar-scrollbar-thumb:        var(--p-neutral-300);
+  --sidebar-scrollbar-thumb-hover:  var(--p-neutral-400);
 
   --modal-bg:           var(--p-white);
   --modal-border:       #767680;
@@ -595,10 +610,19 @@
   --chart-pie-stroke:    var(--p-black-a-40);
   --chart-planned-hatch: var(--p-white-a-18);
 
-  /* Header */
+  /* Header (Syntro dark shell) */
   --header:            var(--p-charcoal-900);
   --header-foreground: var(--p-white);
-  --header-border:     var(--p-white-a-8);
+  --header-border:     transparent;
+  --header-icon-bg:    var(--p-neutral-800);
+  --header-icon-fg:    var(--p-neutral-400);
+
+  /* Syntro brand */
+  --brand-corner:      var(--p-syntro-yellow);
+  --brand-corner-alt:  var(--p-syntro-periwinkle);
+  --brand-tagline:     linear-gradient(90deg, #A0A0A0, #8C8FC3, #878FC7);
+  --brand-tagline-border: var(--p-white-a-8);
+  --brand-glow:        rgba(151, 71, 255, 0.67);
 
   /* Table */
   --table-header-bg: var(--p-charcoal-800);
@@ -613,12 +637,12 @@
   --sidebar-muted-foreground:   var(--p-white-a-50);
   --sidebar-primary:            var(--p-lavender-200);
   --sidebar-primary-foreground: var(--p-neutral-950);
-  --sidebar-accent:             var(--p-lavender-a-15);
-  --sidebar-accent-foreground:  var(--p-lavender-200);
+  --sidebar-accent:             var(--p-white-a-8);
+  --sidebar-accent-foreground:  var(--p-syntro-indigo);
   --sidebar-border:             var(--p-white-a-8);
   --sidebar-ring:               var(--p-lavender-a-40);
-  --sidebar-active-bg:          linear-gradient(180deg, #DEC9FF 0%, #A596BE 100%);
-  --sidebar-active-fg:          var(--p-neutral-950);
+  --sidebar-active-bg:          transparent;
+  --sidebar-active-fg:          var(--p-syntro-indigo);
   --sidebar-badge-bg:           var(--p-white-a-10);
   --sidebar-badge-fg:           var(--p-white-a-75);
   --sidebar-badge-danger-bg:    var(--p-red-a-20);
@@ -707,6 +731,11 @@
   --color-header:            var(--header);
   --color-header-foreground: var(--header-foreground);
   --color-header-border:     var(--header-border);
+  --color-header-icon:       var(--header-icon-bg);
+  --color-header-icon-foreground: var(--header-icon-fg);
+  --color-brand-corner:      var(--brand-corner);
+  --color-brand-corner-alt:  var(--brand-corner-alt);
+  --color-brand-tagline-border: var(--brand-tagline-border);
 
   /* Sidebar */
   --color-sidebar:                     var(--sidebar);
@@ -1515,3 +1544,23 @@
 
 
 
+
+/* Syntro shell: sidebar brand corners, animated tagline, nav sizing. */
+.syntro-corner {
+  position: absolute; width: 0; height: 0; pointer-events: none;
+}
+.syntro-corner--top { top: 0; right: 0; border-left: 80px solid transparent; border-top: 80px solid var(--brand-corner); }
+.syntro-corner--bottom { bottom: 0; left: 0; border-right: 80px solid transparent; border-bottom: 80px solid var(--brand-corner-alt); }
+.syntro-tagline {
+  background: var(--brand-tagline);
+  background-size: 80% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  animation: syntro-tagline 3s linear 2;
+}
+@keyframes syntro-tagline { to { background-position: 200% center; } }
+.syntro-logo-glow { filter: drop-shadow(0 0 2em var(--brand-glow)); }
+.ds02-sidebar [data-sidebar="menu-button"] { font-size: 13px; }

@@ -144,6 +144,10 @@ function RootComponent() {
                   {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
                   <Outlet />
                 </main>
+                <footer className="flex flex-wrap items-center justify-between gap-2 px-12 py-6 text-base text-muted-foreground">
+                  <span>© {new Date().getFullYear()} NERA</span>
+                  <span>Crafted with <span className="text-rag-red" aria-label="love">♥</span> by Innovation Team</span>
+                </footer>
               </div>
             </div>
           </SidebarProvider>

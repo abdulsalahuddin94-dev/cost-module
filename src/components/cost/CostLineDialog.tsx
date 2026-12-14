@@ -10,10 +10,11 @@ import {
   plannedInYear, ticketLabel, yearOf, type CostLine, type LinkType,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
+import { Money, RiyalSign } from "@/components/Riyal";
 import { toast } from "@/lib/toast";
 
 const NO_PARENT = "none";
-type Errors = Partial<Record<"name" | "category" | "planned" | "date" | "ticket", string>>;
+type Errors = Partial<Record<"name" | "category" | "planned" | "date" | "ticket", React.ReactNode>>;
 
 /** Add / Edit cost line popup (PRD 3.3.2). Validates against the annual budget (BR-07). */
 export function CostLineDialog({
@@ -67,8 +68,8 @@ export function CostLineDialog({
       if (!budget) next.planned = `There is no budget for ${year}. Add the ${year} budget first.`;
       else {
         const available = budget.amount - plannedInYear(data.lines, year, editing?.id);
-        if (value > available) next.planned = `Exceeds the ${year} budget. Available: SAR ${formatAmount(Math.max(0, available))}`;
-        else if (value < actual) next.planned = `Can't be less than the actual spend (SAR ${formatAmount(actual)})`;
+        if (value > available) next.planned = <>Exceeds the {year} budget. Available: <Money value={Math.max(0, available)} /></>;
+        else if (value < actual) next.planned = <>Can&apos;t be less than the actual spend (<Money value={actual} />)</>;
       }
     }
     setErrors(next);
@@ -129,7 +130,7 @@ export function CostLineDialog({
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Planned amount (SAR)" htmlFor="cl-planned" error={errors.planned}>
+      <Field label={<>Planned amount (<RiyalSign />)</>} htmlFor="cl-planned" error={errors.planned}>
         <Input
           id="cl-planned"
           type="number"

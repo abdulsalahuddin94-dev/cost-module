@@ -8,13 +8,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
  * Pass `error` to switch the control into its error state (set aria-invalid on the control too).
  */
 interface FieldProps {
-  label?: string;
+  label?: React.ReactNode;
   htmlFor?: string;
   required?: boolean;
   optional?: boolean;
   info?: string;
   hint?: string;
-  error?: string;
+  error?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }

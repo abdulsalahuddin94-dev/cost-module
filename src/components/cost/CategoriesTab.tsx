@@ -96,7 +96,6 @@ export function CategoriesTab() {
         <StyledTableCell>
           <Pill label={TYPE_LABEL[type]} tone={type === "staff" ? "border-rag-blue/50 bg-rag-blue/10 text-rag-blue" : "border-rag-teal/50 bg-rag-teal/10 text-rag-teal"} />
         </StyledTableCell>
-        <StyledTableCell className="text-center num-mono">{data.lines.filter((l) => l.categoryId === c.id).length}</StyledTableCell>
         <StyledTableCell>
           <TableRowActions
             isActive={c.active}
@@ -138,12 +137,11 @@ export function CategoriesTab() {
               <StyledTableHead>Category name</StyledTableHead>
               <StyledTableHead>Description</StyledTableHead>
               <StyledTableHead className="w-28">Type</StyledTableHead>
-              <StyledTableHead className="w-28 text-center">Cost lines</StyledTableHead>
               <StyledTableHead className="w-32 text-center">Status</StyledTableHead>
             </StyledTableHeaderRow>
           </StyledTableHeader>
           <StyledTableBody>
-            {roots.length === 0 ? <EmptyRow colSpan={5} /> : pager.pageItems.flatMap((c) => renderRows(c, 0))}
+            {roots.length === 0 ? <EmptyRow colSpan={4} /> : pager.pageItems.flatMap((c) => renderRows(c, 0))}
           </StyledTableBody>
         </StyledTable>
         <TablePagination {...pager} itemLabel="main categories" demoPages={0} className="mt-4" />

@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { actualOf, budgetFor, formatAmount, newId, spendInYear, yearOf, type ActualSpend, type CostLine } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
+import { Money, RiyalSign } from "@/components/Riyal";
 import { toast } from "@/lib/toast";
 
-type Errors = Partial<Record<"name" | "date" | "amount", string>>;
+type Errors = Partial<Record<"name" | "date" | "amount", React.ReactNode>>;
 
 /** Add / Edit actual spend popup (PRD 4.2). Total actual can't pass the planned amount or the budget (BR-08). */
 export function SpendDialog({
@@ -42,8 +43,8 @@ export function SpendDialog({
       const year = yearOf(line.date);
       const budget = budgetFor(data.budgets, year)?.amount ?? 0;
       const budgetLeft = budget - spendInYear(data, year, editing?.id);
-      if (value > remaining) next.amount = `Exceeds the planned amount. Remaining: SAR ${formatAmount(Math.max(0, remaining))}`;
-      else if (value > budgetLeft) next.amount = `Exceeds the ${year} budget. Available: SAR ${formatAmount(Math.max(0, budgetLeft))}`;
+      if (value > remaining) next.amount = <>Exceeds the planned amount. Remaining: <Money value={Math.max(0, remaining)} /></>;
+      else if (value > budgetLeft) next.amount = <>Exceeds the {year} budget. Available: <Money value={Math.max(0, budgetLeft)} /></>;
     }
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -64,7 +65,7 @@ export function SpendDialog({
     >
       {line && (
         <p className="-mt-2 text-sm text-muted-foreground">
-          Cost line: <span className="text-foreground">{line.name}</span> · Planned SAR {formatAmount(line.planned)}
+          Cost line: <span className="text-foreground">{line.name}</span> · Planned <Money value={line.planned} />
         </p>
       )}
       <Field label="Name" htmlFor="sp-name" error={errors.name}>
@@ -73,7 +74,7 @@ export function SpendDialog({
       <Field label="Date" htmlFor="sp-date" error={errors.date}>
         <DatePicker id="sp-date" value={date} onChange={(v) => { setDate(v); clear("date"); }} placeholder="Select date" />
       </Field>
-      <Field label="Amount (SAR)" htmlFor="sp-amount" error={errors.amount}>
+      <Field label={<>Amount (<RiyalSign />)</>} htmlFor="sp-amount" error={errors.amount}>
         <Input
           id="sp-amount"
           type="number"

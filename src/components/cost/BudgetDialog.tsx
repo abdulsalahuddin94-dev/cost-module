@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { newId } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
+import { RiyalSign } from "@/components/Riyal";
 import { toast } from "@/lib/toast";
 
 /** Add annual budget popup (PRD 3.2.2). One budget per financial year. */
@@ -59,7 +60,7 @@ export function BudgetDialog({
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Budget amount (SAR)" htmlFor="bud-amount" error={errors.amount}>
+      <Field label={<>Budget amount (<RiyalSign />)</>} htmlFor="bud-amount" error={errors.amount}>
         <Input
           id="bud-amount"
           type="number"

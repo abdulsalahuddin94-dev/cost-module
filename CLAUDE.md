@@ -14,7 +14,7 @@ Cost Module is a Nera product built on the **same design system, shell, rules an
 - Full reference: `DESIGN.md` (shared rules: toolbar, filter drawer, modal vs drawer, dates, buttons, badges, empty states, confirmation and standard popups, forms, tables with row actions and pagination, charts) and `DS02/DESIGN.md` (scales and changelog).
 - Components: `src/components/ui/*` (DS02 shadcn), `src/components/ds/*` (PageShell, PageToolbar, EmptyState, ScrollableTabs, PageActionsSlot), plus `PageHeader`, `TableRowActions` (+ `StatusPill`), `StyledTable`, `TablePagination`, `ConfirmDeleteDialog`, `KpiCard`, `Pill`. Reuse them; never build a second version of something that exists.
 - Icons: only through `src/lib/icons.tsx` (Solar / Iconsax mapped names). Add a new icon there, never import an icon library directly in a page.
-- Shell: `AppSidebar` (token-driven, two levels max: page + sub-pages as `?tab=`), `AppTopbar` (Nera logo, notifications, empty-state preview wand, Light / Dark switch, user menu). New modules are added to the sidebar `items` list and to `MODULES` in `components/ds/PageShell.tsx`.
+- Shell: **Syntro look** (Salma, 2026-12-14), copied from the Nera PPMS staging app. `AppSidebar` (token-driven; brand block with yellow corner, "Enabling innovation in aviation" tagline, periwinkle bottom corner; one item per module, its sub-pages are in-page tabs `?tab=` on that page), `AppTopbar` (menu tile, "SYNTRO, COST!" greeting with typing taglines, UTC clock, notifications, empty-state preview wand, Light / Dark tile, user tile), footer "© NERA / Crafted with ♥ by Innovation Team". New modules are added to the sidebar `items` list and to `MODULES` in `components/ds/PageShell.tsx`.
 
 ## Rules every change follows
 1. **Same as PMO.** Before building anything, check how PMO does the same thing (pattern list: `docs/PATTERNS.md`). Same layout, spacing, wording style, popups, empty states and behaviors.
@@ -23,9 +23,11 @@ Cost Module is a Nera product built on the **same design system, shell, rules an
 4. **Tables:** `StyledTable` + `TableRowActions` (round Edit / Delete, red trash) + `TablePagination`; filters through `PageToolbar` (search + filter drawer + primary CTA).
 5. **Dates** follow the Date Display Standard in `DESIGN.md` (`src/lib/date-format.ts`).
 6. **Text:** sentence case, no ALL CAPS labels, English only (the product is LTR only; no RTL work).
-7. **No branding other than Nera / TeamSmart / SANS**; no vendor names in the UI.
-8. **Keep it small:** comments only when the why is not obvious; no dead code or unused files.
-9. **Check before done:** `npm run build` passes, the page is checked in the browser in Dark and Light, and the empty state is checked with the wand.
+7. **Branding: Nera / Syntro / TeamSmart / SANS only**; no vendor names in the UI.
+8. **Money:** show the Saudi riyal sign, never the text "SAR": `RiyalSign` / `Money` from `src/components/Riyal.tsx` (headers like "Planned (⃁)").
+9. **Business comes only from the Costing PRD** (`docs/PRD/`). PPMS / PMO pages are a styling reference only: never copy their columns, figures, statuses or rules into Cost.
+10. **Keep it small:** comments only when the why is not obvious; no dead code or unused files.
+11. **Check before done:** `npm run build` passes, the page is checked in the browser in Dark and Light, and the empty state is checked with the wand.
 
 ## Figma (the design source)
 - Design system: Figma "Design System - NERA". Cost components live only on its page **💰 Cost Component**; never change anything else in Nera (variables, styles, other pages).

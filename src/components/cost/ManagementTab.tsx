@@ -22,6 +22,7 @@ import { useCost } from "@/lib/cost-store";
 import { toast } from "@/lib/toast";
 import { BudgetDialog } from "./BudgetDialog";
 import { CostLineDialog } from "./CostLineDialog";
+import { RiyalSign } from "@/components/Riyal";
 import { SpendDialog } from "./SpendDialog";
 
 const STATUS_TONE: Record<CostStatus, string> = {
@@ -170,7 +171,7 @@ export function ManagementTab() {
         </StyledTableCell>
         <StyledTableCell className="num-mono text-right">{formatAmount(l.planned)}</StyledTableCell>
         <StyledTableCell className="num-mono text-right">{actual > 0 ? formatAmount(actual) : "—"}</StyledTableCell>
-        <StyledTableCell className={cn("num-mono text-right", utilization > 100 ? "text-rag-red" : utilization > 85 ? "text-rag-amber" : "text-rag-green")}>
+        <StyledTableCell className="num-mono text-right text-foreground">
           {utilization}%
         </StyledTableCell>
         <StyledTableCell className="text-xs">
@@ -215,7 +216,7 @@ export function ManagementTab() {
                 <div className={cn("grid items-center border-b border-border px-5 py-3 text-xs font-medium text-foreground", SPEND_GRID)}>
                   <span>Actual spend</span>
                   <span>Date</span>
-                  <span className="text-right">Amount (SAR)</span>
+                  <span className="text-right">Amount (<RiyalSign />)</span>
                   <span className="sr-only">Actions</span>
                 </div>
                 {spends.map((s) => (
@@ -255,17 +256,14 @@ export function ManagementTab() {
     .sort((a, b) => a.label.localeCompare(b.label));
   const monthLabel = new Date(`${today}T00:00:00`).toLocaleString("en-US", { month: "long", year: "numeric" });
 
-  const yearInfo = yearLines.map((l) => ({ l, ...lineInfo(l) }));
-  const overdueAmount = yearInfo.filter((x) => x.status === "overdue").reduce((a, x) => a + Math.max(0, x.l.planned - x.actual), 0);
-  const dueLines = yearInfo.filter((x) => x.l.date.slice(0, 7) === today.slice(0, 7) && x.l.planned > x.actual).length;
-  const pctOf = (a: number, b: number | null) => (b ? Math.round((a / b) * 100) : 0);
+  /* PRD §6 statistics; the hint under each figure restates its calculation. */
   const kpis: { label: string; value: string; hint: string; tint?: string }[] = [
-    { label: "Total budget", value: stats.budget === null ? "—" : formatAmount(stats.budget), hint: stats.budget === null ? `No budget for ${year}` : `SAR · financial year ${year}` },
-    { label: "Planned cost", value: formatAmount(stats.planned), hint: `${yearLines.length} ${yearLines.length === 1 ? "line" : "lines"} · ${pctOf(stats.planned, stats.budget)}% of budget` },
-    { label: "Spend", value: formatAmount(stats.spend), hint: `Utilization ${pctOf(stats.spend, stats.planned)}%`, tint: "text-accent" },
-    { label: "To be paid", value: formatAmount(stats.toBePaid), hint: `SAR ${formatAmount(overdueAmount)} overdue`, tint: overdueAmount > 0 ? "text-rag-amber" : undefined },
+    { label: "Total budget", value: stats.budget === null ? "—" : formatAmount(stats.budget), hint: stats.budget === null ? `No budget for ${year}` : `Financial year ${year}` },
+    { label: "Planned cost", value: formatAmount(stats.planned), hint: `Planned amounts in ${year}` },
+    { label: "Spend", value: formatAmount(stats.spend), hint: `Actual spend records in ${year}`, tint: "text-accent" },
+    { label: "To be paid", value: formatAmount(stats.toBePaid), hint: "Planned minus actual" },
     year === currentYear
-      ? { label: "Due this month", value: formatAmount(stats.dueThisMonth), hint: `${dueLines} ${dueLines === 1 ? "line" : "lines"} due in ${monthLabel}` }
+      ? { label: "Due this month", value: formatAmount(stats.dueThisMonth), hint: `Remaining on lines due in ${monthLabel}` }
       : { label: "Due this month", value: "—", hint: "Current year only" },
   ];
 
@@ -311,7 +309,10 @@ export function ManagementTab() {
           {kpis.map((c, i) => (
             <div key={c.label} className={cn("flex flex-col justify-center border-border px-5 py-4", i < kpis.length - 1 && "border-b lg:border-b-0 lg:border-r")}>
               <div className="label-eyebrow">{c.label}</div>
-              <div className={cn("mt-1 text-2xl font-semibold num-mono", c.tint ?? "text-foreground")}>{c.value}</div>
+              <div className={cn("mt-1 flex items-baseline gap-1.5 text-2xl font-semibold num-mono", c.tint ?? "text-foreground")}>
+                {c.value !== "—" && <RiyalSign className="text-muted-foreground" />}
+                {c.value}
+              </div>
               <div className="mt-1 text-xs text-muted-foreground">{c.hint}</div>
             </div>
           ))}
@@ -344,8 +345,8 @@ export function ManagementTab() {
                 </StyledTableHead>
                 <StyledTableHead>Name</StyledTableHead>
                 <StyledTableHead>Category</StyledTableHead>
-                <StyledTableHead className="text-right">Planned (SAR)</StyledTableHead>
-                <StyledTableHead className="text-right">Actual (SAR)</StyledTableHead>
+                <StyledTableHead className="text-right">Planned (<RiyalSign />)</StyledTableHead>
+                <StyledTableHead className="text-right">Actual (<RiyalSign />)</StyledTableHead>
                 <StyledTableHead className="text-right">Utilization</StyledTableHead>
                 <StyledTableHead>Linked to</StyledTableHead>
                 <StyledTableHead>Date</StyledTableHead>

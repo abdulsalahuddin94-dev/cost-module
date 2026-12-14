@@ -2,6 +2,15 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Syntro shell, riyal sign, Cost tabs (Claude, for Salma)
+- Shell copied from the Nera PPMS staging app (Syntro): white sidebar in Light / #12131A in Dark with the yellow top corner, gradient "Enabling innovation in aviation" tagline and periwinkle bottom corner; 100 px top bar with "SYNTRO, COST!", typing taglines, UTC clock and square icon tiles; footer. Tokens: `--header-icon-*`, `--brand-*`, Syntro primitives in `styles.css` (both modes). Sidebar is 270 px, nav text 13 px, active item = indigo text (no pill).
+- The sidebar logo is still the Nera logo: the Syntro logo files need Salma's OK to download.
+- Cost is one sidebar item; Cost category, Cost management and Dashboard are in-page tabs on the Cost page (as asked: "under tab menu Cost").
+- Money shows the Saudi riyal sign (`src/components/Riyal.tsx`, SVG from the staging app) in table headers, statistics, popup labels and validation messages. `Field` label / error accept React nodes.
+- Business stays on the PRD (Salma): removed the "Cost lines" column on categories and the extra statistic figures / utilization colors taken from PMO; statistic hints now restate the PRD §6 calculations.
+- Theme toggle reads the stored theme after mount (fixes its hydration mismatch). New rules in `CLAUDE.md` (8 money, 9 PRD-only business, Syntro shell).
+- Verified: `npm run build` passes; both tabs checked in Light and Dark at 1440 wide.
+
 ## 2026-12-14 — Cost screens restyled like PMO Costs / Cost Milestone / Cost Categories (Claude, for Salma)
 - References: PMO MVP repo (project Costs tab `CostBreakdownTable`, Financials Cost Milestone strip, Organization Cost Categories) and the PM's staging pages (Project details › Costs, Cost Milestone, Cost Categories).
 - Cost management: statistics are now one joined strip (label, big number, hint: lines and % of budget, utilization, SAR overdue, lines due this month) under the toolbar. Table has a first expand column with Collapse all / Expand all in the header, Category shows the name plus a Staff / Operation tag, Utilization is a colored % (green / amber over 85% / red over 100%), Linked to is a small chip (ticket chips in accent), Date in small muted text. Actual spends open as a nested "Actual spend / Date / Amount" panel under the line, like PMO.
