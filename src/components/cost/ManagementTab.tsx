@@ -269,7 +269,7 @@ export function ManagementTab() {
         ]}
         cta={
           <>
-            <Button variant="secondary" onClick={() => setBudgetOpen(true)} disabled={budgetFreeYears.length === 0}>
+            <Button variant="outline" onClick={() => setBudgetOpen(true)} disabled={budgetFreeYears.length === 0}>
               <Plus className="h-4 w-4" />
               Add budget
             </Button>
@@ -300,7 +300,7 @@ export function ManagementTab() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rag-amber/40 bg-rag-amber/10 px-4 py-3 text-sm text-foreground">
           <span>There is no budget for {year}. Add one before planning cost lines for this year.</span>
           {budgetFreeYears.includes(year) && (
-            <Button variant="secondary" size="sm" onClick={() => setBudgetOpen(true)}>Add {year} budget</Button>
+            <Button variant="outline" size="sm" onClick={() => setBudgetOpen(true)}>Add {year} budget</Button>
           )}
         </div>
       )}

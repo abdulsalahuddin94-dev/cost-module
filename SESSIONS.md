@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Outline buttons like PMO (Claude, for Abdul)
+- "Add budget" and the "Add <year> budget" banner button now use `variant="outline"` (lavender border and text), the same as PMO's "My actions", instead of the gray `secondary`.
+- `docs/PATTERNS.md`: page buttons beside the Primary use `outline`, never `secondary`.
+- Verified: `npm run build` passes.
+
 ## 2026-12-14 — Top bar like PPMS Project details (Claude, for Salma)
 - Rebuilt `AppTopbar` from PPMS staging /Project/Details/200: 100px tall, menu tile, "SYNTRO, COST!" greeting with typing taglines, UTC clock (16px bold time, 14px date), Light / Dark tile (shows the current mode's icon, like PPMS), initials tile. Tiles 48px with 20% radius. No notifications or wand tile.
 - User menu like PPMS: initials, name and role, then "Preview empty states" (kept for the empty-state rule) and a red Logout.

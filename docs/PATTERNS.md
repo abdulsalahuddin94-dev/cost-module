@@ -10,6 +10,7 @@ These are the behaviors PMO users already know. Cost follows them so both produc
 
 ## Lists and tables
 - Row actions are round icon buttons: Edit (pencil) and Delete (red trash); extra actions follow the same shape (`TableRowActions`). Status uses `StatusPill` / badges, never colored text alone.
+- Page buttons: one Primary (filled) for the main action; any other button beside it is `variant="outline"` (lavender border and text, like PMO "My actions"). `secondary` (gray) is not used for page or toolbar buttons.
 - Pagination under every table that can grow (`TablePagination`).
 - Filters open in a side drawer with groups (multi-select with search for long lists), Apply / Reset in the drawer footer; active filters show as removable chips.
 - Tables keep readable widths; long text truncates with a tooltip, never wraps the row height out of shape.
