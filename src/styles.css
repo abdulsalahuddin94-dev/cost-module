@@ -1564,3 +1564,5 @@
 @keyframes syntro-tagline { to { background-position: 200% center; } }
 .syntro-logo-glow { filter: drop-shadow(0 0 2em var(--brand-glow)); }
 .ds02-sidebar [data-sidebar="menu-button"] { font-size: 13px; }
+.ds02-sidebar .syntro-subnav { font-size: 13px; font-weight: 500; }
+.ds02-sidebar .syntro-subnav-active { color: var(--sidebar-active-fg); font-weight: 600; }

@@ -1,5 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { NavFinancials } from "@/lib/icons";
+import { useState } from "react";
+import { NavFinancials, ChevronDown } from "@/lib/icons";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
@@ -13,17 +15,32 @@ import teamsmartMark from "@/assets/teamsmart-mark.png";
 /*
  * Syntro shell sidebar. Fully token-driven: colors come from `--sidebar-*` and
  * `--brand-*` in src/styles.css. Do NOT add hex/rgba literals here.
- * Each module is one item; its sub-pages are in-page tabs (`?tab=`).
+ * Two levels: a module item and its sub-pages (`?tab=`), like the Syntro menu.
  */
 
-type NavItem = { title: string; url: string; icon: React.ComponentType<IconProps> };
+type NavChild = { title: string; tab: string };
+type NavItem = { title: string; url: string; icon: React.ComponentType<IconProps>; defaultTab?: string; children?: NavChild[] };
 
-const items: NavItem[] = [{ title: "Cost", url: "/cost", icon: NavFinancials }];
+const items: NavItem[] = [
+  {
+    title: "Cost",
+    url: "/cost",
+    icon: NavFinancials,
+    defaultTab: "categories",
+    children: [
+      { title: "Cost category", tab: "categories" },
+      { title: "Cost management", tab: "management" },
+      { title: "Dashboard", tab: "dashboard" },
+    ],
+  },
+];
 
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const search = useRouterState({ select: (r) => r.location.search as { tab?: string } });
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   return (
     <Sidebar collapsible="icon" className="ds02-sidebar border-r-0">
@@ -49,16 +66,72 @@ export function AppSidebar() {
             <SidebarMenu className="gap-1">
               {items.map((item) => {
                 const active = pathname.startsWith(item.url);
+                const icon = (
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                    <item.icon className="h-5 w-5" isActive={active} />
+                  </span>
+                );
+                if (!item.children) {
+                  return (
+                    <SidebarMenuItem key={item.url}>
+                      <SidebarMenuButton asChild isActive={active} tooltip={item.title} className="h-11 rounded-[10px] px-2 font-medium">
+                        <Link to={item.url} className="flex w-full items-center gap-2.5">
+                          {icon}
+                          {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                }
+                const open = openGroups[item.url] ?? active;
+                const activeTab = search?.tab ?? item.defaultTab;
+                const subLinks = item.children.map((t) => {
+                  const on = active && activeTab === t.tab;
+                  return (
+                    <Link
+                      key={t.tab}
+                      to={item.url}
+                      search={{ tab: t.tab } as never}
+                      aria-current={on ? "page" : undefined}
+                      className={cn(
+                        "syntro-subnav flex items-center gap-2.5 rounded-[10px] py-1.5 pl-7 pr-4 transition-colors",
+                        on ? "syntro-subnav-active" : "text-sidebar-foreground hover:text-sidebar-accent-foreground",
+                      )}
+                    >
+                      <span className="h-1 w-1 shrink-0 rounded-full bg-current" aria-hidden />
+                      <span className="truncate">{t.title}</span>
+                    </Link>
+                  );
+                });
+                if (collapsed) {
+                  return (
+                    <SidebarMenuItem key={item.url}>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <SidebarMenuButton isActive={active} tooltip={item.title} className="h-11 rounded-[10px] px-2 font-medium">
+                            {icon}
+                          </SidebarMenuButton>
+                        </PopoverTrigger>
+                        <PopoverContent side="right" align="start" sideOffset={8} className="ds02-sidebar w-56 rounded-xl border-sidebar-border bg-sidebar p-2 text-sidebar-foreground shadow-lg">
+                          <div className="flex flex-col gap-1">{subLinks}</div>
+                        </PopoverContent>
+                      </Popover>
+                    </SidebarMenuItem>
+                  );
+                }
                 return (
                   <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton asChild isActive={active} tooltip={item.title} className="h-11 rounded-[10px] px-2 font-medium">
-                      <Link to={item.url} className="flex w-full items-center gap-2.5">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center">
-                          <item.icon className="h-5 w-5" isActive={active} />
-                        </span>
-                        {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
-                      </Link>
+                    <SidebarMenuButton
+                      isActive={active}
+                      aria-expanded={open}
+                      onClick={() => setOpenGroups((g) => ({ ...g, [item.url]: !open }))}
+                      className="h-11 rounded-[10px] px-2 font-medium"
+                    >
+                      {icon}
+                      <span className="flex-1 truncate text-left">{item.title}</span>
+                      <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
                     </SidebarMenuButton>
+                    {open && <div className="mt-1 flex flex-col gap-1">{subLinks}</div>}
                   </SidebarMenuItem>
                 );
               })}

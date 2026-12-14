@@ -2,10 +2,13 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Cost sub-pages back in the sidebar (Claude, for Salma)
+- Salma meant sidebar sub-items, not a tab bar: Cost category, Cost management and Dashboard are sub-items under "Cost" again (Syntro style: chevron, dot bullets, 13 px, active = indigo text), and the page title is the sub-page name. Removed the in-page tabs. Collapsed sidebar opens them in a popover.
+- Verified: `npm run build` passes; checked in the browser.
+
 ## 2026-12-14 — Syntro shell, riyal sign, Cost tabs (Claude, for Salma)
 - Shell copied from the Nera PPMS staging app (Syntro): white sidebar in Light / #12131A in Dark with the yellow top corner, gradient "Enabling innovation in aviation" tagline and periwinkle bottom corner; 100 px top bar with "SYNTRO, COST!", typing taglines, UTC clock and square icon tiles; footer. Tokens: `--header-icon-*`, `--brand-*`, Syntro primitives in `styles.css` (both modes). Sidebar is 270 px, nav text 13 px, active item = indigo text (no pill).
 - The sidebar logo is still the Nera logo: the Syntro logo files need Salma's OK to download.
-- Cost is one sidebar item; Cost category, Cost management and Dashboard are in-page tabs on the Cost page (as asked: "under tab menu Cost").
 - Money shows the Saudi riyal sign (`src/components/Riyal.tsx`, SVG from the staging app) in table headers, statistics, popup labels and validation messages. `Field` label / error accept React nodes.
 - Business stays on the PRD (Salma): removed the "Cost lines" column on categories and the extra statistic figures / utilization colors taken from PMO; statistic hints now restate the PRD §6 calculations.
 - Theme toggle reads the stored theme after mount (fixes its hydration mismatch). New rules in `CLAUDE.md` (8 money, 9 PRD-only business, Syntro shell).
