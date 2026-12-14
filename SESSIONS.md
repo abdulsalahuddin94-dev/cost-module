@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Spend column name (Claude, for Salma)
+- Nested actual spend table under a cost line: first column header is now "Name of actual spend" (was "Actual spend").
+- Verified: `npm run build` passes.
+
 ## 2026-12-14 — PPMS colors and hover everywhere (Claude, for Salma)
 - Read the PPMS staging theme (`theme-tokens.css`, sidebar and button rules) in Light and Dark and mapped it onto our tokens: table header text (gray 600 / gray 300), white rows in Light, row hover #FBF8FF (Light) / #46464F (Dark), lilac buttons with #332D44 text in Dark, filter button (tags bg, input border, primary text).
 - Sidebar like PPMS: items #061237 (Light) / #A1A8BD (Dark) with muted icons (#96A0B5 / #4D6089); hover, active and open group turn text + icon primary (#515B92 / #DEC9FF); Dark adds the faint rgba(239,238,82,.03) fill on hover / active sub-items; open group has no fill; weight stays 500. Tagline gradient yellow → white → periwinkle in Dark, #DDD rules.

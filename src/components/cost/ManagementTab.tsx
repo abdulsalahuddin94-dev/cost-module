@@ -214,7 +214,7 @@ export function ManagementTab() {
             <div className="ml-4 border-l border-border pl-3" style={{ marginLeft: 16 + depth * 24 }}>
               <div className="overflow-hidden rounded-lg bg-table-header-bg">
                 <div className={cn("grid items-center border-b border-border px-5 py-3 text-xs font-medium text-foreground", SPEND_GRID)}>
-                  <span>Actual spend</span>
+                  <span>Name of actual spend</span>
                   <span>Date</span>
                   <span className="text-right">Amount (<RiyalSign />)</span>
                   <span className="sr-only">Actions</span>
