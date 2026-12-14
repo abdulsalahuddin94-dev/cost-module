@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Top bar like PPMS Project details (Claude, for Salma)
+- Rebuilt `AppTopbar` from PPMS staging /Project/Details/200: 100px tall, menu tile, "SYNTRO, COST!" greeting with typing taglines, UTC clock (16px bold time, 14px date), Light / Dark tile (shows the current mode's icon, like PPMS), initials tile. Tiles 48px with 20% radius. No notifications or wand tile.
+- User menu like PPMS: initials, name and role, then "Preview empty states" (kept for the empty-state rule) and a red Logout.
+- Verified: `npm run build` passes; Light and Dark checked, user menu opened.
+
 ## 2026-12-14 — Top bar trimmed, §6 financial statistics (Claude, for Salma)
 - Top bar now shows only the Light / Dark toggle and the user (initials tile + name and role). Removed the menu tile, greeting, typing taglines, UTC clock, notifications and the wand; "Preview empty states" moved into the user menu.
 - PRD §6 financial statistics is its own component `components/cost/FinancialStatistics.tsx`: the five indicators (Total budget, Planned cost, Spend, To be paid, Due this month) for the selected financial year, each with an info tooltip quoting the PRD calculation. Each cost line counts once with its own amounts, so parents and children are not added twice (BR-18); figures are derived, so they recalculate on every change (BR-17). "Due this month" shows "—" for other years.
