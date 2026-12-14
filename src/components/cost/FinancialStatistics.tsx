@@ -1,0 +1,90 @@
+import { RiyalSign } from "@/components/Riyal";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { EmptyRegion } from "@/lib/empty-preview";
+import { Info } from "@/lib/icons";
+import { cn } from "@/lib/utils";
+import { formatAmount } from "@/lib/cost-data";
+
+export type FinancialStats = {
+  budget: number | null;
+  planned: number;
+  spend: number;
+  toBePaid: number;
+  dueThisMonth: number;
+};
+
+type Indicator = { label: string; value: number | null; hint: string; rule: string; tint?: string };
+
+/**
+ * PRD §6 statistics bar: five indicators for the selected financial year.
+ * Every cost line counts once with its own amounts (children are separate expenses), so parents and
+ * children are never added twice (BR-18). Values recalculate on every change because they are derived (BR-17).
+ */
+export function FinancialStatistics({ stats, year, isCurrentYear, monthLabel }: {
+  stats: FinancialStats;
+  year: number;
+  isCurrentYear: boolean;
+  monthLabel: string;
+}) {
+  const indicators: Indicator[] = [
+    {
+      label: "Total budget",
+      value: stats.budget,
+      hint: stats.budget === null ? `No budget for ${year}` : `Financial year ${year}`,
+      rule: "The annual budget allocated for the selected financial year.",
+    },
+    {
+      label: "Planned cost",
+      value: stats.planned,
+      hint: `Planned amounts in ${year}`,
+      rule: "Sum of the planned amounts of all cost lines in the selected financial year.",
+    },
+    {
+      label: "Spend",
+      value: stats.spend,
+      hint: `Actual spend records in ${year}`,
+      rule: "Sum of all actual spend records dated in the selected financial year.",
+      tint: "text-accent",
+    },
+    {
+      label: "To be paid",
+      value: stats.toBePaid,
+      hint: "Planned minus actual",
+      rule: "Sum of the remaining amounts of all cost lines. Remaining amount = planned amount − actual spend.",
+    },
+    {
+      label: "Due this month",
+      value: isCurrentYear ? stats.dueThisMonth : null,
+      hint: isCurrentYear ? `Remaining on lines due in ${monthLabel}` : "Current year only",
+      rule: "Sum of the remaining amounts of cost lines whose planned date is in the current calendar month.",
+    },
+  ];
+
+  return (
+    <EmptyRegion id="cost-statistics">
+      <section aria-label="Financial statistics" className="glass-card mb-5 grid items-stretch p-0 sm:grid-cols-2 lg:grid-cols-5">
+        {indicators.map((c, i) => (
+          <div key={c.label} className={cn("flex flex-col justify-center border-border px-5 py-4", i < indicators.length - 1 && "border-b lg:border-b-0 lg:border-r")}>
+            <div className="flex items-center gap-1.5">
+              <span className="label-eyebrow">{c.label}</span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button type="button" aria-label={`How ${c.label.toLowerCase()} is calculated`} className="text-muted-foreground transition-colors hover:text-foreground">
+                    <Info className="h-3.5 w-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-60">{c.rule}</TooltipContent>
+              </Tooltip>
+            </div>
+            <div className={cn("mt-1 flex items-baseline gap-1.5 text-2xl font-semibold num-mono", c.value === null ? "text-muted-foreground" : c.tint ?? "text-foreground")}>
+              {c.value !== null && <RiyalSign className="text-muted-foreground" />}
+              {c.value === null ? "—" : formatAmount(c.value)}
+            </div>
+            <div className="mt-1 text-xs text-muted-foreground">{c.hint}</div>
+          </div>
+        ))}
+      </section>
+    </EmptyRegion>
+  );
+}
+

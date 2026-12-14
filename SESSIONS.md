@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Top bar trimmed, §6 financial statistics (Claude, for Salma)
+- Top bar now shows only the Light / Dark toggle and the user (initials tile + name and role). Removed the menu tile, greeting, typing taglines, UTC clock, notifications and the wand; "Preview empty states" moved into the user menu.
+- PRD §6 financial statistics is its own component `components/cost/FinancialStatistics.tsx`: the five indicators (Total budget, Planned cost, Spend, To be paid, Due this month) for the selected financial year, each with an info tooltip quoting the PRD calculation. Each cost line counts once with its own amounts, so parents and children are not added twice (BR-18); figures are derived, so they recalculate on every change (BR-17). "Due this month" shows "—" for other years.
+- Verified: `npm run build` passes; Dark and Light checked, tooltip and user menu checked.
+
 ## 2026-12-14 — Spend column name (Claude, for Salma)
 - Nested actual spend table under a cost line: first column header is now "Name of actual spend" (was "Actual spend").
 - Verified: `npm run build` passes.

@@ -24,6 +24,7 @@ import { BudgetDialog } from "./BudgetDialog";
 import { CostLineDialog } from "./CostLineDialog";
 import { RiyalSign } from "@/components/Riyal";
 import { SpendDialog } from "./SpendDialog";
+import { FinancialStatistics } from "./FinancialStatistics";
 
 const STATUS_TONE: Record<CostStatus, string> = {
   planned: "border-rag-blue/50 bg-rag-blue/10 text-rag-blue",
@@ -256,17 +257,6 @@ export function ManagementTab() {
     .sort((a, b) => a.label.localeCompare(b.label));
   const monthLabel = new Date(`${today}T00:00:00`).toLocaleString("en-US", { month: "long", year: "numeric" });
 
-  /* PRD §6 statistics; the hint under each figure restates its calculation. */
-  const kpis: { label: string; value: string; hint: string; tint?: string }[] = [
-    { label: "Total budget", value: stats.budget === null ? "—" : formatAmount(stats.budget), hint: stats.budget === null ? `No budget for ${year}` : `Financial year ${year}` },
-    { label: "Planned cost", value: formatAmount(stats.planned), hint: `Planned amounts in ${year}` },
-    { label: "Spend", value: formatAmount(stats.spend), hint: `Actual spend records in ${year}`, tint: "text-accent" },
-    { label: "To be paid", value: formatAmount(stats.toBePaid), hint: "Planned minus actual" },
-    year === currentYear
-      ? { label: "Due this month", value: formatAmount(stats.dueThisMonth), hint: `Remaining on lines due in ${monthLabel}` }
-      : { label: "Due this month", value: "—", hint: "Current year only" },
-  ];
-
   return (
     <div>
       <PageToolbar
@@ -304,20 +294,7 @@ export function ManagementTab() {
         }
       />
 
-      <EmptyRegion id="cost-statistics">
-        <div className="glass-card mb-5 grid items-stretch p-0 sm:grid-cols-2 lg:grid-cols-5">
-          {kpis.map((c, i) => (
-            <div key={c.label} className={cn("flex flex-col justify-center border-border px-5 py-4", i < kpis.length - 1 && "border-b lg:border-b-0 lg:border-r")}>
-              <div className="label-eyebrow">{c.label}</div>
-              <div className={cn("mt-1 flex items-baseline gap-1.5 text-2xl font-semibold num-mono", c.tint ?? "text-foreground")}>
-                {c.value !== "—" && <RiyalSign className="text-muted-foreground" />}
-                {c.value}
-              </div>
-              <div className="mt-1 text-xs text-muted-foreground">{c.hint}</div>
-            </div>
-          ))}
-        </div>
-      </EmptyRegion>
+      <FinancialStatistics stats={stats} year={year} isCurrentYear={year === currentYear} monthLabel={monthLabel} />
 
       {!budget && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rag-amber/40 bg-rag-amber/10 px-4 py-3 text-sm text-foreground">
