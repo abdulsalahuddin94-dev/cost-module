@@ -2,6 +2,13 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Cost screens restyled like PMO Costs / Cost Milestone / Cost Categories (Claude, for Salma)
+- References: PMO MVP repo (project Costs tab `CostBreakdownTable`, Financials Cost Milestone strip, Organization Cost Categories) and the PM's staging pages (Project details › Costs, Cost Milestone, Cost Categories).
+- Cost management: statistics are now one joined strip (label, big number, hint: lines and % of budget, utilization, SAR overdue, lines due this month) under the toolbar. Table has a first expand column with Collapse all / Expand all in the header, Category shows the name plus a Staff / Operation tag, Utilization is a colored % (green / amber over 85% / red over 100%), Linked to is a small chip (ticket chips in accent), Date in small muted text. Actual spends open as a nested "Actual spend / Date / Amount" panel under the line, like PMO.
+- Cost category: added a "Cost lines" count column, inactive rows are dimmed, the toolbar shows the result count and reset.
+- Toasts: ported PMO `src/lib/toast.tsx` (`toast.done("Cost line", "created")` → "Cost line created successfully !"). Added `CollapseAllToggle` from PMO (icons through `lib/icons`).
+- Verified: `npm run build` passes; checked both tabs in Light and Dark at 1440 wide (no horizontal scroll), Expand all / Collapse all.
+
 ## 2026-12-14 — Add actual spend icon (Claude, for Salma)
 - The "Add actual spend" row action in Cost management now uses the plus icon instead of the dollar icon.
 - Verified: `npm run build` passes.

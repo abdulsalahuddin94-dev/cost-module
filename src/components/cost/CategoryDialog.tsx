@@ -10,7 +10,7 @@ import {
   type CategoryType, type CostCategory,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
-import { notifySuccess } from "@/lib/toast";
+import { toast } from "@/lib/toast";
 
 const NO_PARENT = "none";
 
@@ -69,7 +69,7 @@ export function CategoryDialog({
       ...d,
       categories: editing ? d.categories.map((c) => (c.id === editing.id ? record : c)) : [...d.categories, record],
     }));
-    notifySuccess(editing ? "Category updated" : "Category added", `"${record.name}" is saved.`);
+    toast.done("Cost category", editing ? "updated" : "created");
     onOpenChange(false);
   }
 

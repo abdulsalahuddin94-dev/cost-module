@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
 import {
@@ -9,21 +8,21 @@ import {
 } from "@/components/StyledTable";
 import { TableRowActions } from "@/components/TableRowActions";
 import { TablePagination, usePagination } from "@/components/TablePagination";
-import { KpiCard } from "@/components/KpiCard";
+import { CollapseAllToggle } from "@/components/CollapseAllToggle";
 import { Pill } from "@/components/Pill";
 import { EmptyRegion } from "@/lib/empty-preview";
-import { Plus, Wallet } from "@/lib/icons";
+import { ChevronDown, ChevronUp, Plus } from "@/lib/icons";
+import { cn } from "@/lib/utils";
 import { formatDateWithYear } from "@/lib/date-format";
 import {
-  STATUS_LABEL, actualOf, budgetFor, categoryPath, descendantIds, formatAmount, statistics, statusOf,
+  STATUS_LABEL, TYPE_LABEL, actualOf, budgetFor, categoryPath, categoryType, descendantIds, formatAmount, statistics, statusOf,
   ticketLabel, todayIso, utilizationOf, yearOf, type ActualSpend, type CostLine, type CostStatus,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
-import { notifySuccess } from "@/lib/toast";
+import { toast } from "@/lib/toast";
 import { BudgetDialog } from "./BudgetDialog";
 import { CostLineDialog } from "./CostLineDialog";
 import { SpendDialog } from "./SpendDialog";
-import { TreeCell } from "./TreeCell";
 
 const STATUS_TONE: Record<CostStatus, string> = {
   planned: "border-rag-blue/50 bg-rag-blue/10 text-rag-blue",
@@ -31,6 +30,9 @@ const STATUS_TONE: Record<CostStatus, string> = {
   paid: "border-rag-green/50 bg-rag-green/10 text-rag-green",
   overdue: "border-rag-red/50 bg-rag-red/10 text-rag-red",
 };
+
+const COLS = 9;
+const SPEND_GRID = "grid-cols-[minmax(220px,1fr)_180px_150px_108px]";
 
 const iconButton = "h-9 w-9 shrink-0 rounded-full border border-border/60 !bg-[var(--btn-secondary-bg)] text-accent-secondary hover:!bg-[var(--btn-secondary-bg-hover)]";
 
@@ -60,7 +62,6 @@ export function ManagementTab() {
 
   const stats = statistics(data, year, today);
   const budget = budgetFor(data.budgets, year);
-  const pct = (a: number, b: number | null, of: string) => (b ? `SAR · ${Math.round((a / b) * 100)}% of ${of}` : "SAR");
 
   const lineInfo = (l: CostLine) => {
     const actual = actualOf(data.spends, l.id);
@@ -103,14 +104,14 @@ export function ManagementTab() {
     if (!deletingLine) return;
     const ids = new Set([deletingLine.id, ...descendantIds(data.lines, deletingLine.id)]);
     update((d) => ({ ...d, lines: d.lines.filter((l) => !ids.has(l.id)), spends: d.spends.filter((s) => !ids.has(s.costLineId)) }));
-    notifySuccess("Cost line deleted", `"${deletingLine.name}" is removed.`);
+    toast.done("Cost line", "deleted");
     setDeletingLine(null);
   }
 
   function confirmDeleteSpend() {
     if (!deletingSpend) return;
     update((d) => ({ ...d, spends: d.spends.filter((s) => s.id !== deletingSpend.id) }));
-    notifySuccess("Actual spend deleted", `"${deletingSpend.name}" is removed.`);
+    toast.done("Actual spend", "deleted");
     setDeletingSpend(null);
   }
 
@@ -126,38 +127,61 @@ export function ManagementTab() {
     return parts.length ? `Its ${parts.join(" and ")} will be deleted too. This can't be undone.` : "This cost line will be removed. This can't be undone.";
   })();
 
+  const toggleLine = (id: string, open: boolean) => setExpanded((e) => ({ ...e, [id]: !open }));
+
   function renderLine(l: CostLine, depth: number): React.ReactNode[] {
     const kids = childrenOf(l.id);
     const spends = data.spends.filter((s) => s.costLineId === l.id).sort((a, b) => a.date.localeCompare(b.date));
+    const expandable = kids.length + spends.length > 0;
     const open = expanded[l.id] ?? (filtering && kids.length > 0);
     const { actual, utilization, status } = lineInfo(l);
+    const category = data.categories.find((c) => c.id === l.categoryId);
+    const type = categoryType(data.categories, l.categoryId);
     const rows: React.ReactNode[] = [
-      <StyledTableRow key={l.id} className="group">
-        <StyledTableCell className="max-w-60">
-          <TreeCell depth={depth} expandable={kids.length + spends.length > 0} expanded={open} onToggle={() => setExpanded((e) => ({ ...e, [l.id]: !open }))}>
-            <span className={depth === 0 ? "font-medium text-foreground" : "text-foreground"} title={l.name}>{l.name}</span>
-          </TreeCell>
+      <StyledTableRow
+        key={l.id}
+        className={cn("group", expandable && "cursor-pointer")}
+        data-state={open ? "selected" : undefined}
+        onClick={expandable ? () => toggleLine(l.id, open) : undefined}
+      >
+        <StyledTableCell onClick={(e) => e.stopPropagation()}>
+          {expandable && (
+            <Button
+              type="button" variant="ghost" size="icon"
+              aria-label={open ? "Collapse" : "Expand"}
+              aria-expanded={open}
+              onClick={() => toggleLine(l.id, open)}
+              className="h-7 w-7 rounded-md text-muted-foreground hover:bg-transparent hover:text-muted-foreground"
+            >
+              {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </Button>
+          )}
         </StyledTableCell>
-        <StyledTableCell className="max-w-36">
-          <span className="block truncate text-muted-foreground" title={categoryPath(data.categories, l.categoryId)}>
-            {data.categories.find((c) => c.id === l.categoryId)?.name ?? "—"}
+        <StyledTableCell className="max-w-48">
+          <span className="block truncate text-foreground" style={{ paddingLeft: depth * 24 }} title={l.name}>{l.name}</span>
+        </StyledTableCell>
+        <StyledTableCell className="max-w-40">
+          <span className="flex min-w-0 items-center gap-1.5" title={categoryPath(data.categories, l.categoryId)}>
+            <span className="truncate font-medium text-foreground">{category?.name ?? "—"}</span>
+            <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-xs leading-none", type === "staff" ? "bg-rag-blue/15 text-rag-blue" : "bg-rag-teal/15 text-rag-teal")}>
+              {TYPE_LABEL[type]}
+            </span>
           </span>
         </StyledTableCell>
         <StyledTableCell className="num-mono text-right">{formatAmount(l.planned)}</StyledTableCell>
-        <StyledTableCell className="num-mono text-right">{formatAmount(actual)}</StyledTableCell>
-        <StyledTableCell>
-          <div className="flex w-24 items-center gap-2">
-            <Progress value={Math.min(100, utilization)} className="h-1.5 flex-1" />
-            <span className="num-mono w-10 text-right text-xs text-muted-foreground">{utilization}%</span>
-          </div>
+        <StyledTableCell className="num-mono text-right">{actual > 0 ? formatAmount(actual) : "—"}</StyledTableCell>
+        <StyledTableCell className={cn("num-mono text-right", utilization > 100 ? "text-rag-red" : utilization > 85 ? "text-rag-amber" : "text-rag-green")}>
+          {utilization}%
         </StyledTableCell>
-        <StyledTableCell className="max-w-28">
-          <span className="block truncate text-muted-foreground" title={l.linkType === "ticket" ? ticketLabel(l.ticketId) : undefined}>
-            {l.linkType === "ticket" ? l.ticketId : "Fixed date"}
-          </span>
+        <StyledTableCell className="text-xs">
+          {l.linkType === "ticket" ? (
+            <span className="inline-flex items-center whitespace-nowrap rounded bg-accent/15 px-1.5 py-0.5 text-xs text-accent" title={ticketLabel(l.ticketId)}>{l.ticketId}</span>
+          ) : (
+            <span className="inline-flex items-center whitespace-nowrap rounded bg-secondary/40 px-1.5 py-0.5 text-xs text-muted-foreground">Fixed date</span>
+          )}
         </StyledTableCell>
-        <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(l.date)}</StyledTableCell>
-        <StyledTableCell>
+        <StyledTableCell className="whitespace-nowrap text-xs text-muted-foreground">{formatDateWithYear(l.date)}</StyledTableCell>
+        <StyledTableCell onClick={(e) => e.stopPropagation()}>
           <TableRowActions
             statusNode={<Pill label={STATUS_LABEL[status]} tone={STATUS_TONE[status]} />}
             onEdit={() => setLineDialog({ open: true, editing: l })}
@@ -182,25 +206,30 @@ export function ManagementTab() {
       </StyledTableRow>,
     ];
     if (!open) return rows;
-    for (const s of spends) {
+    if (spends.length > 0) {
       rows.push(
-        <StyledTableRow key={s.id} className="group bg-transparent">
-          <StyledTableCell className="max-w-60">
-            <TreeCell depth={depth + 1} expandable={false} expanded={false} onToggle={() => {}}>
-              <span className="flex min-w-0 items-center gap-2 text-muted-foreground" title={s.name}>
-                <Wallet className="h-4 w-4 shrink-0" />
-                <span className="truncate">{s.name}</span>
-              </span>
-            </TreeCell>
-          </StyledTableCell>
-          <StyledTableCell className="text-xs text-muted-foreground">Actual spend</StyledTableCell>
-          <StyledTableCell />
-          <StyledTableCell className="num-mono text-right">{formatAmount(s.amount)}</StyledTableCell>
-          <StyledTableCell />
-          <StyledTableCell />
-          <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(s.date)}</StyledTableCell>
-          <StyledTableCell>
-            <TableRowActions statusNode={<span />} onEdit={() => setSpendDialog({ line: l, editing: s })} onDelete={() => setDeletingSpend(s)} />
+        <StyledTableRow key={`${l.id}-spends`} className="border-0 bg-transparent hover:bg-transparent [&>td]:!bg-transparent hover:[&>td]:!bg-transparent">
+          <StyledTableCell colSpan={COLS} className="px-4 pb-3 pt-1">
+            <div className="ml-4 border-l border-border pl-3" style={{ marginLeft: 16 + depth * 24 }}>
+              <div className="overflow-hidden rounded-lg bg-table-header-bg">
+                <div className={cn("grid items-center border-b border-border px-5 py-3 text-xs font-medium text-foreground", SPEND_GRID)}>
+                  <span>Actual spend</span>
+                  <span>Date</span>
+                  <span className="text-right">Amount (SAR)</span>
+                  <span className="sr-only">Actions</span>
+                </div>
+                {spends.map((s) => (
+                  <div key={s.id} className={cn("group grid items-center px-5 py-3 text-xs text-muted-foreground transition-colors hover:bg-table-row-hover", SPEND_GRID)}>
+                    <span className="truncate text-foreground" title={s.name}>{s.name}</span>
+                    <span>{formatDateWithYear(s.date)}</span>
+                    <span className="num-mono text-right text-foreground">{formatAmount(s.amount)}</span>
+                    <span className="flex justify-end">
+                      <TableRowActions onEdit={() => setSpendDialog({ line: l, editing: s })} onDelete={() => setDeletingSpend(s)} />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </StyledTableCell>
         </StyledTableRow>,
       );
@@ -208,32 +237,40 @@ export function ManagementTab() {
     return [...rows, ...kids.flatMap((k) => renderLine(k, depth + 1))];
   }
 
+  /** Every line on this page that can open (has sub lines or spends). */
+  const expandableIds = (() => {
+    const out: string[] = [];
+    const walk = (l: CostLine) => {
+      const kids = childrenOf(l.id);
+      if (kids.length + data.spends.filter((s) => s.costLineId === l.id).length > 0) out.push(l.id);
+      kids.forEach(walk);
+    };
+    pager.pageItems.forEach(walk);
+    return out;
+  })();
+  const anyExpanded = expandableIds.some((id) => expanded[id] ?? (filtering && childrenOf(id).length > 0));
+
   const categoryOptions = data.categories
     .map((c) => ({ value: c.id, label: categoryPath(data.categories, c.id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const monthLabel = new Date(`${today}T00:00:00`).toLocaleString("en-US", { month: "long", year: "numeric" });
 
+  const yearInfo = yearLines.map((l) => ({ l, ...lineInfo(l) }));
+  const overdueAmount = yearInfo.filter((x) => x.status === "overdue").reduce((a, x) => a + Math.max(0, x.l.planned - x.actual), 0);
+  const dueLines = yearInfo.filter((x) => x.l.date.slice(0, 7) === today.slice(0, 7) && x.l.planned > x.actual).length;
+  const pctOf = (a: number, b: number | null) => (b ? Math.round((a / b) * 100) : 0);
+  const kpis: { label: string; value: string; hint: string; tint?: string }[] = [
+    { label: "Total budget", value: stats.budget === null ? "—" : formatAmount(stats.budget), hint: stats.budget === null ? `No budget for ${year}` : `SAR · financial year ${year}` },
+    { label: "Planned cost", value: formatAmount(stats.planned), hint: `${yearLines.length} ${yearLines.length === 1 ? "line" : "lines"} · ${pctOf(stats.planned, stats.budget)}% of budget` },
+    { label: "Spend", value: formatAmount(stats.spend), hint: `Utilization ${pctOf(stats.spend, stats.planned)}%`, tint: "text-accent" },
+    { label: "To be paid", value: formatAmount(stats.toBePaid), hint: `SAR ${formatAmount(overdueAmount)} overdue`, tint: overdueAmount > 0 ? "text-rag-amber" : undefined },
+    year === currentYear
+      ? { label: "Due this month", value: formatAmount(stats.dueThisMonth), hint: `${dueLines} ${dueLines === 1 ? "line" : "lines"} due in ${monthLabel}` }
+      : { label: "Due this month", value: "—", hint: "Current year only" },
+  ];
+
   return (
     <div>
-      <EmptyRegion id="cost-statistics">
-        <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-          <KpiCard
-            label="Total budget"
-            value={stats.budget === null ? "—" : formatAmount(stats.budget)}
-            sub={stats.budget === null ? `No budget for ${year}` : `SAR · financial year ${year}`}
-          />
-          <KpiCard label="Planned cost" value={formatAmount(stats.planned)} sub={pct(stats.planned, stats.budget, "budget")} />
-          <KpiCard label="Spend" value={formatAmount(stats.spend)} accent="green" sub={pct(stats.spend, stats.planned, "planned")} />
-          <KpiCard label="To be paid" value={formatAmount(stats.toBePaid)} accent="amber" sub="SAR · planned minus spend" />
-          <KpiCard
-            label="Due this month"
-            value={year === currentYear ? formatAmount(stats.dueThisMonth) : "—"}
-            accent={year === currentYear && stats.dueThisMonth > 0 ? "red" : undefined}
-            sub={year === currentYear ? `SAR · ${monthLabel}` : "Current year only"}
-          />
-        </div>
-      </EmptyRegion>
-
       <PageToolbar
         query={query}
         onQueryChange={setQuery}
@@ -269,6 +306,18 @@ export function ManagementTab() {
         }
       />
 
+      <EmptyRegion id="cost-statistics">
+        <div className="glass-card mb-5 grid items-stretch p-0 sm:grid-cols-2 lg:grid-cols-5">
+          {kpis.map((c, i) => (
+            <div key={c.label} className={cn("flex flex-col justify-center border-border px-5 py-4", i < kpis.length - 1 && "border-b lg:border-b-0 lg:border-r")}>
+              <div className="label-eyebrow">{c.label}</div>
+              <div className={cn("mt-1 text-2xl font-semibold num-mono", c.tint ?? "text-foreground")}>{c.value}</div>
+              <div className="mt-1 text-xs text-muted-foreground">{c.hint}</div>
+            </div>
+          ))}
+        </div>
+      </EmptyRegion>
+
       {!budget && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rag-amber/40 bg-rag-amber/10 px-4 py-3 text-sm text-foreground">
           <span>There is no budget for {year}. Add one before planning cost lines for this year.</span>
@@ -285,18 +334,26 @@ export function ManagementTab() {
           <StyledTable>
             <StyledTableHeader>
               <StyledTableHeaderRow>
+                <StyledTableHead className="w-8">
+                  <CollapseAllToggle
+                    anyExpanded={anyExpanded}
+                    disabled={expandableIds.length === 0}
+                    onCollapseAll={() => setExpanded(Object.fromEntries(expandableIds.map((id) => [id, false])))}
+                    onExpandAll={() => setExpanded(Object.fromEntries(expandableIds.map((id) => [id, true])))}
+                  />
+                </StyledTableHead>
                 <StyledTableHead>Name</StyledTableHead>
                 <StyledTableHead>Category</StyledTableHead>
                 <StyledTableHead className="text-right">Planned (SAR)</StyledTableHead>
                 <StyledTableHead className="text-right">Actual (SAR)</StyledTableHead>
-                <StyledTableHead>Utilization</StyledTableHead>
+                <StyledTableHead className="text-right">Utilization</StyledTableHead>
                 <StyledTableHead>Linked to</StyledTableHead>
                 <StyledTableHead>Date</StyledTableHead>
                 <StyledTableHead className="text-center">Status</StyledTableHead>
               </StyledTableHeaderRow>
             </StyledTableHeader>
             <StyledTableBody>
-              {roots.length === 0 ? <EmptyRow colSpan={8} /> : pager.pageItems.flatMap((l) => renderLine(l, 0))}
+              {roots.length === 0 ? <EmptyRow colSpan={COLS} /> : pager.pageItems.flatMap((l) => renderLine(l, 0))}
             </StyledTableBody>
           </StyledTable>
           <TablePagination {...pager} itemLabel="main cost lines" demoPages={0} className="mt-4" />

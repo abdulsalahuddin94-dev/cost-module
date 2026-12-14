@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { newId } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
-import { notifySuccess } from "@/lib/toast";
+import { toast } from "@/lib/toast";
 
 /** Add annual budget popup (PRD 3.2.2). One budget per financial year. */
 export function BudgetDialog({
@@ -42,7 +42,7 @@ export function BudgetDialog({
     setErrors(next);
     if (Object.keys(next).length) return;
     update((d) => ({ ...d, budgets: [...d.budgets, { id: newId("bud"), year: Number(year), amount: value, description: description.trim() }] }));
-    notifySuccess("Budget added", `The ${year} budget is saved.`);
+    toast.done("Budget", "added");
     onSaved(Number(year));
     onOpenChange(false);
   }

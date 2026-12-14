@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { actualOf, budgetFor, formatAmount, newId, spendInYear, yearOf, type ActualSpend, type CostLine } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
-import { notifySuccess } from "@/lib/toast";
+import { toast } from "@/lib/toast";
 
 type Errors = Partial<Record<"name" | "date" | "amount", string>>;
 
@@ -50,7 +50,7 @@ export function SpendDialog({
 
     const record: ActualSpend = { id: editing?.id ?? newId("sp"), costLineId: line.id, name: name.trim(), date, amount: value };
     update((d) => ({ ...d, spends: editing ? d.spends.map((s) => (s.id === editing.id ? record : s)) : [...d.spends, record] }));
-    notifySuccess(editing ? "Actual spend updated" : "Actual spend added", `Saved under "${line.name}".`);
+    toast.done("Actual spend", editing ? "updated" : "added");
     onClose();
   }
 

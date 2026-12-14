@@ -10,7 +10,7 @@ import {
   plannedInYear, ticketLabel, yearOf, type CostLine, type LinkType,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
-import { notifySuccess } from "@/lib/toast";
+import { toast } from "@/lib/toast";
 
 const NO_PARENT = "none";
 type Errors = Partial<Record<"name" | "category" | "planned" | "date" | "ticket", string>>;
@@ -85,7 +85,7 @@ export function CostLineDialog({
       date,
     };
     update((d) => ({ ...d, lines: editing ? d.lines.map((l) => (l.id === editing.id ? record : l)) : [...d.lines, record] }));
-    notifySuccess(editing ? "Cost line updated" : "Cost line added", `"${record.name}" is saved.`);
+    toast.done("Cost line", editing ? "updated" : "created");
     onOpenChange(false);
   }
 

@@ -4,7 +4,8 @@
  */
 import * as Sax from "iconsax-react";
 import { Icon } from "@iconify/react";
-import { X as LucideX, Check as LucideCheck } from "lucide-react";
+import { X as LucideX, Check as LucideCheck, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
+export { ChevronsDownUp, ChevronsUpDown };
 import type { SVGProps } from "react";
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, "ref"> & {
