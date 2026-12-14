@@ -3,7 +3,7 @@
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
 ## 2026-12-14 — Segmented control restyled to Nera "secondary tabs" (Claude, for Salma)
-- `SegmentedControl` now follows Design System - NERA › Shared components › "secondary tabs" (node 151:3205): no inner padding, 8px gap, 1px #767680 outline, 8px radius; tabs 16 × 8 padding, 12px regular, line height 14 (30px tall); selected lavender (#DEC9FF) with #121319 text, others #A0A0A0 on #121319.
+- `SegmentedControl` now follows Design System - NERA › Shared components › "secondary tabs" (node 151:3205): no inner padding, 8px gap, 1px outline (#45464F Gray 600 in Dark, darker than Figma's #767680 at Salma's request), 8px radius; tabs 16 × 8 padding, 12px regular, line height 14 (30px tall); selected lavender (#DEC9FF) with #121319 text, others #A0A0A0 on #121319.
 - New `--segmented-*` tokens in `styles.css` (Dark from the Figma component; Light uses white with the indigo primary for the selected tab).
 - Verified: `npm run build` passes; computed styles checked against Figma in Dark; Light checked in the browser.
 

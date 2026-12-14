@@ -568,7 +568,7 @@
   --drawer-surface:      #121319;
   /* Segmented control — Nera "secondary tabs" (Shared components, 151:3205) */
   --segmented-bg:          #121319;
-  --segmented-border:      var(--p-neutral-500);
+  --segmented-border:      var(--p-neutral-600);
   --segmented-fg:          var(--p-neutral-400);
   --segmented-active-bg:   var(--p-lavender-200);
   --segmented-active-fg:   #121319;
