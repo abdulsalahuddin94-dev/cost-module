@@ -424,6 +424,12 @@
   --surface:             var(--p-white);
   /* DS02 side drawer (filters) fill */
   --drawer-surface:      var(--p-white);
+  /* Segmented control — Nera "secondary tabs" (Shared components, 151:3205) */
+  --segmented-bg:          var(--p-white);
+  --segmented-border:      var(--p-neutral-400);
+  --segmented-fg:          var(--p-neutral-600);
+  --segmented-active-bg:   var(--p-indigo-500);
+  --segmented-active-fg:   var(--p-white);
 
   --card:                var(--p-white);
   --card-foreground:     var(--p-neutral-900);
@@ -560,6 +566,12 @@
   --surface:             var(--p-charcoal-900);
   /* DS02 side drawer (filters) fill — Figma #121319 */
   --drawer-surface:      #121319;
+  /* Segmented control — Nera "secondary tabs" (Shared components, 151:3205) */
+  --segmented-bg:          #121319;
+  --segmented-border:      var(--p-neutral-500);
+  --segmented-fg:          var(--p-neutral-400);
+  --segmented-active-bg:   var(--p-lavender-200);
+  --segmented-active-fg:   #121319;
 
   --card:                var(--p-charcoal-900);
   --card-foreground:     var(--p-white);
@@ -691,6 +703,11 @@
   --color-foreground:         var(--foreground);
   --color-surface:            var(--surface);
   --color-drawer:             var(--drawer-surface);
+  --color-segmented:           var(--segmented-bg);
+  --color-segmented-border:    var(--segmented-border);
+  --color-segmented-fg:        var(--segmented-fg);
+  --color-segmented-active:    var(--segmented-active-bg);
+  --color-segmented-active-fg: var(--segmented-active-fg);
 
   --color-card:               var(--card);
   --color-card-foreground:    var(--card-foreground);

@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Segmented control restyled to Nera "secondary tabs" (Claude, for Salma)
+- `SegmentedControl` now follows Design System - NERA › Shared components › "secondary tabs" (node 151:3205): no inner padding, 8px gap, 1px #767680 outline, 8px radius; tabs 16 × 8 padding, 12px regular, line height 14 (30px tall); selected lavender (#DEC9FF) with #121319 text, others #A0A0A0 on #121319.
+- New `--segmented-*` tokens in `styles.css` (Dark from the Figma component; Light uses white with the indigo primary for the selected tab).
+- Verified: `npm run build` passes; computed styles checked against Figma in Dark; Light checked in the browser.
+
 ## 2026-12-14 — Category segmented control on Cost management (Claude, for Salma)
 - New `components/ds/SegmentedControl` copied from the PMO Financials "Charts / Table" switch (36px group, 1px border, 2px padding; 32px segments, 12px medium text, active `bg-secondary`, others muted with hover to foreground).
 - Cost management: All / Staff / Spare parts / Business trips / Asset master data above the cost lines table. Each segment shows the lines under that default root category (PRD default categories), sub-categories included; it stacks with search and the filter drawer. Statistics stay for the whole year.
