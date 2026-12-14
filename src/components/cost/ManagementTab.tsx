@@ -163,8 +163,8 @@ export function ManagementTab() {
           <span className="block truncate text-foreground" style={{ paddingLeft: depth * 24 }} title={l.name}>{l.name}</span>
         </StyledTableCell>
         <StyledTableCell className="max-w-40">
-          <span className="flex min-w-0 items-center gap-1.5" title={categoryPath(data.categories, l.categoryId)}>
-            <span className="truncate font-medium text-foreground">{category?.name ?? "—"}</span>
+          <span className="flex min-w-0 flex-col items-start gap-1" title={categoryPath(data.categories, l.categoryId)}>
+            <span className="block max-w-full truncate font-medium leading-tight text-foreground">{category?.name ?? "—"}</span>
             <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-xs leading-none", type === "staff" ? "bg-rag-blue/15 text-rag-blue" : "bg-rag-teal/15 text-rag-teal")}>
               {TYPE_LABEL[type]}
             </span>
@@ -270,7 +270,7 @@ export function ManagementTab() {
         cta={
           <>
             <Button variant="outline" onClick={() => setBudgetOpen(true)} disabled={budgetFreeYears.length === 0}>
-              <Plus className="h-4 w-4" />
+              <Plus className="h-5 w-5" />
               Add budget
             </Button>
             <Button onClick={() => setLineDialog({ open: true })}>

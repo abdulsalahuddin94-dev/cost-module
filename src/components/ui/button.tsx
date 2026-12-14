@@ -16,7 +16,7 @@ const buttonVariants = cva(
         secondary:
           "border border-[var(--btn-secondary-border)] bg-[var(--btn-secondary-bg)] text-[var(--btn-secondary-fg)] shadow-sm hover:bg-[var(--btn-secondary-bg-hover)] hover:opacity-90",
         outline:
-          "border border-[var(--btn-outline-border)] bg-[var(--btn-outline-bg)] text-[var(--btn-outline-fg)] hover:border-[var(--btn-outline-border-hover)] hover:bg-[var(--btn-outline-bg-hover)] hover:text-[var(--btn-outline-fg-hover)] hover:opacity-90",
+          "gap-3 [&_svg]:size-5 border border-[var(--btn-outline-border)] bg-[var(--btn-outline-bg)] text-[var(--btn-outline-fg)] hover:border-[var(--btn-outline-border-hover)] hover:bg-[var(--btn-outline-bg-hover)] hover:text-[var(--btn-outline-fg-hover)] hover:opacity-90",
         danger:
           "bg-[var(--btn-danger-bg)] text-[var(--btn-danger-fg)] shadow-sm hover:bg-[var(--btn-danger-bg-hover)]",
         dangerOutline:
