@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
+import { SegmentedControl } from "@/components/ds/SegmentedControl";
 import {
   StyledTable, StyledTableBody, StyledTableCell, StyledTableHead, StyledTableHeader, StyledTableHeaderRow, StyledTableRow,
 } from "@/components/StyledTable";
@@ -34,6 +35,16 @@ const STATUS_TONE: Record<CostStatus, string> = {
 };
 
 const COLS = 9;
+
+/** One segment per default root category (PRD: Staff, Spare Parts, Business Trips, Asset Master Data). */
+const SEGMENTS = [
+  { value: "all", label: "All" },
+  { value: "cat-staff", label: "Staff" },
+  { value: "cat-parts", label: "Spare parts" },
+  { value: "cat-trips", label: "Business trips" },
+  { value: "cat-assets", label: "Asset master data" },
+] as const;
+type SegmentValue = (typeof SEGMENTS)[number]["value"];
 const SPEND_GRID = "grid-cols-[minmax(220px,1fr)_180px_150px_108px]";
 
 const iconButton = "h-9 w-9 shrink-0 rounded-full border border-border/60 !bg-[var(--btn-secondary-bg)] text-accent-secondary hover:!bg-[var(--btn-secondary-bg-hover)]";
@@ -47,6 +58,7 @@ export function ManagementTab() {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
+  const [segment, setSegment] = useState<SegmentValue>("all");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [lineDialog, setLineDialog] = useState<{ open: boolean; editing?: CostLine }>({ open: false });
@@ -72,6 +84,11 @@ export function ManagementTab() {
 
   const yearLines = data.lines.filter((l) => yearOf(l.date) === year);
   const filtering = Boolean(query.trim()) || categoryFilter.length > 0 || statusFilter.length > 0;
+  const rootCategoryOf = (id: string) => {
+    let c = data.categories.find((x) => x.id === id);
+    while (c?.parentId) c = data.categories.find((x) => x.id === c!.parentId);
+    return c?.id;
+  };
 
   /* Matches plus their parent lines, so the hierarchy stays readable while filtering. */
   const visibleIds = useMemo(() => {
@@ -80,6 +97,7 @@ export function ManagementTab() {
     for (const l of yearLines) {
       const matches =
         (!q || l.name.toLowerCase().includes(q)) &&
+        (segment === "all" || rootCategoryOf(l.categoryId) === segment) &&
         (categoryFilter.length === 0 || categoryFilter.includes(l.categoryId)) &&
         (statusFilter.length === 0 || statusFilter.includes(statusOf(l.planned, actualOf(data.spends, l.id), l.date, today)));
       if (!matches) continue;
@@ -90,7 +108,7 @@ export function ManagementTab() {
       }
     }
     return ids;
-  }, [yearLines, data, query, categoryFilter, statusFilter, today]);
+  }, [yearLines, data, query, categoryFilter, statusFilter, segment, today]);
 
   const childrenOf = (id: string | null) =>
     data.lines
@@ -309,6 +327,13 @@ export function ManagementTab() {
         <EmptyRegion id="cost-lines" force>{null}</EmptyRegion>
       ) : (
         <EmptyRegion id="cost-lines">
+          <SegmentedControl
+            ariaLabel="Cost lines by category"
+            segments={[...SEGMENTS]}
+            value={segment}
+            onChange={(v) => { setSegment(v); setExpanded({}); }}
+            className="mb-4"
+          />
           <StyledTable>
             <StyledTableHeader>
               <StyledTableHeaderRow>

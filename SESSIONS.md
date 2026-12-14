@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Category segmented control on Cost management (Claude, for Salma)
+- New `components/ds/SegmentedControl` copied from the PMO Financials "Charts / Table" switch (36px group, 1px border, 2px padding; 32px segments, 12px medium text, active `bg-secondary`, others muted with hover to foreground).
+- Cost management: All / Staff / Spare parts / Business trips / Asset master data above the cost lines table. Each segment shows the lines under that default root category (PRD default categories), sub-categories included; it stacks with search and the filter drawer. Statistics stay for the whole year.
+- Verified: `npm run build` passes; checked in the browser in Dark and Light.
+
 ## 2026-12-14 — Category on two lines, outline button from Nera (Claude, for Salma)
 - Cost management table: the Category name wraps to at most two lines, with the Staff / Operation tag beside it, vertically centered; row height unchanged (60px).
 - Outline button matches Nera "Button / Type=outline" (Figma Design System - NERA, node 1:1081): 20px icon and 12px gap (was 16 / 8); colors, 36px height, 24px padding and 8px radius already matched. Applies to every outline button, including Add budget.
