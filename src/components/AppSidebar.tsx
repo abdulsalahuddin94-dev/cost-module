@@ -9,8 +9,8 @@ import {
 } from "@/components/ui/sidebar";
 import type { IconProps } from "@/lib/icons";
 import { cn } from "@/lib/utils";
-import neraLogo from "@/assets/nera-logo.png";
-import teamsmartMark from "@/assets/teamsmart-mark.png";
+import syntroLogo from "@/assets/syntro-logo.png";
+import syntroMark from "@/assets/syntro-mark.png";
 
 /*
  * Syntro shell sidebar. Fully token-driven: colors come from `--sidebar-*` and
@@ -48,9 +48,9 @@ export function AppSidebar() {
         {!collapsed && <span className="syntro-corner syntro-corner--top" aria-hidden />}
         <Link to="/" className="syntro-logo-glow flex items-center justify-center" aria-label="Home">
           <img
-            src={collapsed ? teamsmartMark : neraLogo}
-            alt="Nera"
-            className={cn("object-contain", collapsed ? "h-10 w-10" : "h-10 w-auto")}
+            src={collapsed ? syntroMark : syntroLogo}
+            alt="Nera Syntro"
+            className={cn("object-contain", collapsed ? "h-10 w-10" : "syntro-logo h-[76px] w-[186px]")}
           />
         </Link>
       </SidebarHeader>

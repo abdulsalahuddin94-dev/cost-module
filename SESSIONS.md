@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Syntro logo and Filter button (Claude, for Salma)
+- Sidebar uses the Syntro logo (`src/assets/syntro-logo.png`, collapsed `syntro-mark.png`, downloaded from the PPMS staging app with Salma's OK). The file has white lettering, so Light mode flips it with a CSS filter (`.syntro-logo`).
+- Filter button (shared `PageToolbar`) styled like Syntro: grey border (`--filter-button-border`), transparent fill, indigo text and 20 px icon, 8 px radius. Hover turns it purple (primary border + 10% primary tint) in both modes.
+- Verified: `npm run build` passes; checked Light and Dark, hover state and the filter drawer.
+
 ## 2026-12-14 — Cost sub-pages back in the sidebar (Claude, for Salma)
 - Salma meant sidebar sub-items, not a tab bar: Cost category, Cost management and Dashboard are sub-items under "Cost" again (Syntro style: chevron, dot bullets, 13 px, active = indigo text), and the page title is the sub-page name. Removed the in-page tabs. Collapsed sidebar opens them in a popover.
 - Verified: `npm run build` passes; checked in the browser.

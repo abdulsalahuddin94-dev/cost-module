@@ -502,6 +502,7 @@
   --header-border:     transparent;
   --header-icon-bg:    var(--p-white);
   --header-icon-fg:    var(--p-neutral-600);
+  --filter-button-border: var(--p-neutral-400);
 
   /* Syntro brand */
   --brand-corner:      var(--p-syntro-yellow);
@@ -616,6 +617,7 @@
   --header-border:     transparent;
   --header-icon-bg:    var(--p-neutral-800);
   --header-icon-fg:    var(--p-neutral-400);
+  --filter-button-border: var(--p-neutral-500);
 
   /* Syntro brand */
   --brand-corner:      var(--p-syntro-yellow);
@@ -732,6 +734,7 @@
   --color-header-foreground: var(--header-foreground);
   --color-header-border:     var(--header-border);
   --color-header-icon:       var(--header-icon-bg);
+  --color-filter-button:     var(--filter-button-border);
   --color-header-icon-foreground: var(--header-icon-fg);
   --color-brand-corner:      var(--brand-corner);
   --color-brand-corner-alt:  var(--brand-corner-alt);
@@ -1566,3 +1569,5 @@
 .ds02-sidebar [data-sidebar="menu-button"] { font-size: 13px; }
 .ds02-sidebar .syntro-subnav { font-size: 13px; font-weight: 500; }
 .ds02-sidebar .syntro-subnav-active { color: var(--sidebar-active-fg); font-weight: 600; }
+/* The Syntro logo file has white lettering (made for the dark shell); flip it for the white light-mode sidebar. */
+[data-theme="light"] .syntro-logo { filter: invert(1) hue-rotate(180deg); }
