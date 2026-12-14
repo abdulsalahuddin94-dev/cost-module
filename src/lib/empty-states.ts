@@ -20,8 +20,10 @@ export type EmptyStateEntry = {
 };
 
 export const EMPTY_STATES: EmptyStateEntry[] = [
-  // Dashboard (add one entry per Cost page and section as the PRD defines them)
-  { id: "dashboard-overview", module: "Dashboard", page: "Overview", path: "/", exact: true, art: "coins", title: "No cost data yet", description: "Once cost items are added, your KPIs and activity show up here." },
+  { id: "cost-categories", module: "Cost", page: "Cost category", path: "/cost", art: "tag", title: "No cost categories yet", description: "Add categories to classify every cost line.", ctaLabel: "Add category" },
+  { id: "cost-statistics", module: "Cost", page: "Cost management", path: "/cost", art: "coins", title: "No budget figures yet", description: "Add the annual budget to see budget, planned cost and spend here." },
+  { id: "cost-lines", module: "Cost", page: "Cost management", path: "/cost", art: "briefcase", title: "No cost lines yet", description: "Plan this year's expenses as cost lines and track their actual spend.", ctaLabel: "Add a cost line" },
+  { id: "cost-dashboard", module: "Cost", page: "Dashboard", path: "/cost", art: "charts", title: "Dashboard coming soon", description: "Cost KPIs and charts will show here once their requirements are agreed." },
 ];
 
 /** Empty states that belong to the given pathname. */

@@ -2,6 +2,15 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-14 — Cost category and Cost management screens from the PRD (Claude, for Salma)
+- Added the PRD as `docs/PRD/cost-module-prd.md` (from the Google Doc) and `docs/PRD/questions.md` (PRD pending decisions + questions found while building, each with what the prototype does now).
+- New `Cost` sidebar item with sub-pages Cost category, Cost management and Dashboard (`/cost?tab=`). Home redirects to Cost category.
+- Cost category: hierarchical table (expand / collapse, search, Type and Status filters, pagination), Add / Edit category popup with inherited read-only Type, activate / deactivate and delete confirmations. Default categories can't be deleted, and categories with subcategories or cost lines can't be deleted.
+- Cost management: financial year picker, statistics bar (Total budget, Planned cost, Spend, To be paid, Due this month), Add budget popup, cost line table with child lines and actual spend rows, Add / Edit cost line and actual spend popups with budget and planned-amount validation, calculated utilization and status (Paid → Overdue → Partially paid → Planned).
+- Data: `src/lib/cost-data.ts` (model, calculations, demo data) + `src/lib/cost-store.tsx` (localStorage with a seed version marker). Added `src/lib/toast.tsx` (DS02 success toast).
+- Tables use the PMO pattern: status pill at rest, row actions on hover in the same column.
+- Verified: `npm run build` and `tsc` pass. Checked in the browser in Dark and Light, with popup validation and the empty-state wand on both tabs.
+
 ## 2026-12-08 — Figma working rules (Claude, for Abdul)
 - Added `docs/FIGMA.md`: the Figma rules the team follows (same as PMO), linked from `CLAUDE.md`.
 

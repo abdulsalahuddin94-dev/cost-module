@@ -1,20 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader } from "@/components/PageHeader";
-import { EmptyRegion } from "@/lib/empty-preview";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+/* The Cost module is the whole product for now (PRD 1.3), so home opens it. */
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Dashboard · Cost Module" }] }),
-  component: Dashboard,
+  beforeLoad: () => {
+    throw redirect({ to: "/cost", search: { tab: "categories" } });
+  },
 });
-
-function Dashboard() {
-  return (
-    <div>
-      <PageHeader title="Dashboard" />
-      {/* No Cost data model yet: the dashboard shows its empty state until the PRD defines the KPIs. */}
-      <EmptyRegion id="dashboard-overview" force>
-        {null}
-      </EmptyRegion>
-    </div>
-  );
-}

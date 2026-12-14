@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { NavDashboard, ChevronDown } from "@/lib/icons";
+import { NavFinancials, ChevronDown } from "@/lib/icons";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
@@ -36,7 +36,17 @@ type NavItem = {
  * { title, url, icon } or { title, url, icon, defaultTab, children: [{ title, tab }] }.
  */
 const items: NavItem[] = [
-  { title: "Dashboard", url: "/", icon: NavDashboard },
+  {
+    title: "Cost",
+    url: "/cost",
+    icon: NavFinancials,
+    defaultTab: "categories",
+    children: [
+      { title: "Cost category", tab: "categories" },
+      { title: "Cost management", tab: "management" },
+      { title: "Dashboard", tab: "dashboard" },
+    ],
+  },
 ];
 
 const iconSize = "h-6 w-6";
@@ -86,7 +96,7 @@ export function AppSidebar() {
                 const isFirst = index === 0;
                 if (item.children) {
                   const onModule = isActive(item.url);
-                  const open = openGroups[item.url] ?? false;
+                  const open = openGroups[item.url] ?? onModule;
                   const activeTab = search?.tab ?? item.defaultTab;
                   const childLinks = (
                     <>
@@ -96,7 +106,7 @@ export function AppSidebar() {
                           <Link
                             key={t.tab}
                             to={item.url}
-                            search={{ tab: t.tab }}
+                            search={{ tab: t.tab } as never}
                             className={cn(
                               "flex items-center gap-3 rounded-lg py-2 pl-4 pr-3 text-sm transition-colors",
                               tabActive

@@ -11,8 +11,7 @@ import type { ReactNode } from "react";
  * Module metadata used when building third-level breadcrumb trails.
  */
 const MODULES: Record<string, { label: string; to: string }> = {
-  "": { label: "Dashboard", to: "/" },
-  // Add each Cost module here when its route is created.
+  cost: { label: "Cost", to: "/cost" },
 };
 
 type BreadcrumbItem = { label: string; to?: string; params?: Record<string, string> };
