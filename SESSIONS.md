@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-15 — No Parent cost line field (Claude, for Salma)
+- Add / Edit cost line popup: removed the "Parent cost line (Optional)" field (not in the PRD's Add cost line fields). New lines are main lines; editing keeps a line's existing parent.
+- Verified: `npm run build` passes; popup opened in the browser shows Name, Cost category, Planned amount, Linked to, Date.
+
 ## 2026-12-15 — Ticket-linked cost line has no date field (Claude, for Salma)
 - Add / Edit cost line: the Date field shows only for "Fixed date". A ticket-linked line takes its date from the ticket (each mock ticket in `TICKETS` now has a date; `ticketDate()`), which still drives the budget year check, status and "Due this month". Seed line "Chiller filter set" uses its ticket's date.
 - Verified: `npm run build` passes; in the browser, choosing Ticket hides Date and saving a TK-1071 line shows it dated 25 Nov, 2026.

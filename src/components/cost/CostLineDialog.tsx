@@ -6,24 +6,22 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
-  TICKETS, actualOf, budgetFor, categoryPath, descendantIds, formatAmount, isCategoryUsable, newId,
+  TICKETS, actualOf, budgetFor, categoryPath, isCategoryUsable, newId,
   plannedInYear, ticketDate, ticketLabel, yearOf, type CostLine, type LinkType,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { Money, RiyalSign } from "@/components/Riyal";
 import { toast } from "@/lib/toast";
 
-const NO_PARENT = "none";
 type Errors = Partial<Record<"name" | "category" | "planned" | "date" | "ticket", React.ReactNode>>;
 
 /** Add / Edit cost line popup (PRD 3.3.2). Validates against the annual budget (BR-07). */
 export function CostLineDialog({
-  open, onOpenChange, editing, parentId: presetParent,
-}: { open: boolean; onOpenChange: (o: boolean) => void; editing?: CostLine; parentId?: string }) {
+  open, onOpenChange, editing,
+}: { open: boolean; onOpenChange: (o: boolean) => void; editing?: CostLine }) {
   const { data, update } = useCost();
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [parentId, setParentId] = useState(NO_PARENT);
   const [planned, setPlanned] = useState("");
   const [linkType, setLinkType] = useState<LinkType>("date");
   const [ticketId, setTicketId] = useState("");
@@ -34,13 +32,12 @@ export function CostLineDialog({
     if (!open) return;
     setName(editing?.name ?? "");
     setCategoryId(editing?.categoryId ?? "");
-    setParentId(editing?.parentId ?? presetParent ?? NO_PARENT);
     setPlanned(editing ? String(editing.planned) : "");
     setLinkType(editing?.linkType ?? "date");
     setTicketId(editing?.ticketId ?? "");
     setDate(editing?.date ?? "");
     setErrors({});
-  }, [open, editing, presetParent]);
+  }, [open, editing]);
 
   const clear = (k: keyof Errors) => setErrors((x) => ({ ...x, [k]: undefined }));
 
@@ -48,8 +45,6 @@ export function CostLineDialog({
     .filter((c) => isCategoryUsable(data.categories, c.id) || c.id === editing?.categoryId)
     .map((c) => ({ id: c.id, label: categoryPath(data.categories, c.id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  const blocked = new Set(editing ? [editing.id, ...descendantIds(data.lines, editing.id)] : []);
-  const parentOptions = data.lines.filter((l) => !blocked.has(l.id));
 
   function save() {
     const value = Number(planned);
@@ -80,7 +75,7 @@ export function CostLineDialog({
       id: editing?.id ?? newId("cl"),
       name: name.trim(),
       categoryId,
-      parentId: parentId === NO_PARENT ? null : parentId,
+      parentId: editing?.parentId ?? null,
       planned: value,
       linkType,
       ticketId: linkType === "ticket" ? ticketId : null,
@@ -113,21 +108,6 @@ export function CostLineDialog({
           </SelectTrigger>
           <SelectContent>
             {categoryOptions.map((o) => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </Field>
-      <Field label="Parent cost line" optional hint="Leave empty to create a main cost line.">
-        <Select
-          value={parentId}
-          displayValue={parentId === NO_PARENT ? "No parent (main cost line)" : data.lines.find((l) => l.id === parentId)?.name}
-          onValueChange={setParentId}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select parent cost line" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NO_PARENT}>No parent (main cost line)</SelectItem>
-            {parentOptions.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}
           </SelectContent>
         </Select>
       </Field>
