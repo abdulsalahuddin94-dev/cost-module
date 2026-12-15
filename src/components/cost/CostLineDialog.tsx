@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   TICKETS, actualOf, budgetFor, categoryPath, descendantIds, formatAmount, isCategoryUsable, newId,
-  plannedInYear, ticketLabel, yearOf, type CostLine, type LinkType,
+  plannedInYear, ticketDate, ticketLabel, yearOf, type CostLine, type LinkType,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { Money, RiyalSign } from "@/components/Riyal";
@@ -53,16 +53,17 @@ export function CostLineDialog({
 
   function save() {
     const value = Number(planned);
+    const lineDate = linkType === "ticket" ? ticketDate(ticketId) : date;
     const next: Errors = {};
     if (!name.trim()) next.name = "Enter the cost line name";
     if (!categoryId) next.category = "Select the cost category";
     if (!planned) next.planned = "Enter the planned amount";
     else if (!(value > 0)) next.planned = "Enter an amount greater than 0";
-    if (!date) next.date = "Select the planned date";
+    if (linkType === "date" && !date) next.date = "Select the planned date";
     if (linkType === "ticket" && !ticketId) next.ticket = "Select the ticket";
 
-    if (!next.planned && !next.date) {
-      const year = yearOf(date);
+    if (!next.planned && lineDate) {
+      const year = yearOf(lineDate);
       const budget = budgetFor(data.budgets, year);
       const actual = editing ? actualOf(data.spends, editing.id) : 0;
       if (!budget) next.planned = `There is no budget for ${year}. Add the ${year} budget first.`;
@@ -83,7 +84,7 @@ export function CostLineDialog({
       planned: value,
       linkType,
       ticketId: linkType === "ticket" ? ticketId : null,
-      date,
+      date: lineDate,
     };
     update((d) => ({ ...d, lines: editing ? d.lines.map((l) => (l.id === editing.id ? record : l)) : [...d.lines, record] }));
     toast.done("Cost line", editing ? "updated" : "created");
@@ -142,7 +143,7 @@ export function CostLineDialog({
         />
       </Field>
       <Field label="Linked to">
-        <RadioGroup value={linkType} onValueChange={(v) => { setLinkType(v as LinkType); clear("ticket"); }} className="flex gap-6 pt-1">
+        <RadioGroup value={linkType} onValueChange={(v) => { setLinkType(v as LinkType); clear("ticket"); clear("date"); clear("planned"); }} className="flex gap-6 pt-1">
           <label className="flex items-center gap-2 text-sm text-foreground"><RadioGroupItem value="date" />Fixed date</label>
           <label className="flex items-center gap-2 text-sm text-foreground"><RadioGroupItem value="ticket" />Ticket</label>
         </RadioGroup>
@@ -152,7 +153,7 @@ export function CostLineDialog({
           <Select
             value={ticketId}
             displayValue={ticketId ? ticketLabel(ticketId) : undefined}
-            onValueChange={(v) => { setTicketId(v); clear("ticket"); }}
+            onValueChange={(v) => { setTicketId(v); clear("ticket"); clear("planned"); }}
           >
             <SelectTrigger aria-invalid={!!errors.ticket || undefined}>
               <SelectValue placeholder="Select maintenance ticket" />
@@ -163,9 +164,11 @@ export function CostLineDialog({
           </Select>
         </Field>
       )}
-      <Field label="Date" htmlFor="cl-date" error={errors.date}>
-        <DatePicker id="cl-date" value={date} onChange={(v) => { setDate(v); clear("date"); clear("planned"); }} placeholder="Select date" />
-      </Field>
+      {linkType === "date" && (
+        <Field label="Date" htmlFor="cl-date" error={errors.date}>
+          <DatePicker id="cl-date" value={date} onChange={(v) => { setDate(v); clear("date"); clear("planned"); }} placeholder="Select date" />
+        </Field>
+      )}
     </FormDialog>
   );
 }

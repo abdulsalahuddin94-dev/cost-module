@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-15 — Ticket-linked cost line has no date field (Claude, for Salma)
+- Add / Edit cost line: the Date field shows only for "Fixed date". A ticket-linked line takes its date from the ticket (each mock ticket in `TICKETS` now has a date; `ticketDate()`), which still drives the budget year check, status and "Due this month". Seed line "Chiller filter set" uses its ticket's date.
+- Verified: `npm run build` passes; in the browser, choosing Ticket hides Date and saving a TK-1071 line shows it dated 25 Nov, 2026.
+
 ## 2026-12-15 — Add budget popup without Description (Claude, for Salma)
 - Removed the optional Description field from the Add budget popup; the popup now asks only for Financial year and Budget amount. `Budget` no longer has a `description` (seed data updated). PRD line updated to note the change.
 - Verified: `npm run build` passes; popup opened in the browser and shows only the two fields.

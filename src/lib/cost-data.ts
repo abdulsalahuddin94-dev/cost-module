@@ -55,15 +55,18 @@ export const STATUS_LABEL: Record<CostStatus, string> = {
 };
 
 /** Maintenance tickets offered by "Linked to: Ticket" (stand-in for MEM tickets). */
+/** Maintenance tickets; a ticket-linked cost line takes its date from the ticket. */
 export const TICKETS = [
-  { id: "TK-1042", title: "Chiller quarterly inspection" },
-  { id: "TK-1057", title: "Generator load test" },
-  { id: "TK-1063", title: "Fire pump overhaul" },
-  { id: "TK-1071", title: "Elevator rope replacement" },
-  { id: "TK-1088", title: "AHU filter change, block B" },
-  { id: "TK-1095", title: "Cooling tower descaling" },
-  { id: "TK-1102", title: "UPS battery replacement" },
+  { id: "TK-1042", date: "2026-12-18", title: "Chiller quarterly inspection" },
+  { id: "TK-1057", date: "2027-01-12", title: "Generator load test" },
+  { id: "TK-1063", date: "2025-11-20", title: "Fire pump overhaul" },
+  { id: "TK-1071", date: "2026-11-25", title: "Elevator rope replacement" },
+  { id: "TK-1088", date: "2027-02-05", title: "AHU filter change, block B" },
+  { id: "TK-1095", date: "2026-09-30", title: "Cooling tower descaling" },
+  { id: "TK-1102", date: "2026-10-15", title: "UPS battery replacement" },
 ];
+
+export const ticketDate = (id: string | null) => TICKETS.find((x) => x.id === id)?.date ?? "";
 
 export function ticketLabel(id: string | null) {
   const t = TICKETS.find((x) => x.id === id);
@@ -218,7 +221,7 @@ export function seedData(): CostData {
     L("cl-ot", "Overtime, December shutdown", "cat-overtime", 36_000, "2026-12-20", "cl-staff"),
     L("cl-contract", "Contract technicians, Q4", "cat-contractors", 90_000, "2026-11-30", "cl-staff"),
     L("cl-chiller", "Chiller compressor overhaul", "cat-hvac", 120_000, "2026-12-18", null, "TK-1042"),
-    L("cl-chiller-filters", "Chiller filter set", "cat-filters", 8_500, "2026-12-10", "cl-chiller", "TK-1042"),
+    L("cl-chiller-filters", "Chiller filter set", "cat-filters", 8_500, "2026-12-18", "cl-chiller", "TK-1042"),
     L("cl-ups", "UPS battery replacement", "cat-electrical", 64_000, "2026-10-15", null, "TK-1102"),
     L("cl-gen", "Generator load test", "cat-assets", 22_000, "2027-01-12", null, "TK-1057"),
     L("cl-trip-riyadh", "Site visit, Riyadh plant", "cat-trips", 18_000, "2026-12-28"),
