@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { newId } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
@@ -23,14 +22,12 @@ export function BudgetDialog({
   const { update } = useCost();
   const [year, setYear] = useState("");
   const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
   const [errors, setErrors] = useState<{ year?: string; amount?: string }>({});
 
   useEffect(() => {
     if (!open) return;
     setYear(defaultYear && years.includes(defaultYear) ? String(defaultYear) : "");
     setAmount("");
-    setDescription("");
     setErrors({});
   }, [open, defaultYear, years]);
 
@@ -42,7 +39,7 @@ export function BudgetDialog({
     else if (!(value > 0)) next.amount = "Enter an amount greater than 0";
     setErrors(next);
     if (Object.keys(next).length) return;
-    update((d) => ({ ...d, budgets: [...d.budgets, { id: newId("bud"), year: Number(year), amount: value, description: description.trim() }] }));
+    update((d) => ({ ...d, budgets: [...d.budgets, { id: newId("bud"), year: Number(year), amount: value }] }));
     toast.done("Budget", "added");
     onSaved(Number(year));
     onOpenChange(false);
@@ -70,9 +67,6 @@ export function BudgetDialog({
           onChange={(e) => { setAmount(e.target.value); setErrors((x) => ({ ...x, amount: undefined })); }}
           placeholder="Enter amount"
         />
-      </Field>
-      <Field label="Description" htmlFor="bud-desc" optional>
-        <Textarea id="bud-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Enter description" />
       </Field>
     </FormDialog>
   );

@@ -28,7 +28,7 @@ Workflow: Add category → popup → Add → validate → create, success messag
 
 ## 3. Cost management
 ### 3.2 Annual budget
-- **Add budget** popup: Financial year (mandatory), Budget amount (SAR, mandatory), Description (optional). Save → validate → saved, success message, Total budget statistic updated.
+- **Add budget** popup: Financial year (mandatory), Budget amount (SAR, mandatory). (Description field removed at Salma's request, 2026-12-15.) Save → validate → saved, success message, Total budget statistic updated.
 - Rules: budgets are annual and tied to a financial year. Planned costs must not exceed the available annual budget. Actual spend must not exceed the planned amount or the annual budget. History stays accessible. A new budget can be created for a new year.
 - Year transition scenarios: a new year's budget; previous year's records are kept; unpaid costs from the previous year must be handled; carry-forward vs reset is a business decision.
 

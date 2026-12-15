@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-15 — Add budget popup without Description (Claude, for Salma)
+- Removed the optional Description field from the Add budget popup; the popup now asks only for Financial year and Budget amount. `Budget` no longer has a `description` (seed data updated). PRD line updated to note the change.
+- Verified: `npm run build` passes; popup opened in the browser and shows only the two fields.
+
 ## 2026-12-14 — Segmented control switched to Nera "Segmented control" (Claude, for Salma)
 - `SegmentedControl` now follows Design System - NERA node 2566:18972 (Monthly / Yearly), replacing the "secondary tabs" look: 36px container, 1px #46464F border, 8px radius, 1px inner padding, #1D1D1F fill; 32px tabs, 16px side padding, 12px medium text (line height 18); selected #292931 with white text, others #A0A0A0 on transparent. No icons (the component's icon slot is off).
 - `--segmented-*` tokens updated. Light: white fill, Gray 200 border, Gray 100 selected with dark text.

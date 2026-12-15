@@ -18,7 +18,7 @@ export type CostCategory = {
   system: boolean;
 };
 
-export type Budget = { id: string; year: number; amount: number; description: string };
+export type Budget = { id: string; year: number; amount: number };
 
 export type LinkType = "date" | "ticket";
 
@@ -208,8 +208,8 @@ export function seedData(): CostData {
     { id: "cat-tools", name: "Tools and equipment", description: "Hand tools and test equipment.", parentId: null, type: "operation", active: true, system: false },
   ];
   const budgets: Budget[] = [
-    { id: "bud-2025", year: 2025, amount: 1_200_000, description: "Approved maintenance budget 2025." },
-    { id: "bud-2026", year: 2026, amount: 1_500_000, description: "Approved maintenance budget 2026." },
+    { id: "bud-2025", year: 2025, amount: 1_200_000 },
+    { id: "bud-2026", year: 2026, amount: 1_500_000 },
   ];
   const L = (id: string, name: string, categoryId: string, planned: number, date: string, parentId: string | null = null, ticketId: string | null = null): CostLine =>
     ({ id, name, categoryId, planned, date, parentId, linkType: ticketId ? "ticket" : "date", ticketId });
