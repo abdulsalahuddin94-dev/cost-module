@@ -508,7 +508,6 @@
   --table-header-fg: var(--p-neutral-600);
   --table-row-bg:    var(--p-white);
   --table-row-hover: var(--p-syntro-row-hover);
-  --table-row-nested: color-mix(in oklab, var(--primary) 8%, var(--table-row-bg)); /* rows nested under a row, e.g. budget lines */
   --table-row-separator: var(--p-neutral-400);
 
   /* Header (Syntro: transparent on the page color in light) */
@@ -657,7 +656,6 @@
   --table-header-fg: var(--p-neutral-300);
   --table-row-bg:    var(--p-charcoal-900);
   --table-row-hover: var(--p-neutral-600);
-  --table-row-nested: color-mix(in oklab, var(--p-charcoal-800) 50%, var(--table-row-bg)); /* neutral lift, no lavender cast */
   --table-row-separator: var(--p-white-a-20);
 
   /* Sidebar */
@@ -1078,7 +1076,6 @@
   --color-table-header-fg:   var(--table-header-fg);
   --color-table-row-bg:      var(--table-row-bg);
   --color-table-row-hover:   var(--table-row-hover);
-  --color-table-row-nested:  var(--table-row-nested);
   --color-table-row-separator: var(--table-row-separator);
 
   /* Semantic · Chart */

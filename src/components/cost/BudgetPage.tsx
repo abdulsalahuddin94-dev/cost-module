@@ -185,7 +185,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     return lines.map((l, i) => {
       const last = i === lines.length - 1;
       return (
-        <StyledTableRow key={l.id} className="group [&>td]:!bg-table-row-nested hover:[&>td]:!bg-table-row-hover">
+        <StyledTableRow key={l.id} className="group">
           <StyledTableCell className="relative">
             <span aria-hidden className={cn("absolute -top-1.5 w-px bg-muted-foreground/60", last ? "bottom-1/2" : "-bottom-1.5")} style={{ left: guideX }} />
             <span aria-hidden className="absolute top-1/2 h-px w-5 bg-muted-foreground/60" style={{ left: guideX }} />

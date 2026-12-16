@@ -7,7 +7,7 @@ Newest first. Every session that changes code adds an entry: date, what changed,
 - Verified: `npm run build` passes; checked Business trips in the browser.
 
 ## 2026-12-16 — Budget lines in the budget table (Claude, for Salma)
-- Budget page, Cost category budget allocation: budget line rows no longer say "Budget line" in the Type column. They hang from their category on a tree guide line (├ / └, continuous across the row gaps), carry a document icon in a small primary tile (guide line in `muted-foreground/60` so it reads clearly), and sit on a tinted row (new token `--table-row-nested`: Light 8% primary mixed into the row color, Dark a neutral lift halfway to `--p-charcoal-800` since the lavender mix looked washed out; Tailwind `bg-table-row-nested`). Note: table cells paint their own background, so row tints must target `[&>td]`.
+- Budget page, Cost category budget allocation: budget line rows no longer say "Budget line" in the Type column. They hang from their category on a tree guide line (├ / └, `muted-foreground/60`, continuous across the row gaps) and carry a document icon in a small primary tile. Row tints were tried (lavender mix, then a neutral lift) and dropped at Salma's request: the rows use the normal table row color.
 - Verified: `npm run build` passes; checked in the browser in Dark and Light.
 
 ## 2026-12-16 — Category dropdown hierarchy (Claude, for Salma)
