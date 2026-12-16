@@ -76,15 +76,14 @@ export function SpendDialog({
       submitLabel={editing ? "Save" : "Add"}
       onSubmit={save}
     >
-      {line && (
-        <p className="-mt-2 text-sm text-muted-foreground">
-          Budget line: <span className="text-foreground">{line.name}</span> · Planned <Money value={line.planned} />
-        </p>
-      )}
       <Field label="Name" htmlFor="sp-name" error={errors.name}>
         <Input id="sp-name" value={name} onChange={(e) => { setName(e.target.value); clear("name"); }} placeholder="Enter name" />
       </Field>
-      {!line && (
+      {line ? (
+        <Field label="Budget line" htmlFor="sp-line">
+          <Input id="sp-line" value={line.name} disabled readOnly />
+        </Field>
+      ) : (
         <>
           <Field label="Category" error={errors.category}>
             <CategorySelect
