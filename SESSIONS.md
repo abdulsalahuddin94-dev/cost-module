@@ -3,7 +3,7 @@
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
 ## 2026-12-16 — Actual spend list text (Claude, for Salma)
-- Cost management, actual spend list under a budget line: rows use `text-sm` and `text-foreground` (was `text-xs`, with Source / Date muted); column titles are regular weight in the table header gray (`text-table-header-fg`).
+- Cost management, actual spend list under a budget line: rows use `text-sm` and `text-foreground` (was `text-xs`, with Source / Date muted); column titles are regular weight in the table header gray (`text-table-header-fg`). Each spend row has a top divider (`border-t border-border`), so rows are separated by lines.
 - Verified: `npm run build` passes; checked an expanded line in the browser (Dark).
 
 ## 2026-12-16 — Cost management: compact CapEx / OpEx, no group rows (Claude, for Salma)
