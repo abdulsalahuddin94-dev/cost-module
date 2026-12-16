@@ -165,7 +165,7 @@ export function ManagementTab() {
         <StyledTableCell colSpan={COLS} className="px-4 pb-3 pt-1">
           <div className="ml-4 border-l border-border pl-3">
             <div className="overflow-hidden rounded-lg bg-table-header-bg">
-              <div className={cn("grid items-center border-b border-border px-5 py-3 text-xs font-medium text-foreground", SPEND_GRID)}>
+              <div className={cn("grid items-center border-b border-border px-5 py-3 text-sm font-medium text-foreground", SPEND_GRID)}>
                 <span>Name of actual spend</span>
                 <span>Source</span>
                 <span>Date</span>
@@ -175,11 +175,11 @@ export function ManagementTab() {
               {spends.map((s) => {
                 const manual = manualSpend(s);
                 return (
-                  <div key={s.id} className={cn("group grid items-center px-5 py-3 text-xs text-muted-foreground transition-colors hover:bg-table-row-hover", SPEND_GRID)}>
-                    <span className="truncate text-foreground" title={s.name}>{s.name}</span>
+                  <div key={s.id} className={cn("group grid items-center px-5 py-3 text-sm text-foreground transition-colors hover:bg-table-row-hover", SPEND_GRID)}>
+                    <span className="truncate" title={s.name}>{s.name}</span>
                     <span>{SOURCE_LABEL[s.source]}</span>
                     <span>{formatDateWithYear(s.date)}</span>
-                    <span className="num-mono text-right text-foreground">{formatAmount(s.amount)}</span>
+                    <span className="num-mono text-right">{formatAmount(s.amount)}</span>
                     <span className="flex justify-end">
                       {manual ? (
                         <TableRowActions onEdit={() => setSpendDialog({ open: true, line: l, editing: manual })} onDelete={() => setDeletingSpend(manual)} />

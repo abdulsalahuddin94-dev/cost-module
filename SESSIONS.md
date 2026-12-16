@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — Actual spend list text (Claude, for Salma)
+- Cost management, actual spend list under a budget line: header and rows use `text-sm` and `text-foreground` (was `text-xs`, with Source / Date muted), so it reads like the main table.
+- Verified: `npm run build` passes; checked an expanded line in the browser (Dark).
+
 ## 2026-12-16 — Cost management: compact CapEx / OpEx, no group rows (Claude, for Salma)
 - CapEx / OpEx is now the last tile of the Financial statistics strip (small ring + "⃁ 162K CapEx · 41%" legend, info tooltip like the other tiles), replacing the separate chart section. `FinancialStatistics` takes an `aside` tile; with no spend the tile shows a gray ring and the `cost-capex-opex` empty-state text (shortened to fit).
 - Budget lines table: the category group header rows ("Business trips › Flights · 1 budget line · Planned …") are removed as redundant with the Category / type column. Lines stay sorted by category path, then date; pagination now counts budget lines, not categories.
@@ -12,7 +16,7 @@ Newest first. Every session that changes code adds an entry: date, what changed,
 - Verified: `npm run build` passes; checked Add budget in the browser, including Save with empty fields (errors and toast still show).
 
 ## 2026-12-16 — Table dates match other cells (Claude, for Salma)
-- Date cells in Budget page, Cost management, Business trips and Spare parts tables dropped `text-xs` (and `text-muted-foreground` where set); they now look like the other cells. Rule added to `docs/PATTERNS.md`. The actual-spend sub-list under a budget line keeps its small muted row style, dates included.
+- Date cells in Budget page, Cost management, Business trips and Spare parts tables dropped `text-xs` (and `text-muted-foreground` where set); they now look like the other cells. Rule added to `docs/PATTERNS.md`.
 - Verified: `npm run build` passes; checked Business trips in the browser.
 
 ## 2026-12-16 — Budget lines in the budget table (Claude, for Salma)
