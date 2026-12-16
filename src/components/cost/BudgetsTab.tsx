@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Progress } from "@/components/ui/progress";
+import { PageActions } from "@/components/ds/PageActionsSlot";
 import { Money } from "@/components/Riyal";
 import { TableRowActions } from "@/components/TableRowActions";
 import { EmptyRegion } from "@/lib/empty-preview";
@@ -48,7 +49,7 @@ export function BudgetsTab() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-end gap-3">
+      <PageActions>
         <Button variant="outline" onClick={() => setLineOpen(true)} disabled={budgets.length === 0}>
           <Plus className="h-5 w-5" />
           Add budget line
@@ -57,7 +58,7 @@ export function BudgetsTab() {
           <Plus className="h-4 w-4" />
           Add budget
         </Button>
-      </div>
+      </PageActions>
 
       {budgets.length === 0 ? (
         <EmptyRegion id="cost-budgets" force>{null}</EmptyRegion>

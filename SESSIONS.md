@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — Budget management buttons in the title row (Claude, for Salma)
+- "Add budget line" and "Add budget" now sit on the same line as the "Budget management" title (through `PageActions`, like the other pages' main CTA) instead of a row above the cards.
+- Verified: `npm run build` passes; checked in the browser.
+
 ## 2026-12-16 — PRD v2.0 applied (Claude, for Salma)
 - Client's v2.0 PRD ("business in v2" tab of the Google Doc) replaces v1.0; `docs/PRD/cost-module-prd.md` rewritten, `questions.md` reset to the v2 open points (v1 questions removed).
 - Data model (`lib/cost-data.ts`, seed v2, so stored demo data resets once): categories are two levels with OpEx / CapEx types and no default categories; budgets hold a manual or calculated total plus category planned budgets; cost lines became **budget lines** (no nesting, no ticket link, date inside the budget year); Business trips and Spare parts records whose link to a budget line creates a read-only actual spend record. Statuses are Planned / Partially utilized / Utilized / Overdue (Overdue only with zero spend).
