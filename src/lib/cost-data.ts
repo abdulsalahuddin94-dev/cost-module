@@ -76,8 +76,8 @@ export type CostData = {
 export const TYPE_LABEL: Record<CategoryType, string> = { opex: "OpEx", capex: "CapEx" };
 export const TYPE_NAME: Record<CategoryType, string> = { opex: "Operating expenditure", capex: "Capital expenditure" };
 export const TYPE_TONE: Record<CategoryType, string> = {
-  opex: "border-chart-opex/50 bg-chart-opex/10 text-foreground",
-  capex: "border-chart-capex/50 bg-chart-capex/10 text-foreground",
+  opex: "border-transparent bg-cost-operating-surface text-cost-operating",
+  capex: "border-transparent bg-cost-capital-surface text-cost-capital",
 };
 
 export const STATUS_LABEL: Record<CostStatus, string> = {

@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — PMO CapEx / OpEx colors (Lovable)
+- Cost type pills now use PMO's shared classification treatment: CapEx is indigo in Light and lavender in Dark, OpEx is blue, with colored text on a soft borderless fill. The CapEx / OpEx donut and legend use the same mapping (CapEx theme accent, OpEx blue) in both themes; the PRD and patterns record the rule.
+- Verified: platform build OK; browser checks confirmed the rendered badge and pie-slice colors in Dark and Light, and the Cost category / Cost management empty states.
+
 ## 2026-12-16 — Add actual spend: read-only budget line field (Claude, for Salma)
 - Add / Edit actual spend popup opened from a budget line: the hint "Budget line: … · Planned …" is replaced by a disabled "Budget line" field showing the line name (after Name). From the page CTA the Category and Budget line pickers are unchanged.
 - Verified: `npm run build` passes; opened the popup from a line's plus icon in the browser.

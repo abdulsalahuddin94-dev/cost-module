@@ -79,7 +79,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 | To be paid | Sum of remaining amounts (planned − actual) |
 | Due this month | Remaining amounts of lines dated in the current month |
 
-No double counting of parent / child amounts (BR-34). Plus a **CapEx / OpEx** chart: total spend (riyal sign), CapEx (blue) and OpEx (lavender) amounts and shares.
+No double counting of parent / child amounts (BR-34). Plus a **CapEx / OpEx** chart: total spend (riyal sign), CapEx (theme accent, indigo in Light and lavender in Dark) and OpEx (blue) amounts and shares, matching PMO.
 
 ## 10. Dashboard
 Defined separately.
