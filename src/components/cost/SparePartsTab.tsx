@@ -76,7 +76,7 @@ export function SparePartsTab() {
                   <StyledTableCell className="font-medium text-foreground">{p.item}</StyledTableCell>
                   <StyledTableCell>{p.location}</StyledTableCell>
                   <StyledTableCell>{p.system}</StyledTableCell>
-                  <StyledTableCell className="whitespace-nowrap text-xs">{formatDateWithYear(p.date)}</StyledTableCell>
+                  <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(p.date)}</StyledTableCell>
                   <StyledTableCell>{p.equipment}</StyledTableCell>
                   <StyledTableCell className="max-w-56">
                     <span className="block truncate" title={p.reasoning}>{p.reasoning}</span>

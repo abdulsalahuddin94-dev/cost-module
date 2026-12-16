@@ -197,7 +197,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
             </div>
           </StyledTableCell>
           <StyledTableCell />
-          <StyledTableCell className="whitespace-nowrap text-xs text-muted-foreground">{formatDateWithYear(l.date)}</StyledTableCell>
+          <StyledTableCell className="whitespace-nowrap text-foreground">{formatDateWithYear(l.date)}</StyledTableCell>
           <StyledTableCell className="num-mono text-right text-foreground">{formatAmount(l.planned)}</StyledTableCell>
           <StyledTableCell>
             <TableRowActions

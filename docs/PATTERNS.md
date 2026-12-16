@@ -35,6 +35,7 @@ These are the behaviors PMO users already know. Cost follows them so both produc
 - Derived values (health, totals, progress) are calculated from the records, never stored separately, so every view agrees.
 - Demo data upgrades use a one-time version marker and stable record ids; never reset stored data the user may have edited.
 - Dates follow the Date Display Standard (`DESIGN.md`, `src/lib/date-format.ts`).
+- In data tables, date cells use the same text size and color as the other cells in the row (no `text-xs` / `text-muted-foreground`); only `whitespace-nowrap` (Salma, 2026-12-16).
 
 ## Technical notes
 - Tailwind v4 arbitrary custom properties are written `w-[var(--x)]` or `w-(--x)`; the old `w-[--x]` form compiles to nothing.

@@ -75,11 +75,11 @@ export function BusinessTripsTab() {
                   <StyledTableCell className="font-medium text-foreground">{t.employee}</StyledTableCell>
                   <StyledTableCell>{t.department}</StyledTableCell>
                   <StyledTableCell>{t.destination}</StyledTableCell>
-                  <StyledTableCell className="whitespace-nowrap text-xs">{formatDateWithYear(t.start)} – {formatDateWithYear(t.end)}</StyledTableCell>
+                  <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(t.start)} – {formatDateWithYear(t.end)}</StyledTableCell>
                   <StyledTableCell>{t.classification}</StyledTableCell>
                   <StyledTableCell className="num-mono">{t.ticketNo}</StyledTableCell>
                   <StyledTableCell className="num-mono text-right text-foreground">{formatAmount(t.cost)}</StyledTableCell>
-                  <StyledTableCell className="whitespace-nowrap text-xs">{formatDateWithYear(t.costDate)}</StyledTableCell>
+                  <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(t.costDate)}</StyledTableCell>
                   <StyledTableCell className="text-center">
                     <LinkedToCell lineName={lineName(t.lineId)} onLink={() => link(target(t))} onUnlink={() => unlink(target(t))} />
                   </StyledTableCell>

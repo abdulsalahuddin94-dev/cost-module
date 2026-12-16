@@ -147,7 +147,7 @@ export function ManagementTab() {
         <StyledTableCell className="num-mono text-right">{formatAmount(l.planned)}</StyledTableCell>
         <StyledTableCell className="num-mono text-right">{actual > 0 ? formatAmount(actual) : "—"}</StyledTableCell>
         <StyledTableCell className="num-mono text-right text-foreground">{utilization}%</StyledTableCell>
-        <StyledTableCell className="whitespace-nowrap text-xs text-muted-foreground">{formatDateWithYear(l.date)}</StyledTableCell>
+        <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(l.date)}</StyledTableCell>
         <StyledTableCell onClick={(e) => e.stopPropagation()}>
           <TableRowActions
             statusNode={<Pill label={STATUS_LABEL[status]} tone={STATUS_TONE[status]} />}
