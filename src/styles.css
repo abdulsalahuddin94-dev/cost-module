@@ -1545,6 +1545,20 @@
   background-color: var(--select-menu-item-bg);
   color: var(--select-menu-fg-active);
 }
+/* Hierarchical dropdowns (CategorySelect): main categories read as headings, their
+   subcategories hang from a guide line, and each main category is its own section. */
+[data-ui="select-menu"] [data-select-main] {
+  color: var(--select-menu-fg-active);
+  font-weight: 600;
+}
+[data-ui="select-menu"] [data-select-tree] {
+  border-color: var(--select-menu-border);
+}
+[data-ui="select-menu"] [data-select-section] + [data-select-section] {
+  border-top: 1px solid var(--select-menu-border);
+  margin-top: 4px;
+  padding-top: 8px;
+}
 [data-ui="select-menu"] [data-select-item][data-disabled] {
   color: var(--field-placeholder);
   opacity: 0.5;

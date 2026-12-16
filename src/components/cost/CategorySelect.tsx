@@ -28,13 +28,20 @@ export function CategorySelect({
           const kids = childrenOfCategory(categories, m.id).filter((k) => ok.has(k.id)).sort((a, b) => a.name.localeCompare(b.name));
           if (kids.length) {
             return (
-              <SelectGroup key={m.id}>
-                <SelectLabel className="text-xs font-semibold text-muted-foreground">{m.name}</SelectLabel>
-                {kids.map((k) => <SelectItem key={k.id} value={k.id} className="pl-4">{k.name}</SelectItem>)}
+              <SelectGroup key={m.id} data-select-section="">
+                <SelectLabel data-select-main="" className="px-4 text-xs">{m.name}</SelectLabel>
+                {/* Tree guide: subcategories hang indented from their main category. */}
+                <div data-select-tree="" className="ml-4 flex flex-col gap-1 border-l pl-2">
+                  {kids.map((k) => <SelectItem key={k.id} value={k.id}>{k.name}</SelectItem>)}
+                </div>
               </SelectGroup>
             );
           }
-          return ok.has(m.id) ? <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem> : null;
+          return ok.has(m.id) ? (
+            <div key={m.id} data-select-section="">
+              <SelectItem value={m.id} data-select-main="">{m.name}</SelectItem>
+            </div>
+          ) : null;
         })}
       </SelectContent>
     </Select>

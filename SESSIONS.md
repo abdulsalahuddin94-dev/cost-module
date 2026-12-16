@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — Category dropdown hierarchy (Claude, for Salma)
+- `CategorySelect` (Add budget line, Add actual spend, Link to a budget line): main categories are bright semibold headings, their subcategories hang indented from a vertical guide line, and every main category (also one without subcategories) starts its own section with a divider. Styled with the `--select-menu-*` tokens in `styles.css` (`data-select-main`, `data-select-tree`, `data-select-section`), since the open dropdown is always dark.
+- Verified: `npm run build` passes; checked the open dropdown in the Add budget line popup.
+
 ## 2026-12-16 — Budget management cards (Claude, for Salma)
 - Removed the general "Add budget line" button from the Budget management page (Salma's call; budget lines are still added inside a budget page). Only "Add budget" stays in the title row.
 - The current financial year card shows a "Current" pill in its top-right corner; on hover it swaps for the Edit / Delete actions (same as table status pills). No extra border.
