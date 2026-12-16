@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — Link / unlink icons (Claude, for Salma)
+- Business trips and Spare parts: the link and unlink icons are now a matching Solar pair (`LinkLine` = link-minimalistic-2, `Unlink` = unlink-minimalistic, linear), via a new `solarLinear()` helper in `lib/icons.tsx`. Used on the "Budget line" button, the linked-line chip, the Unlink row action and the Unlink confirmation.
+- Verified: type check passes; checked in the browser (Light) with a linked row hovered.
+
 ## 2026-12-16 — Budget management buttons in the title row (Claude, for Salma)
 - "Add budget line" and "Add budget" now sit on the same line as the "Budget management" title (through `PageActions`, like the other pages' main CTA) instead of a row above the cards.
 - Verified: `npm run build` passes; checked in the browser.

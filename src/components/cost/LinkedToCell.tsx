@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { TableRowActions } from "@/components/TableRowActions";
-import { Link2, Unlink } from "@/lib/icons";
+import { LinkLine, Unlink } from "@/lib/icons";
 import { RowIconAction } from "./RowIconAction";
 
 /**
@@ -13,7 +13,7 @@ export function LinkedToCell({
   if (!lineName) {
     return (
       <Button variant="outline" size="sm" onClick={onLink}>
-        <Link2 className="h-4 w-4" />
+        <LinkLine className="h-4 w-4" />
         Budget line
       </Button>
     );
@@ -22,7 +22,7 @@ export function LinkedToCell({
     <TableRowActions
       statusNode={
         <span className="inline-flex max-w-48 items-center gap-1.5 truncate rounded bg-accent/15 px-2 py-1 text-xs text-foreground" title={lineName}>
-          <Link2 className="h-3.5 w-3.5 shrink-0 text-accent" />
+          <LinkLine className="h-3.5 w-3.5 shrink-0 text-accent" />
           <span className="truncate">{lineName}</span>
         </span>
       }
