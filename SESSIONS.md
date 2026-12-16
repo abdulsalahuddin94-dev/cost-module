@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — Budget page Save in the header (Claude, for Salma)
+- Add budget / Edit budget page: Cancel and Save budget moved from the bottom of the page into the title row, replacing the header "Add budget line" button (lines are still added from each category row's "+"). The details (view) page is unchanged.
+- Verified: `npm run build` passes; checked Add budget in the browser, including Save with empty fields (errors and toast still show).
+
 ## 2026-12-16 — Table dates match other cells (Claude, for Salma)
 - Date cells in Budget page, Cost management, Business trips and Spare parts tables dropped `text-xs` (and `text-muted-foreground` where set); they now look like the other cells. Rule added to `docs/PATTERNS.md`. The actual-spend sub-list under a budget line keeps its small muted row style, dates included.
 - Verified: `npm run build` passes; checked Business trips in the browser.

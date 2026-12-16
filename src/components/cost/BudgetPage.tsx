@@ -289,10 +289,10 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
               </Button>
             </>
           ) : (
-            <Button variant="outline" onClick={() => openLineDialog()}>
-              <Plus className="h-5 w-5" />
-              Add budget line
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => (dirty ? setDiscardOpen(true) : leave())}>Cancel</Button>
+              <Button onClick={save}>Save budget</Button>
+            </>
           )
         }
       />
@@ -371,13 +371,6 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
           </EmptyRegion>
         )}
       </section>
-
-      {editable && (
-        <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={() => (dirty ? setDiscardOpen(true) : leave())}>Cancel</Button>
-          <Button onClick={save}>Save budget</Button>
-        </div>
-      )}
 
       <BudgetLineDialog
         open={lineDialog.open}
