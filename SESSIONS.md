@@ -4,9 +4,9 @@ Newest first. Every session that changes code adds an entry: date, what changed,
 
 ## 2026-12-16 — Budget management cards (Claude, for Salma)
 - Removed the general "Add budget line" button from the Budget management page (Salma's call; budget lines are still added inside a budget page). Only "Add budget" stays in the title row.
-- The current financial year card has a primary border and a "Current" pill next to the year.
+- The current financial year card shows a "Current" pill in its top-right corner; on hover it swaps for the Edit / Delete actions (same as table status pills). No extra border.
 - Utilization bars on the cards are green (`rag-green` token); `ui/progress` takes an optional `indicatorClassName`.
-- Verified: `npm run build` passes; checked in the browser in Dark and Light.
+- Verified: `npm run build` passes; checked in the browser in Dark and Light, and the hover swap.
 
 ## 2026-12-16 — Link / unlink icons (Claude, for Salma)
 - Business trips and Spare parts: the link and unlink icons are now Solar chain icons (`LinkLine` = link-round-angle, interlocked chain links; `Unlink` = unlink, linear), via a new `solarLinear()` helper in `lib/icons.tsx`. Used on the "Budget line" button, the linked-line chip, the Unlink row action and the Unlink confirmation.

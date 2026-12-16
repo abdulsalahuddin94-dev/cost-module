@@ -6,7 +6,6 @@ import { Progress } from "@/components/ui/progress";
 import { PageActions } from "@/components/ds/PageActionsSlot";
 import { Money } from "@/components/Riyal";
 import { Pill } from "@/components/Pill";
-import { cn } from "@/lib/utils";
 import { TableRowActions } from "@/components/TableRowActions";
 import { EmptyRegion } from "@/lib/empty-preview";
 import { Plus } from "@/lib/icons";
@@ -72,20 +71,21 @@ export function BudgetsTab() {
                   tabIndex={0}
                   onClick={open}
                   onKeyDown={(e) => e.key === "Enter" && open()}
-                  className={cn(
-                    "glass-card group cursor-pointer p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    current && "border-primary",
-                  )}
+                  className="glass-card group cursor-pointer p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="label-eyebrow">Financial year</div>
-                      <div className="mt-1 flex items-center gap-2">
-                        <span className="text-2xl font-semibold text-foreground">{b.year}</span>
-                        {current && <Pill label="Current" tone="border-primary/50 bg-primary/10 text-primary" />}
-                      </div>
+                      <div className="mt-1 text-2xl font-semibold text-foreground">{b.year}</div>
                     </div>
-                    <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                    <div className="relative" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                      {current && (
+                        <Pill
+                          label="Current"
+                          tone="border-primary/50 bg-primary/10 text-primary"
+                          className="absolute right-0 top-1/2 -translate-y-1/2 group-hover:hidden group-focus-within:hidden"
+                        />
+                      )}
                       <TableRowActions
                         onEdit={() => navigate({ to: "/cost/budgets/$year", params: { year: String(b.year) }, search: { edit: true } })}
                         onDelete={() => setDeleting(b)}
