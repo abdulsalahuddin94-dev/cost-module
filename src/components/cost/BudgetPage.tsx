@@ -187,8 +187,8 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
       return (
         <StyledTableRow key={l.id} className="group [&>td]:!bg-table-row-nested hover:[&>td]:!bg-table-row-hover">
           <StyledTableCell className="relative">
-            <span aria-hidden className={cn("absolute -top-1.5 w-px bg-border", last ? "bottom-1/2" : "-bottom-1.5")} style={{ left: guideX }} />
-            <span aria-hidden className="absolute top-1/2 h-px w-5 bg-border" style={{ left: guideX }} />
+            <span aria-hidden className={cn("absolute -top-1.5 w-px bg-muted-foreground/60", last ? "bottom-1/2" : "-bottom-1.5")} style={{ left: guideX }} />
+            <span aria-hidden className="absolute top-1/2 h-px w-5 bg-muted-foreground/60" style={{ left: guideX }} />
             <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 24 + 32 }}>
               <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
                 <FileText className="h-3.5 w-3.5" />
