@@ -138,9 +138,9 @@ export function ManagementTab() {
           <span className="block truncate text-foreground" title={l.name}>{l.name}</span>
         </StyledTableCell>
         <StyledTableCell className="max-w-48">
-          <span className="flex min-w-0 items-center gap-1.5" title={categoryPath(data.categories, l.categoryId)}>
-            <span className="line-clamp-2 min-w-0 font-medium leading-tight text-foreground">{category?.name ?? "—"}</span>
-            <Pill label={TYPE_LABEL[type]} tone={TYPE_TONE[type]} className="shrink-0" />
+          <span className="inline-flex max-w-full items-center gap-1.5" title={categoryPath(data.categories, l.categoryId)}>
+            <span className="min-w-0 truncate font-medium text-foreground">{category?.name ?? "—"}</span>
+            <Pill label={TYPE_LABEL[type]} tone={TYPE_TONE[type]} className="shrink-0" shape="rounded" />
           </span>
         </StyledTableCell>
         <StyledTableCell className="num-mono text-right">{formatAmount(l.planned)}</StyledTableCell>

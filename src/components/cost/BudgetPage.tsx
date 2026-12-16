@@ -234,7 +234,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
             )}
           </TreeCell>
         </StyledTableCell>
-        <StyledTableCell>{depth === 0 && <Pill label={TYPE_LABEL[type]} tone={TYPE_TONE[type]} />}</StyledTableCell>
+        <StyledTableCell>{depth === 0 && <Pill label={TYPE_LABEL[type]} tone={TYPE_TONE[type]} shape="rounded" />}</StyledTableCell>
         <StyledTableCell />
         <StyledTableCell className="w-56">
           {leaf && editable ? (

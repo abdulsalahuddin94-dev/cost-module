@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — CapEx / OpEx badge shape and placement (Lovable)
+- `Pill` gained a `shape` prop (`"pill"` by default, `"rounded"` = 8px corners). CapEx / OpEx badges use `shape="rounded"` in Cost category, the budget page and Cost management, matching PMO's classification badge. In Cost management the category cell keeps the name on one truncated line with the badge directly beside it, so a two-line name no longer pushes the badge to the far edge of the cell.
+- Verified: platform build OK; browser measurement confirmed 8px corners and a 6px name-to-badge gap at both 1590px and 900px widths, in the Cost category and Cost management tables.
+
 ## 2026-12-16 — PMO CapEx / OpEx colors (Lovable)
 - Cost type pills now use PMO's shared classification treatment: CapEx is indigo in Light and lavender in Dark, OpEx is blue, with colored text on a soft borderless fill. The CapEx / OpEx donut and legend use the same mapping (CapEx theme accent, OpEx blue) in both themes; the PRD and patterns record the rule.
 - Verified: platform build OK; browser checks confirmed the rendered badge and pie-slice colors in Dark and Light, and the Cost category / Cost management empty states.

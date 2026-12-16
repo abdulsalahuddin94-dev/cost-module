@@ -96,7 +96,7 @@ export function CategoriesTab() {
           <span className="block truncate text-muted-foreground" title={c.description || undefined}>{c.description || "—"}</span>
         </StyledTableCell>
         <StyledTableCell>
-          <Pill label={TYPE_LABEL[type]} tone={TYPE_TONE[type]} />
+          <Pill label={TYPE_LABEL[type]} tone={TYPE_TONE[type]} shape="rounded" />
         </StyledTableCell>
         <StyledTableCell>
           <TableRowActions
