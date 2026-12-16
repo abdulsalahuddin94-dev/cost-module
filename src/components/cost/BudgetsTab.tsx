@@ -5,22 +5,23 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Progress } from "@/components/ui/progress";
 import { PageActions } from "@/components/ds/PageActionsSlot";
 import { Money } from "@/components/Riyal";
+import { Pill } from "@/components/Pill";
+import { cn } from "@/lib/utils";
 import { TableRowActions } from "@/components/TableRowActions";
 import { EmptyRegion } from "@/lib/empty-preview";
 import { Plus } from "@/lib/icons";
 import { toast } from "@/lib/toast";
 import {
-  allocatedTotal, draftFromStore, linesInYear, spendInYear, totalBudget, utilizationOf, type Budget, type BudgetLine,
+  allocatedTotal, draftFromStore, linesInYear, spendInYear, totalBudget, utilizationOf, type Budget,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
-import { BudgetLineDialog } from "./BudgetLineDialog";
 
 /** Budget management sub-page (PRD 3.2, 3.7, 3.9): one card per annual budget, newest year first. */
 export function BudgetsTab() {
   const { data, rows, update } = useCost();
   const navigate = useNavigate();
-  const [lineOpen, setLineOpen] = useState(false);
   const [deleting, setDeleting] = useState<Budget | null>(null);
+  const currentYear = new Date().getFullYear();
   const budgets = [...data.budgets].sort((a, b) => b.year - a.year);
 
   const addBudget = () => navigate({ to: "/cost/budgets/new" });
@@ -40,20 +41,11 @@ export function BudgetsTab() {
     setDeleting(null);
   }
 
-  const saveLine = (line: BudgetLine) => {
-    update((d) => ({ ...d, lines: [...d.lines, line] }));
-    toast.done("Budget line", "added");
-  };
-
   const deletingLines = deleting ? linesInYear(data.lines, deleting.year).length : 0;
 
   return (
     <div>
       <PageActions>
-        <Button variant="outline" onClick={() => setLineOpen(true)} disabled={budgets.length === 0}>
-          <Plus className="h-5 w-5" />
-          Add budget line
-        </Button>
         <Button onClick={addBudget}>
           <Plus className="h-4 w-4" />
           Add budget
@@ -71,6 +63,7 @@ export function BudgetsTab() {
               const planned = allocatedTotal(data.categories, draft);
               const spend = spendInYear(data, rows, b.year);
               const utilization = utilizationOf(total, spend);
+              const current = b.year === currentYear;
               const open = () => navigate({ to: "/cost/budgets/$year", params: { year: String(b.year) } });
               return (
                 <div
@@ -79,12 +72,18 @@ export function BudgetsTab() {
                   tabIndex={0}
                   onClick={open}
                   onKeyDown={(e) => e.key === "Enter" && open()}
-                  className="glass-card group cursor-pointer p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={cn(
+                    "glass-card group cursor-pointer p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    current && "border-primary",
+                  )}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="label-eyebrow">Financial year</div>
-                      <div className="mt-1 text-2xl font-semibold text-foreground">{b.year}</div>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="text-2xl font-semibold text-foreground">{b.year}</span>
+                        {current && <Pill label="Current" tone="border-primary/50 bg-primary/10 text-primary" />}
+                      </div>
                     </div>
                     <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                       <TableRowActions
@@ -108,7 +107,7 @@ export function BudgetsTab() {
                       <span className="text-muted-foreground">Utilization</span>
                       <span className="num-mono text-foreground">{utilization}%</span>
                     </div>
-                    <Progress value={Math.min(100, utilization)} aria-label={`Utilization ${utilization}%`} />
+                    <Progress value={Math.min(100, utilization)} className="bg-rag-green/20" indicatorClassName="bg-rag-green" aria-label={`Utilization ${utilization}%`} />
                   </div>
                 </div>
               );
@@ -117,12 +116,6 @@ export function BudgetsTab() {
         </EmptyRegion>
       )}
 
-      <BudgetLineDialog
-        open={lineOpen}
-        onOpenChange={setLineOpen}
-        years={budgets.map((b) => b.year)}
-        onSave={saveLine}
-      />
       <ConfirmDialog
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(null)}
