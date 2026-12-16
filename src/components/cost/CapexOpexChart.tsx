@@ -1,70 +1,71 @@
-import { Cell, Pie, PieChart, Tooltip } from "recharts";
-import { Money, RiyalSign } from "@/components/Riyal";
-import { EmptyRegion } from "@/lib/empty-preview";
-import { TYPE_LABEL, TYPE_NAME, formatCompact, type CategoryType } from "@/lib/cost-data";
+import { Cell, Pie, PieChart } from "recharts";
+import { RiyalSign } from "@/components/Riyal";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { EMPTY_STATES } from "@/lib/empty-states";
+import { Info } from "@/lib/icons";
+import { TYPE_LABEL, formatCompact, type CategoryType } from "@/lib/cost-data";
 
 const ORDER: CategoryType[] = ["capex", "opex"];
 const FILL: Record<CategoryType, string> = { capex: "var(--chart-capex)", opex: "var(--chart-opex)" };
+const EMPTY = EMPTY_STATES.find((e) => e.id === "cost-capex-opex")!;
 
-/** PRD 9.2 "CapEx and OpEx": the year's actual spend split by category type, as a donut with direct labels. */
+/**
+ * PRD 9.2 "CapEx and OpEx": the year's actual spend split by category type, as the last tile of the
+ * statistics strip (small ring + legend). With no spend it shows a gray ring and the
+ * `cost-capex-opex` empty-state text, since the illustrated empty state does not fit a tile.
+ */
 export function CapexOpexChart({ byType, year }: { byType: Record<CategoryType, number>; year: number }) {
   const total = byType.capex + byType.opex;
-  const slices = ORDER.map((t) => ({ type: t, value: byType[t], share: total ? Math.round((byType[t] / total) * 1000) / 10 : 0 }));
+  const slices = ORDER.map((t) => ({ type: t, value: byType[t], share: total ? Math.round((byType[t] / total) * 100) : 0 }));
 
   return (
-    <section aria-labelledby="capex-opex" className="glass-card mb-5 p-5">
-      <div className="mb-3">
-        <h2 id="capex-opex" className="text-base font-medium text-foreground">CapEx / OpEx</h2>
-        <p className="text-xs text-muted-foreground">Capital expenditures vs. operating expenses · actual spend in {year}</p>
+    <div className="flex flex-col justify-center px-5 py-4">
+      <div className="flex items-center gap-1.5">
+        <span className="label-eyebrow">CapEx / OpEx</span>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button type="button" aria-label="How CapEx / OpEx is calculated" className="text-muted-foreground transition-colors hover:text-foreground">
+              <Info className="h-3.5 w-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-60">Actual spend in {year}, split into capital expenditures (CapEx) and operating expenses (OpEx) by category type.</TooltipContent>
+        </Tooltip>
       </div>
-      {total === 0 ? (
-        <EmptyRegion id="cost-capex-opex" force variant="card">{null}</EmptyRegion>
-      ) : (
-        <EmptyRegion id="cost-capex-opex" variant="card">
-          <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
-            <div className="relative h-36 w-36 shrink-0">
-              <PieChart id="capex-opex" width={144} height={144}>
-                  <Pie data={slices} dataKey="value" nameKey="type" innerRadius={50} outerRadius={70} startAngle={90} endAngle={-270} stroke="var(--card)" strokeWidth={2} isAnimationActive={false}>
-                    {slices.map((s) => <Cell key={s.type} fill={FILL[s.type]} />)}
-                  </Pie>
-                  <Tooltip
-                    cursor={false}
-                    content={({ active, payload }) => {
-                      const s = active ? (payload?.[0]?.payload as (typeof slices)[number] | undefined) : undefined;
-                      if (!s) return null;
-                      return (
-                        <div className="rounded-md border border-[var(--chart-tooltip-border)] bg-[var(--chart-tooltip-bg)] px-3 py-2 text-xs shadow-md">
-                          <div className="font-medium text-[var(--chart-tooltip-label)]">{TYPE_LABEL[s.type]} · {TYPE_NAME[s.type]}</div>
-                          <div className="mt-0.5 text-[var(--chart-tooltip-item)]"><Money value={s.value} /> · {s.share}%</div>
-                        </div>
-                      );
-                    }}
-                  />
-              </PieChart>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[0.65rem] text-muted-foreground">Total spend</span>
-                <span className="flex items-baseline gap-1 text-base font-semibold num-mono text-foreground">
-                  <RiyalSign className="text-muted-foreground" />{formatCompact(total)}
+      <div className="mt-2 flex items-center gap-4">
+        <PieChart width={64} height={64} aria-hidden>
+          <Pie
+            data={total ? slices : [{ type: "none", value: 1 }]}
+            dataKey="value"
+            innerRadius={21}
+            outerRadius={32}
+            startAngle={90}
+            endAngle={-270}
+            stroke="var(--card)"
+            strokeWidth={total ? 2 : 0}
+            isAnimationActive={false}
+          >
+            {total ? slices.map((s) => <Cell key={s.type} fill={FILL[s.type]} />) : <Cell fill="var(--border)" />}
+          </Pie>
+        </PieChart>
+        {total ? (
+          <ul className="space-y-1.5 text-xs">
+            {slices.map((s) => (
+              <li key={s.type} className="flex items-center gap-2 whitespace-nowrap">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: FILL[s.type] }} aria-hidden />
+                <span className="flex items-baseline gap-1 num-mono text-foreground">
+                  <RiyalSign className="text-muted-foreground" />{formatCompact(s.value)}
                 </span>
-              </div>
-            </div>
-            <ul className="flex flex-wrap gap-x-10 gap-y-3">
-              {slices.map((s) => (
-                <li key={s.type} className="flex items-start gap-2.5">
-                  <span className="mt-1 h-3 w-3 shrink-0 rounded-sm" style={{ background: FILL[s.type] }} aria-hidden />
-                  <div>
-                    <div className="text-sm font-medium text-foreground">{TYPE_LABEL[s.type]} <span className="font-normal text-muted-foreground">· {TYPE_NAME[s.type]}</span></div>
-                    <div className="mt-0.5 flex items-baseline gap-2 num-mono">
-                      <span className="flex items-baseline gap-1 text-lg font-semibold text-foreground"><RiyalSign className="text-muted-foreground" />{formatCompact(s.value)}</span>
-                      <span className="text-sm text-muted-foreground">{s.share}%</span>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                <span className="text-muted-foreground">{TYPE_LABEL[s.type]} · {s.share}%</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="text-xs">
+            <div className="font-medium text-foreground">{EMPTY.title}</div>
+            <div className="mt-0.5 text-muted-foreground">{EMPTY.description}</div>
           </div>
-        </EmptyRegion>
-      )}
-    </section>
+        )}
+      </div>
+    </div>
   );
 }

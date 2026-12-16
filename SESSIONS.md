@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — Cost management: compact CapEx / OpEx, no group rows (Claude, for Salma)
+- CapEx / OpEx is now the last tile of the Financial statistics strip (small ring + "⃁ 162K CapEx · 41%" legend, info tooltip like the other tiles), replacing the separate chart section. `FinancialStatistics` takes an `aside` tile; with no spend the tile shows a gray ring and the `cost-capex-opex` empty-state text (shortened to fit).
+- Budget lines table: the category group header rows ("Business trips › Flights · 1 budget line · Planned …") are removed as redundant with the Category / type column. Lines stay sorted by category path, then date; pagination now counts budget lines, not categories.
+- Verified: `npm run build` passes; checked in the browser in Dark and Light.
+
 ## 2026-12-16 — Budget page Save in the header (Claude, for Salma)
 - Add budget / Edit budget page: Cancel and Save budget moved from the bottom of the page into the title row, replacing the header "Add budget line" button (lines are still added from each category row's "+"). The details (view) page is unchanged.
 - Verified: `npm run build` passes; checked Add budget in the browser, including Save with empty fields (errors and toast still show).

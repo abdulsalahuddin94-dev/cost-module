@@ -68,21 +68,20 @@ export function ManagementTab() {
     return { actual, utilization: utilizationOf(l.planned, actual), status: statusOf(l.planned, actual, l.date, today) };
   };
 
-  /* Budget lines grouped under their categories (PRD 4.3), filtered. */
-  const groups = useMemo(() => {
+  /* Filtered budget lines, sorted by category then date so each category's lines stay together (PRD 4.3). */
+  const visibleLines = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const visible = yearLines.filter((l) =>
-      (!q || l.name.toLowerCase().includes(q)) &&
-      (categoryFilter.length === 0 || categoryFilter.includes(l.categoryId)) &&
-      (typeFilter === "all" || categoryType(data.categories, l.categoryId) === typeFilter) &&
-      (statusFilter.length === 0 || statusFilter.includes(statusOf(l.planned, actualOf(rows, l.id), l.date, today))));
-    const byCategory = new Map<string, BudgetLine[]>();
-    for (const l of visible) byCategory.set(l.categoryId, [...(byCategory.get(l.categoryId) ?? []), l]);
-    return [...byCategory.entries()]
-      .map(([categoryId, lines]) => ({ categoryId, path: categoryPath(data.categories, categoryId), lines: lines.sort((a, b) => a.date.localeCompare(b.date)) }))
-      .sort((a, b) => a.path.localeCompare(b.path));
+    return yearLines
+      .filter((l) =>
+        (!q || l.name.toLowerCase().includes(q)) &&
+        (categoryFilter.length === 0 || categoryFilter.includes(l.categoryId)) &&
+        (typeFilter === "all" || categoryType(data.categories, l.categoryId) === typeFilter) &&
+        (statusFilter.length === 0 || statusFilter.includes(statusOf(l.planned, actualOf(rows, l.id), l.date, today))))
+      .map((l) => ({ l, path: categoryPath(data.categories, l.categoryId) }))
+      .sort((a, b) => a.path.localeCompare(b.path) || a.l.date.localeCompare(b.l.date))
+      .map(({ l }) => l);
   }, [yearLines, data.categories, rows, query, categoryFilter, typeFilter, statusFilter, today]);
-  const pager = usePagination(groups);
+  const pager = usePagination(visibleLines);
 
   function confirmDeleteLine() {
     if (!deletingLine) return;
@@ -207,22 +206,7 @@ export function ManagementTab() {
     return out;
   }
 
-  function renderGroup(g: (typeof groups)[number]): React.ReactNode[] {
-    const planned = g.lines.reduce((a, l) => a + l.planned, 0);
-    return [
-      <StyledTableRow key={`group-${g.categoryId}`} className="hover:bg-table-row-bg">
-        <StyledTableCell colSpan={COLS} className="py-2">
-          <span className="flex items-center gap-2 text-xs">
-            <span className="font-semibold text-foreground">{g.path}</span>
-            <span className="text-muted-foreground">· {g.lines.length} budget line{g.lines.length === 1 ? "" : "s"} · Planned <RiyalSign /> {formatAmount(planned)}</span>
-          </span>
-        </StyledTableCell>
-      </StyledTableRow>,
-      ...g.lines.flatMap(renderLine),
-    ];
-  }
-
-  const expandableIds = pager.pageItems.flatMap((g) => g.lines).filter((l) => spendsOf(rows, l.id).length > 0).map((l) => l.id);
+  const expandableIds = pager.pageItems.filter((l) => spendsOf(rows, l.id).length > 0).map((l) => l.id);
   const anyExpanded = expandableIds.some((id) => expanded[id]);
 
   const categoryOptions = [...new Set(yearLines.map((l) => l.categoryId))]
@@ -267,8 +251,13 @@ export function ManagementTab() {
         <EmptyRegion id="cost-no-budget" force onCta={() => navigate({ to: "/cost/budgets/new" })}>{null}</EmptyRegion>
       ) : (
         <>
-          <FinancialStatistics stats={stats} year={year} isCurrentYear={year === currentYear} monthLabel={monthLabel} />
-          <CapexOpexChart byType={stats.byType} year={year} />
+          <FinancialStatistics
+            stats={stats}
+            year={year}
+            isCurrentYear={year === currentYear}
+            monthLabel={monthLabel}
+            aside={<CapexOpexChart byType={stats.byType} year={year} />}
+          />
 
           {yearLines.length === 0 ? (
             <EmptyRegion id="cost-lines" force onCta={() => navigate({ to: "/cost/budgets/$year", params: { year: String(year) } })}>{null}</EmptyRegion>
@@ -295,10 +284,10 @@ export function ManagementTab() {
                   </StyledTableHeaderRow>
                 </StyledTableHeader>
                 <StyledTableBody>
-                  {groups.length === 0 ? <EmptyRow colSpan={COLS} /> : pager.pageItems.flatMap(renderGroup)}
+                  {visibleLines.length === 0 ? <EmptyRow colSpan={COLS} /> : pager.pageItems.flatMap(renderLine)}
                 </StyledTableBody>
               </StyledTable>
-              <TablePagination {...pager} itemLabel="categories" demoPages={0} className="mt-4" />
+              <TablePagination {...pager} itemLabel="budget lines" demoPages={0} className="mt-4" />
             </EmptyRegion>
           )}
         </>

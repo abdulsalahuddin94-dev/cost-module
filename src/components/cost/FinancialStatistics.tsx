@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { RiyalSign } from "@/components/Riyal";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { EmptyRegion } from "@/lib/empty-preview";
@@ -20,11 +21,13 @@ type Indicator = { label: string; value: number | null; hint: string; rule: stri
  * Only budget lines and their spend are summed (never category totals), so nothing is counted twice
  * (BR-34). Values recalculate on every change because they are derived (BR-33).
  */
-export function FinancialStatistics({ stats, year, isCurrentYear, monthLabel }: {
+export function FinancialStatistics({ stats, year, isCurrentYear, monthLabel, aside }: {
   stats: FinancialStats;
   year: number;
   isCurrentYear: boolean;
   monthLabel: string;
+  /** Extra tile at the end of the strip (the CapEx / OpEx split). */
+  aside?: ReactNode;
 }) {
   const indicators: Indicator[] = [
     {
@@ -62,9 +65,9 @@ export function FinancialStatistics({ stats, year, isCurrentYear, monthLabel }: 
 
   return (
     <EmptyRegion id="cost-statistics">
-      <section aria-label="Financial statistics" className="glass-card mb-5 grid items-stretch p-0 sm:grid-cols-2 lg:grid-cols-5">
+      <section aria-label="Financial statistics" className={cn("glass-card mb-5 grid items-stretch p-0 sm:grid-cols-2", aside ? "lg:grid-cols-[repeat(5,minmax(0,1fr))_auto]" : "lg:grid-cols-5")}>
         {indicators.map((c, i) => (
-          <div key={c.label} className={cn("flex flex-col justify-center border-border px-5 py-4", i < indicators.length - 1 && "border-b lg:border-b-0 lg:border-r")}>
+          <div key={c.label} className={cn("flex flex-col justify-center border-border px-5 py-4", (aside || i < indicators.length - 1) && "border-b lg:border-b-0 lg:border-r")}>
             <div className="flex items-center gap-1.5">
               <span className="label-eyebrow">{c.label}</span>
               <Tooltip>
@@ -83,6 +86,7 @@ export function FinancialStatistics({ stats, year, isCurrentYear, monthLabel }: 
             <div className="mt-1 text-xs text-muted-foreground">{c.hint}</div>
           </div>
         ))}
+        {aside}
       </section>
     </EmptyRegion>
   );
