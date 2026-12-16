@@ -33,4 +33,4 @@ use the editor.
 
 All AI tools working here (Claude, Codex, Cursor, Lovable) follow `CLAUDE.md` first: the Nera DS02 design system, the PMO patterns in `docs/PATTERNS.md`, the spec in `docs/PRD/`, and a `SESSIONS.md` entry for every change.
 
-- Cost management category/type cells use inline text flow with a nonbreaking classification badge, so full names wrap without moving badges to the cell edge.
+- Cost management category/type cells use a compact inline-flex row with wrapping text and a shrink-0 badge centered vertically beside the full name, so the badge never drops below it.

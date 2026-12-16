@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — Reference layout for category/type (Lovable)
+- Cost management now uses a compact wrapping name block with the 8px-corner classification badge to its right, centered vertically beside the whole name. This replaces the rejected inline-flow layout that let the badge drop below the text.
+- Verified: platform build OK; browser checks in Dark and Light at 1590px, 1280px and 900px confirmed full Contract technicians text, an 8px name-to-badge gap, vertically centered badges and working empty-state preview. Screenshots match the reference arrangement; classification data and colors are unchanged. The existing chart clip-path hydration warning remains unrelated.
+- Other classification surfaces read: Cost category and Budget page use separate Type columns; Category dialog and filter options use text choices; CapEx/OpEx chart uses legend labels. None shares the combined-cell layout defect.
+
 ## 2026-12-16 — Full category names beside cost badges (Lovable)
 - Cost management category/type cells now show the full category name in inline text flow, wrapping when space is limited instead of cutting it off with an ellipsis. The classification badge stays immediately after the text with its PMO colors and 8px corners.
 - Verified: platform build OK; browser checks at 1590px, 1280px and 900px in Dark and Light confirmed the full Contract technicians name fits within its cell, badge corners remain 8px, and the empty-state preview still works. An unrelated existing chart clip-path hydration warning appeared during the browser check.
