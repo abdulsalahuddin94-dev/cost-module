@@ -32,3 +32,5 @@ use the editor.
 # Project rules
 
 All AI tools working here (Claude, Codex, Cursor, Lovable) follow `CLAUDE.md` first: the Nera DS02 design system, the PMO patterns in `docs/PATTERNS.md`, the spec in `docs/PRD/`, and a `SESSIONS.md` entry for every change.
+
+- Cost management category/type cells use inline text flow with a nonbreaking classification badge, so full names wrap without moving badges to the cell edge.

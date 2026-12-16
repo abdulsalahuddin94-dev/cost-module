@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — Full category names beside cost badges (Lovable)
+- Cost management category/type cells now show the full category name in inline text flow, wrapping when space is limited instead of cutting it off with an ellipsis. The classification badge stays immediately after the text with its PMO colors and 8px corners.
+- Verified: platform build OK; browser checks at 1590px, 1280px and 900px in Dark and Light confirmed the full Contract technicians name fits within its cell, badge corners remain 8px, and the empty-state preview still works. An unrelated existing chart clip-path hydration warning appeared during the browser check.
+
 ## 2026-12-16 — CapEx / OpEx badge shape and placement (Lovable)
 - `Pill` gained a `shape` prop (`"pill"` by default, `"rounded"` = 8px corners). CapEx / OpEx badges use `shape="rounded"` in Cost category, the budget page and Cost management, matching PMO's classification badge. In Cost management the category cell keeps the name on one truncated line with the badge directly beside it, so a two-line name no longer pushes the badge to the far edge of the cell.
 - Verified: platform build OK; browser measurement confirmed 8px corners and a 6px name-to-badge gap at both 1590px and 900px widths, in the Cost category and Cost management tables.

@@ -11,7 +11,7 @@ These are the behaviors PMO users already know. Cost follows them so both produc
 ## Lists and tables
 - Row actions are round icon buttons: Edit (pencil) and Delete (red trash); extra actions follow the same shape (`TableRowActions`). Status uses `StatusPill` / badges, never colored text alone.
 - Cost classifications follow PMO: CapEx uses `cost-capital` (indigo in Light, lavender in Dark) and OpEx uses `cost-operating` (blue), with colored text on a soft borderless fill. The donut keeps the same mapping through `--chart-capex` (theme accent) and `--chart-opex` (blue).
-- CapEx / OpEx badges are `Pill shape="rounded"` (8px corners, never a pill), and sit immediately beside the category name on one truncated line — never pushed to the far edge of the cell (Salma, 2026-12-16).
+- CapEx / OpEx badges are `Pill shape="rounded"` (8px corners, never a pill), and sit immediately beside the full category name — never pushed to the far edge of the cell. Cost management category names wrap when needed rather than truncate (Salma, 2026-12-16).
 - Page buttons: one Primary (filled) for the main action; any other button beside it is `variant="outline"` (lavender border and text, like PMO "My actions"). `secondary` (gray) is not used for page or toolbar buttons.
 - Pagination under every table that can grow (`TablePagination`).
 - Filters open in a side drawer with groups (multi-select with search for long lists), Apply / Reset in the drawer footer; active filters show as removable chips.
