@@ -8,7 +8,7 @@ Newest first. Every session that changes code adds an entry: date, what changed,
 
 ## 2026-12-16 — Budget management cards (Claude, for Salma)
 - Removed the general "Add budget line" button from the Budget management page (Salma's call; budget lines are still added inside a budget page). Only "Add budget" stays in the title row.
-- The current financial year card shows a "Current" pill in its top-right corner; on hover it swaps for the Edit / Delete actions (same as table status pills). No extra border.
+- The current financial year card shows a "Current" pill in its top-right corner; on hover it swaps for the Edit / Delete actions (same as table status pills), and a primary bar on the card's top edge (an inner `span`, so the card content stays aligned with the other cards).
 - Utilization bars on the cards are green (`rag-green` token); `ui/progress` takes an optional `indicatorClassName`.
 - Verified: `npm run build` passes; checked in the browser in Dark and Light, and the hover swap.
 

@@ -71,8 +71,10 @@ export function BudgetsTab() {
                   tabIndex={0}
                   onClick={open}
                   onKeyDown={(e) => e.key === "Enter" && open()}
-                  className="glass-card group cursor-pointer p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="glass-card group relative cursor-pointer overflow-hidden p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
+                  {/* Current year: primary bar on the top edge, drawn inside so the card content stays aligned. */}
+                  {current && <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-primary" />}
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="label-eyebrow">Financial year</div>
