@@ -1510,6 +1510,7 @@
   --select-menu-bg:           #292931;   /* open panel fill           */
   --select-menu-border:       #46464F;   /* panel border              */
   --select-menu-fg:           #848485;   /* default option text       */
+  --select-menu-fg-sub:       var(--p-neutral-300); /* subcategory option text */
   --select-menu-fg-active:    #FFFFFF;   /* hover / selected text     */
   --select-menu-item-bg:      #46464F;   /* hover / selected fill     */
   --select-menu-radius:       8px;       /* panel corner radius        */
@@ -1553,6 +1554,9 @@
 }
 [data-ui="select-menu"] [data-select-tree] {
   border-color: var(--select-menu-border);
+}
+[data-ui="select-menu"] [data-select-tree] [data-select-item]:not([data-disabled]):not(:hover):not([data-active="true"]):not([data-selected="true"]) {
+  color: var(--select-menu-fg-sub);
 }
 [data-ui="select-menu"] [data-select-section] + [data-select-section] {
   border-top: 1px solid var(--select-menu-border);
