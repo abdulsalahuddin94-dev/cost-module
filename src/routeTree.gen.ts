@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CostRouteImport } from './routes/cost'
+import { Route as CostIndexRouteImport } from './routes/cost.index'
+import { Route as CostBudgetsYearRouteImport } from './routes/cost.budgets.$year'
+import { Route as CostBudgetsNewRouteImport } from './routes/cost.budgets.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +25,61 @@ const CostRoute = CostRouteImport.update({
   path: '/cost',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CostIndexRoute = CostIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CostRoute,
+} as any)
+const CostBudgetsYearRoute = CostBudgetsYearRouteImport.update({
+  id: '/budgets/$year',
+  path: '/budgets/$year',
+  getParentRoute: () => CostRoute,
+} as any)
+const CostBudgetsNewRoute = CostBudgetsNewRouteImport.update({
+  id: '/budgets/new',
+  path: '/budgets/new',
+  getParentRoute: () => CostRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/cost': typeof CostRoute
+  '/cost': typeof CostRouteWithChildren
+  '/cost/': typeof CostIndexRoute
+  '/cost/budgets/$year': typeof CostBudgetsYearRoute
+  '/cost/budgets/new': typeof CostBudgetsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/cost': typeof CostRoute
+  '/cost': typeof CostIndexRoute
+  '/cost/budgets/$year': typeof CostBudgetsYearRoute
+  '/cost/budgets/new': typeof CostBudgetsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/cost': typeof CostRoute
+  '/cost': typeof CostRouteWithChildren
+  '/cost/': typeof CostIndexRoute
+  '/cost/budgets/$year': typeof CostBudgetsYearRoute
+  '/cost/budgets/new': typeof CostBudgetsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cost'
+  fullPaths:
+    '/' | '/cost' | '/cost/' | '/cost/budgets/$year' | '/cost/budgets/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cost'
-  id: '__root__' | '/' | '/cost'
+  to: '/' | '/cost' | '/cost/budgets/$year' | '/cost/budgets/new'
+  id:
+    | '__root__'
+    | '/'
+    | '/cost'
+    | '/cost/'
+    | '/cost/budgets/$year'
+    | '/cost/budgets/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CostRoute: typeof CostRoute
+  CostRoute: typeof CostRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +98,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cost/': {
+      id: '/cost/'
+      path: '/'
+      fullPath: '/cost/'
+      preLoaderRoute: typeof CostIndexRouteImport
+      parentRoute: typeof CostRoute
+    }
+    '/cost/budgets/$year': {
+      id: '/cost/budgets/$year'
+      path: '/budgets/$year'
+      fullPath: '/cost/budgets/$year'
+      preLoaderRoute: typeof CostBudgetsYearRouteImport
+      parentRoute: typeof CostRoute
+    }
+    '/cost/budgets/new': {
+      id: '/cost/budgets/new'
+      path: '/budgets/new'
+      fullPath: '/cost/budgets/new'
+      preLoaderRoute: typeof CostBudgetsNewRouteImport
+      parentRoute: typeof CostRoute
+    }
   }
 }
 
+interface CostRouteChildren {
+  CostIndexRoute: typeof CostIndexRoute
+  CostBudgetsYearRoute: typeof CostBudgetsYearRoute
+  CostBudgetsNewRoute: typeof CostBudgetsNewRoute
+}
+
+const CostRouteChildren: CostRouteChildren = {
+  CostIndexRoute: CostIndexRoute,
+  CostBudgetsYearRoute: CostBudgetsYearRoute,
+  CostBudgetsNewRoute: CostBudgetsNewRoute,
+}
+
+const CostRouteWithChildren = CostRoute._addFileChildren(CostRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CostRoute: CostRoute,
+  CostRoute: CostRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

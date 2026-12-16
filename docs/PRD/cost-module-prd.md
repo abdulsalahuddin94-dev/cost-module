@@ -1,15 +1,13 @@
-# MEM – Cost Management Module (PRD summary)
+# MEM – Cost Management Module (PRD summary, v2.0)
 
-Source: Google Doc "Nera l MEM l Cost Module Highlevel Features" (v1.0, initial requirements baseline, currency SAR). This file is the Markdown copy the team builds from. When the Google Doc changes, update this file in the same commit as the code. Open points: [`questions.md`](questions.md).
+Source: Google Doc "Nera l MEM l Cost Module Highlevel Features", tab **business in v2** (version 2.0, consolidated requirements, currency Saudi riyal). v2.0 replaces v1.0 (2026-12-16). This file is the Markdown copy the team builds from. When the Google Doc changes, update this file in the same commit as the code. Open points: [`questions.md`](questions.md).
 
 ## 1. Overview
-- A new **Cost** item in the MEM side menu with three sub-tabs: **Cost category**, **Cost management**, **Dashboard**. Dashboard requirements come later.
-- Goals: centralized cost management, hierarchical cost categories, annual budgets, planned cost lines, actual spend, payment progress and overdue tracking, financial statistics.
+- A new **Cost** item in the MEM side menu with six sections: **Cost category**, **Budget management**, **Cost management**, **Business trips**, **Spare parts**, **Dashboard** (dashboard requirements come later).
+- Goals: centralized cost management, two-level cost categories, annual budgets allocated to categories, budget lines, actual spend, payment progress and overdue tracking, Business trips and Spare parts costs linked to budget lines, financial statistics.
 
 ## 2. Cost category
-A hierarchical lookup (parent and child categories) used to classify costs.
-
-**Default categories** (created by default, root level, linked to MEM data): Staff, Spare Parts, Business Trips, Asset Master Data. They **cannot be deleted**, but they can be edited and activated / deactivated.
+A hierarchical lookup with **two levels only**: main category (parent) → subcategory (child). No deeper nesting. Empty state when there are none.
 
 **Add category** popup:
 
@@ -17,80 +15,77 @@ A hierarchical lookup (parent and child categories) used to classify costs.
 |---|---|---|
 | Category name | Mandatory | |
 | Description | Optional | |
-| Linked parent | Optional | Existing category. If set, the new category is created as its child. |
-| Type | Mandatory | Staff / Operation. Inherited from the parent and read-only when a parent is selected; picked by the user otherwise. |
+| Linked parent | Optional | Only main categories. Empty = new main category. |
+| Type | Mandatory | **OpEx** (operating expenditure) / **CapEx** (capital expenditure). Inherited from the parent and read-only when a parent is selected. |
 
-Workflow: Add category → popup → Add → validate → create, success message, row appears under its parent.
+**Table**: Category name, Description, Type (OpEx / CapEx), Status (Active / Inactive), Actions (Edit, Delete, Activate, Deactivate). Main categories expand to show subcategories. Paginated.
 
-**Table**: Category name, Description, Type, Status (Active / Inactive), Actions. Main categories expand and collapse to show children. Paginated.
+Rules: one parent at most; max Parent → Child; children inherit Type (read-only); **only active categories are available for budget allocation**. (v1's four default categories are gone.)
 
-**Actions**: Edit, Delete (eligible categories only), Activate, Deactivate.
+## 3. Budget management
+- Empty state with **Add budget** CTA; saved budgets show as **cards**, newest year first: Financial year, Budget, Planned, Utilization (progress bar + %). Cards can be edited and deleted; clicking a card opens its details.
+- **Add budget** opens a dedicated page:
+  - **Budget information**: Financial year (mandatory); Total budget (⃁) — entered manually **or** calculated automatically as the sum of the category budgets. Both must be supported. Amounts show in financial format.
+  - **Cost category budget allocation**: all active categories, Main → Sub, each with Category name, Type, Planned budget (⃁), and a plus icon "Add budget line".
+    - Planned budget: English numerals, financial format. A category budget above the remaining year budget shows "Amount cannot exceed the year budget. Remaining ⃁ [amount]" and is blocked.
+    - A category with no planned budget entered = sum of its budget lines.
+    - A main category = sum of its subcategories.
+  - **Add budget line** popup (plus icon with tooltip "Add budget line"): Name (mandatory; English letters and numbers only), Cost category (mandatory; preselected and locked from the plus icon), Planned amount (⃁, mandatory; English numerals; must not exceed the remaining category planned budget when one is set: "Amount cannot exceed the category planned budget. Remaining ⃁ [amount]"), Date (mandatory; date picker limited to the selected financial year). Without a year: "Choose the budget Financial Year first".
+  - **Buffer**: category planned budget − its budget lines, shown as a "Buffer (amount)" tag when positive.
+  - Budget lines can be edited and deleted; category and main category amounts recalculate.
+  - **Save**: validates, saves the budget with its categories and lines, success message, back to the listing.
+- **Budget details**: all saved information; budget lines can be added under a category directly (no Edit needed) and managed.
+- **Add budget line** general CTA at the top of the page: same popup, category not preselected, hierarchical category dropdown.
 
-## 3. Cost management
-### 3.2 Annual budget
-- **Add budget** popup: Financial year (mandatory), Budget amount (SAR, mandatory). (Description field removed at Salma's request, 2026-12-15.) Save → validate → saved, success message, Total budget statistic updated.
-- Rules: budgets are annual and tied to a financial year. Planned costs must not exceed the available annual budget. Actual spend must not exceed the planned amount or the annual budget. History stays accessible. A new budget can be created for a new year.
-- Year transition scenarios: a new year's budget; previous year's records are kept; unpaid costs from the previous year must be handled; carry-forward vs reset is a business decision.
-
-### 3.3 Cost lines
-Planned expenses, monitored against actual spend. They support a cascading parent-child hierarchy.
-
-**Add a cost line** popup:
-
-| Field | Requirement | Notes |
-|---|---|---|
-| Name | Mandatory | |
-| Cost category | Mandatory | |
-| Planned amount (SAR) | Mandatory | |
-| Linked to: Fixed date | Mandatory | Planned cost date (date picker). |
-| Linked to: Ticket | Mandatory | Dropdown of the allowed maintenance tickets. |
-
-Save → validate the fields and the available budget → created, success message, row appears in the table.
-
-**Table**: Name, Category, Planned (SAR), Actual (SAR), Utilization, Linked to (Fixed date / Ticket), Date, Status, Actions. Lines expand and collapse to show their child lines.
-
-**Actions**: Edit, Delete, Add actual spend.
-
-**Rules**: every line has a name, category, planned amount and date. The planned amount is validated against the annual budget, and actual spend can't exceed the planned amount or the annual budget. A line can be deleted even when it has actual spend records.
-
-## 4. Actual spend
-- A cost line can hold many actual spend records, each shown on its own row under the line.
-- **Add actual spend** popup: Name (mandatory), Date (mandatory), Amount (SAR, mandatory). Add → validate → record linked to the line. The line's Actual, Utilization and Status are recalculated.
-- Listing columns: Name, Date, Amount (SAR), Actions (Edit / Delete). Editing or deleting a record recalculates the line.
-- The line's Actual is the sum of its records. The total must not exceed the planned amount or the annual budget.
-
-## 5. Calculations and payment status
-- **Utilization (%)** = Actual / Planned × 100. Recalculated on every spend change.
-- **Status**:
+## 4. Cost management
+- **Financial year** filter: current year by default; lists only years with a budget; statistics and lines follow the year. Empty state when the year has no budget.
+- **Table** (budget lines grouped under their categories; each line expands to its actual spend records): Name, Category / Type, Planned (⃁), Actual (⃁), Utilization, Date, Status, Actions.
+- **Status** (PRD 4.4, 8.3), priority Utilized → Overdue → Partially utilized → Planned:
 
 | Status | Condition |
 |---|---|
-| Planned | No actual spend, planned date not passed |
-| Partially paid | 0 < actual < planned, date not passed |
-| Paid | Actual equals planned |
-| Overdue | Date passed and not fully paid |
+| Planned | No actual spend and the planned date has not passed |
+| Partially utilized | 0 < actual < planned (stays so after the date passes) |
+| Utilized | Actual equals planned (whatever the date) |
+| Overdue | The planned date has passed and actual is zero |
 
-Priority: Paid → Overdue → Partially paid → Planned. BR-14: Overdue overrides Partially paid once the date passes. BR-15: Paid stays Paid.
+- Budget line actions: Edit, Delete, Add actual spend. Manual spend records: Edit, Delete. Records from Business trips / Spare parts can't be edited or deleted here.
 
-## 6. Financial statistics (statistics bar on Cost management)
+## 5. Actual spend
+- From a budget line's plus icon (tooltip "Add actual spend"): Name, Date, Amount (⃁), all mandatory.
+- From the **Add actual spend** CTA at the top of Cost management: Name, Category (hierarchical), Budget line (lines of that category), Date, Amount.
+- Shown under the budget line (Name, Date, Amount). Edit / delete recalculates actual, utilization, status and statistics.
+- Rules: many records per line; each belongs to one line; line actual = sum of records; actual can't exceed the line's planned amount or the annual budget; external records can't be edited or deleted from Cost management.
+
+## 6. Business trips
+- Records come from another database table (not created by users). Empty state when none. Paginated table: Employee name, Department, Destination, Start / end date, Classification (Corrective, Preventive, Training, Certification…), Ticket no., Cost, Cost date, Linked to.
+- **Linked to**: a "Budget line" button opens **Link to a budget line** (Category hierarchical → Budget line). Once linked: shows the line name; actions Edit link, Unlink (the trip stays).
+- Linking creates an actual spend record under the line: Name = employee name + ticket no., Date = cost date, Amount = cost. Not editable from Cost management; link changes are reflected there.
+
+## 7. Spare parts
+- Records come from another database table. Paginated table: Item name, Location, System, Date, Equipment, Reasoning, Price / unit, Quantity, Cost (= price / unit × quantity), Linked to.
+- Same link / edit / unlink flow as Business trips. Linked record: Name = item name, Date = spare part date, Amount = calculated cost.
+
+## 8. Calculations
+- Total budget: manual, or sum of category budgets. Category planned budget: manual, or sum of its lines. Main category: sum of its children. Buffer = category planned budget − its lines.
+- Actual = sum of spend records. Utilization = actual / planned × 100. Remaining = planned − actual. Spare part cost = price / unit × quantity.
+
+## 9. Financial statistics (Cost management)
 | Indicator | Calculation |
 |---|---|
-| Total budget | Allocated budget for the selected financial year |
-| Planned cost | Sum of planned amounts in the year |
-| Spend | Sum of actual spend records in the year |
+| Total budget | Total annual budget of the selected year |
+| Planned cost | Sum of the year's budget lines |
+| Spend | Sum of actual spend records (manual and linked) |
 | To be paid | Sum of remaining amounts (planned − actual) |
-| Due this month | Remaining amounts of lines whose planned date is in the current month |
+| Due this month | Remaining amounts of lines dated in the current month |
 
-Parent and child cost lines must not be double-counted (BR-18).
+No double counting of parent / child amounts (BR-34). Plus a **CapEx / OpEx** chart: total spend (riyal sign), CapEx (blue) and OpEx (lavender) amounts and shares.
 
-## 7. Dashboard
-Defined in a later requirements phase.
+## 10. Dashboard
+Defined separately.
 
-## 8. Business rules
-BR-01 four default categories · BR-02 defaults can't be deleted · BR-03 defaults can be edited and activated / deactivated · BR-04 children inherit Type · BR-05 inherited Type is read-only · BR-06 budgets are annual · BR-07 planned ≤ available budget · BR-08 actual ≤ planned and budget · BR-09 cascading cost lines · BR-10 many spend records per line · BR-11 each record belongs to one line · BR-12 actual = sum of records · BR-13 utilization formula · BR-14 overdue overrides partially paid · BR-15 paid stays paid · BR-16 lines can be deleted with spend records · BR-17 statistics recalculate on change · BR-18 no double counting.
+## 11. Business rules
+BR-01 two levels · BR-02 main categories hold children · BR-03 children inherit Type · BR-04 inherited Type read-only · BR-05 only active categories for allocation · BR-06 annual budgets · BR-07 year mandatory · BR-08 total manual or calculated · BR-09 category budgets ≤ year budget · BR-10 main = sum of children · BR-11 lines belong to a category · BR-12 line dates inside the year · BR-13 line names English letters and numbers · BR-14 lines ≤ remaining category budget · BR-15 buffer · BR-16 current year default · BR-17 year filter lists budget years · BR-18 many spend records per line · BR-19 actual ≤ planned · BR-20 actual ≤ annual budget · BR-21 manual records editable · BR-22 system records not editable here · BR-23 utilization formula · BR-24 fully spent = Utilized · BR-25 zero spend + passed date = Overdue · BR-26 partial spend is never Overdue · BR-27 trips from another table · BR-28 linking a trip creates spend · BR-29 parts from another table · BR-30 part cost = price × quantity · BR-31 linking a part creates spend · BR-32 link changes update spend · BR-33 statistics recalculate · BR-34 no double counting.
 
-## 9. Pending business decisions (from the PRD)
-PD-01 nesting depth for cost lines / spend records · PD-02 can a budget be edited · PD-03 carry forward or reset unused budget · PD-04 unpaid costs from the previous year · PD-05 budget increase / decrease with existing planned costs · PD-06 does deleting a line delete its spend records · PD-07 deleting categories linked to cost lines · PD-8 deactivating a parent category · PD-9 dashboard.
-
-## 10. Scope
-In scope: everything above. Cost dashboard: requirements pending.
+## 12. Scope (v2.0)
+Everything above is included. Cost dashboard: requirements pending.

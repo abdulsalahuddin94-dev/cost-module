@@ -3,53 +3,66 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
-import { actualOf, budgetFor, formatAmount, newId, spendInYear, yearOf, type ActualSpend, type CostLine } from "@/lib/cost-data";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { linesInYear, newId, spendLimitError, yearOf, type ActualSpend, type BudgetLine } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { Money, RiyalSign } from "@/components/Riyal";
 import { toast } from "@/lib/toast";
+import { AmountInput } from "./AmountInput";
+import { CategorySelect } from "./CategorySelect";
 
-type Errors = Partial<Record<"name" | "date" | "amount", React.ReactNode>>;
+type Errors = Partial<Record<"name" | "category" | "line" | "date" | "amount", React.ReactNode>>;
 
-/** Add / Edit actual spend popup (PRD 4.2). Total actual can't pass the planned amount or the budget (BR-08). */
+/**
+ * Add / Edit actual spend popup. From a budget line's plus icon the line is fixed (PRD 5.2);
+ * from the page CTA the user picks a category, then one of its budget lines (PRD 5.3).
+ * The total actual can't pass the line's planned amount or the year budget (BR-19, BR-20).
+ */
 export function SpendDialog({
-  line, editing, onClose,
-}: { line: CostLine | null; editing?: ActualSpend; onClose: () => void }) {
-  const { data, update } = useCost();
+  open, line, year, editing, onClose,
+}: { open: boolean; line?: BudgetLine | null; year: number; editing?: ActualSpend; onClose: () => void }) {
+  const { data, rows, update } = useCost();
   const [name, setName] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [lineId, setLineId] = useState("");
   const [date, setDate] = useState("");
   const [amount, setAmount] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
   useEffect(() => {
-    if (!line) return;
+    if (!open) return;
     setName(editing?.name ?? "");
+    setCategoryId(line?.categoryId ?? "");
+    setLineId(line?.id ?? "");
     setDate(editing?.date ?? "");
     setAmount(editing ? String(editing.amount) : "");
     setErrors({});
-  }, [line, editing]);
+  }, [open, line, editing]);
 
   const clear = (k: keyof Errors) => setErrors((x) => ({ ...x, [k]: undefined }));
+  const yearLines = linesInYear(data.lines, year);
+  const target = line ?? yearLines.find((l) => l.id === lineId);
+  const lineYear = target ? yearOf(target.date) : year;
+  const categoryLines = yearLines.filter((l) => l.categoryId === categoryId).sort((a, b) => a.name.localeCompare(b.name));
 
   function save() {
-    if (!line) return;
     const value = Number(amount);
     const next: Errors = {};
     if (!name.trim()) next.name = "Enter the name";
+    if (!line && !categoryId) next.category = "Select the category";
+    if (!line && !lineId) next.line = "Select the budget line";
     if (!date) next.date = "Select the date";
     if (!amount) next.amount = "Enter the amount";
     else if (!(value > 0)) next.amount = "Enter an amount greater than 0";
-    if (!next.amount) {
-      const remaining = line.planned - (actualOf(data.spends, line.id) - (editing?.amount ?? 0));
-      const year = yearOf(line.date);
-      const budget = budgetFor(data.budgets, year)?.amount ?? 0;
-      const budgetLeft = budget - spendInYear(data, year, editing?.id);
-      if (value > remaining) next.amount = <>Exceeds the planned amount. Remaining: <Money value={Math.max(0, remaining)} /></>;
-      else if (value > budgetLeft) next.amount = <>Exceeds the {year} budget. Available: <Money value={Math.max(0, budgetLeft)} /></>;
+    if (target && !next.amount) {
+      const limit = spendLimitError(data, rows, target, value, editing?.id);
+      if (limit?.kind === "planned") next.amount = <>Exceeds the planned amount. Remaining <Money value={limit.remaining} /></>;
+      if (limit?.kind === "budget") next.amount = <>Exceeds the {lineYear} budget. Remaining <Money value={limit.remaining} /></>;
     }
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length || !target) return;
 
-    const record: ActualSpend = { id: editing?.id ?? newId("sp"), costLineId: line.id, name: name.trim(), date, amount: value };
+    const record: ActualSpend = { id: editing?.id ?? newId("sp"), lineId: target.id, name: name.trim(), date, amount: value };
     update((d) => ({ ...d, spends: editing ? d.spends.map((s) => (s.id === editing.id ? record : s)) : [...d.spends, record] }));
     toast.done("Actual spend", editing ? "updated" : "added");
     onClose();
@@ -57,7 +70,7 @@ export function SpendDialog({
 
   return (
     <FormDialog
-      open={!!line}
+      open={open}
       onOpenChange={(o) => !o && onClose()}
       title={editing ? "Edit actual spend" : "Add actual spend"}
       submitLabel={editing ? "Save" : "Add"}
@@ -65,24 +78,56 @@ export function SpendDialog({
     >
       {line && (
         <p className="-mt-2 text-sm text-muted-foreground">
-          Cost line: <span className="text-foreground">{line.name}</span> · Planned <Money value={line.planned} />
+          Budget line: <span className="text-foreground">{line.name}</span> · Planned <Money value={line.planned} />
         </p>
       )}
       <Field label="Name" htmlFor="sp-name" error={errors.name}>
-        <Input id="sp-name" value={name} onChange={(e) => { setName(e.target.value); clear("name"); }} placeholder="Enter name or description" />
+        <Input id="sp-name" value={name} onChange={(e) => { setName(e.target.value); clear("name"); }} placeholder="Enter name" />
       </Field>
+      {!line && (
+        <>
+          <Field label="Category" error={errors.category}>
+            <CategorySelect
+              categories={data.categories}
+              allowed={[...new Set(yearLines.map((l) => l.categoryId))]}
+              value={categoryId}
+              onChange={(v) => { setCategoryId(v); setLineId(""); clear("category"); }}
+              invalid={!!errors.category}
+            />
+          </Field>
+          <Field label="Budget line" error={errors.line} hint={categoryId ? undefined : "Select the category first."}>
+            <Select
+              value={lineId}
+              displayValue={target?.name}
+              onValueChange={(v) => { setLineId(v); clear("line"); clear("amount"); }}
+              disabled={!categoryId}
+            >
+              <SelectTrigger aria-invalid={!!errors.line || undefined}>
+                <SelectValue placeholder="Select budget line" />
+              </SelectTrigger>
+              <SelectContent>
+                {categoryLines.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </Field>
+        </>
+      )}
       <Field label="Date" htmlFor="sp-date" error={errors.date}>
-        <DatePicker id="sp-date" value={date} onChange={(v) => { setDate(v); clear("date"); }} placeholder="Select date" />
+        <DatePicker
+          id="sp-date"
+          value={date}
+          onChange={(v) => { setDate(v); clear("date"); }}
+          min={`${lineYear}-01-01`}
+          max={`${lineYear}-12-31`}
+          placeholder="Select date"
+        />
       </Field>
       <Field label={<>Amount (<RiyalSign />)</>} htmlFor="sp-amount" error={errors.amount}>
-        <Input
+        <AmountInput
           id="sp-amount"
-          type="number"
-          min={0}
-          inputMode="decimal"
           value={amount}
-          onChange={(e) => { setAmount(e.target.value); clear("amount"); }}
-          placeholder="Enter amount"
+          onChange={(v) => { setAmount(v); clear("amount"); }}
+          onInvalidChar={() => setErrors((x) => ({ ...x, amount: "Use English numerals only" }))}
         />
       </Field>
     </FormDialog>

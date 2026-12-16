@@ -16,9 +16,9 @@ export type FinancialStats = {
 type Indicator = { label: string; value: number | null; hint: string; rule: string; tint?: string };
 
 /**
- * PRD §6 statistics bar: five indicators for the selected financial year.
- * Every cost line counts once with its own amounts (children are separate expenses), so parents and
- * children are never added twice (BR-18). Values recalculate on every change because they are derived (BR-17).
+ * PRD §9 statistics bar: five indicators for the selected financial year.
+ * Only budget lines and their spend are summed (never category totals), so nothing is counted twice
+ * (BR-34). Values recalculate on every change because they are derived (BR-33).
  */
 export function FinancialStatistics({ stats, year, isCurrentYear, monthLabel }: {
   stats: FinancialStats;
@@ -31,32 +31,32 @@ export function FinancialStatistics({ stats, year, isCurrentYear, monthLabel }: 
       label: "Total budget",
       value: stats.budget,
       hint: stats.budget === null ? `No budget for ${year}` : `Financial year ${year}`,
-      rule: "The annual budget allocated for the selected financial year.",
+      rule: "Total annual budget allocated for the selected financial year.",
     },
     {
       label: "Planned cost",
       value: stats.planned,
-      hint: `Planned amounts in ${year}`,
-      rule: "Sum of the planned amounts of all cost lines in the selected financial year.",
+      hint: `Budget lines in ${year}`,
+      rule: "Sum of all planned budget lines within the selected financial year.",
     },
     {
       label: "Spend",
       value: stats.spend,
-      hint: `Actual spend records in ${year}`,
-      rule: "Sum of all actual spend records dated in the selected financial year.",
+      hint: "Manual, business trips and spare parts",
+      rule: "Sum of all actual spend records against the year's budget lines, including linked business trips and spare parts.",
       tint: "text-accent",
     },
     {
       label: "To be paid",
       value: stats.toBePaid,
       hint: "Planned minus actual",
-      rule: "Sum of the remaining amounts of all cost lines. Remaining amount = planned amount − actual spend.",
+      rule: "Sum of the remaining amounts of all budget lines. Remaining amount = planned amount − actual spend.",
     },
     {
       label: "Due this month",
       value: isCurrentYear ? stats.dueThisMonth : null,
       hint: isCurrentYear ? `Remaining on lines due in ${monthLabel}` : "Current year only",
-      rule: "Sum of the remaining amounts of cost lines whose planned date is in the current calendar month.",
+      rule: "Sum of the remaining amounts of budget lines whose planned date is in the current month.",
     },
   ];
 

@@ -10,14 +10,14 @@ import { TablePagination, usePagination } from "@/components/TablePagination";
 import { Pill } from "@/components/Pill";
 import { EmptyRegion } from "@/lib/empty-preview";
 import { Plus, ToggleActive } from "@/lib/icons";
-import { TYPE_LABEL, categoryType, descendantIds, type CostCategory } from "@/lib/cost-data";
+import { TYPE_LABEL, TYPE_TONE, categoryType, childrenOfCategory, type CostCategory } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { CategoryDialog } from "./CategoryDialog";
 import { TreeCell } from "./TreeCell";
 
-/** Cost category sub-page (PRD 2): hierarchical lookup of cost categories. */
+/** Cost category sub-page (PRD 2): two-level lookup of cost categories. */
 export function CategoriesTab() {
   const { data, update } = useCost();
   const cats = data.categories;
@@ -65,10 +65,12 @@ export function CategoriesTab() {
   }
 
   function askDelete(c: CostCategory) {
-    const children = descendantIds(cats, c.id).length;
+    const children = childrenOfCategory(cats, c.id).length;
     const linked = data.lines.filter((l) => l.categoryId === c.id).length;
+    const budgeted = data.budgets.filter((b) => b.allocations[c.id] !== undefined).length;
     if (children) setBlockedDelete({ cat: c, reason: `It has ${children} subcategor${children === 1 ? "y" : "ies"}. Delete or move them first.` });
-    else if (linked) setBlockedDelete({ cat: c, reason: `It is used by ${linked} cost line${linked === 1 ? "" : "s"}. You can deactivate it instead.` });
+    else if (linked) setBlockedDelete({ cat: c, reason: `It is used by ${linked} budget line${linked === 1 ? "" : "s"}. You can deactivate it instead.` });
+    else if (budgeted) setBlockedDelete({ cat: c, reason: `It has a planned budget in ${budgeted} budget${budgeted === 1 ? "" : "s"}. You can deactivate it instead.` });
     else setDeleting(c);
   }
 
@@ -94,14 +96,14 @@ export function CategoriesTab() {
           <span className="block truncate text-muted-foreground" title={c.description || undefined}>{c.description || "—"}</span>
         </StyledTableCell>
         <StyledTableCell>
-          <Pill label={TYPE_LABEL[type]} tone={type === "staff" ? "border-rag-blue/50 bg-rag-blue/10 text-rag-blue" : "border-rag-teal/50 bg-rag-teal/10 text-rag-teal"} />
+          <Pill label={TYPE_LABEL[type]} tone={TYPE_TONE[type]} />
         </StyledTableCell>
         <StyledTableCell>
           <TableRowActions
             isActive={c.active}
             onEdit={() => setDialog({ open: true, editing: c })}
             onToggleActive={() => setToggling(c)}
-            onDelete={c.system ? undefined : () => askDelete(c)}
+            onDelete={() => askDelete(c)}
           />
         </StyledTableCell>
       </StyledTableRow>
@@ -119,7 +121,7 @@ export function CategoriesTab() {
         totalCount={cats.length}
         onReset={() => { setQuery(""); setTypeFilter("all"); setStatusFilter("all"); }}
         filterGroups={[
-          { key: "type", label: "Type", value: typeFilter, onChange: setTypeFilter, options: [{ value: "all", label: "All types" }, { value: "staff", label: "Staff" }, { value: "operation", label: "Operation" }] },
+          { key: "type", label: "Type", value: typeFilter, onChange: setTypeFilter, options: [{ value: "all", label: "All types" }, { value: "opex", label: "OpEx" }, { value: "capex", label: "CapEx" }] },
           { key: "status", label: "Status", value: statusFilter, onChange: setStatusFilter, options: [{ value: "all", label: "All statuses" }, { value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }] },
         ]}
         cta={
@@ -157,8 +159,8 @@ export function CategoriesTab() {
         title={toggling?.active ? `Deactivate "${toggling?.name}"?` : `Activate "${toggling?.name}"?`}
         description={
           toggling?.active
-            ? "It and its subcategories can no longer be picked for new cost lines. Existing cost lines keep it."
-            : "It can be picked for new cost lines again."
+            ? "It and its subcategories can no longer be used for budget allocation. Existing budget lines keep it."
+            : "It can be used for budget allocation again."
         }
         confirmLabel={toggling?.active ? "Deactivate" : "Activate"}
         onConfirm={confirmToggle}

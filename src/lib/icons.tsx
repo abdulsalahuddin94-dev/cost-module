@@ -199,6 +199,11 @@ export const Trash2 = sax("Trash");
 export const TrendingUp = sax("TrendUp");
 export const TrendingDown = sax("TrendDown");
 export const Trophy = sax("Cup");
+/** Unlink a business trip or spare part from its budget line (no Iconsax equivalent). */
+export const Unlink = ({ size = 20, isActive: _isActive, strokeWidth: _sw, ...rest }: IconProps) => (
+  <Icon icon="solar:link-broken" width={size} height={size} {...(rest as Record<string, unknown>)} />
+);
+Unlink.displayName = "Solar(link-broken)";
 export const Upload = sax("Export");
 export const UserCheck = sax("UserTick");
 export const UserPlus = sax("UserAdd");

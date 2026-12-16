@@ -76,6 +76,7 @@
   --p-lavender-200: #dec9ff;                 /* Primary         · Purple 100 */
   --p-lavender-300: #c8b5e6;                 /* Primary Medium  · Purple 200 */
   --p-lavender-400: #ceb1ff;                 /* Primary Dark    · Purple 300 */
+  --p-lavender-450: #b48cff;                 /* Chart OpEx on light surfaces (CVD-checked against blue 600) */
   --p-lavender-500: #9747ff;                 /* Primary Darker  · Purple 400 */
   --p-lavender-600: #7a30d8;
   --p-lavender-700: #5f24a8;
@@ -486,8 +487,8 @@
   --chart-payments:      var(--p-violet-400);
   --chart-profit:        #D4A574;
   --chart-loss:          var(--p-red-500);
-  --chart-capex:         var(--p-emerald-500);
-  --chart-opex:          var(--p-blue-500);
+  --chart-capex:         var(--p-blue-600);       /* PRD 9.2: CapEx blue, OpEx lavender */
+  --chart-opex:          var(--p-lavender-450);
   --chart-pie-stroke:    var(--p-white-a-60);
   --chart-planned-hatch: var(--p-black-a-40);
 
@@ -628,8 +629,8 @@
   --chart-payments:      var(--p-violet-400);
   --chart-profit:        #D4A574;
   --chart-loss:          var(--p-red-500);
-  --chart-capex:         var(--p-emerald-500);
-  --chart-opex:          var(--p-blue-500);
+  --chart-capex:         var(--p-blue-500);       /* PRD 9.2: CapEx blue, OpEx lavender */
+  --chart-opex:          var(--p-lavender-400);
   --chart-pie-stroke:    var(--p-black-a-40);
   --chart-planned-hatch: var(--p-white-a-18);
 

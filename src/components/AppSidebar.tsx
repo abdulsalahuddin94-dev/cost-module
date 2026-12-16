@@ -18,7 +18,8 @@ import syntroMark from "@/assets/syntro-mark.png";
  * Two levels: a module item and its sub-pages (`?tab=`), like the Syntro menu.
  */
 
-type NavChild = { title: string; tab: string };
+/** `paths`: deeper pages that belong to this sub-item (e.g. a budget's own page). */
+type NavChild = { title: string; tab: string; paths?: string[] };
 type NavItem = { title: string; url: string; icon: React.ComponentType<IconProps>; defaultTab?: string; children?: NavChild[] };
 
 const items: NavItem[] = [
@@ -29,7 +30,10 @@ const items: NavItem[] = [
     defaultTab: "categories",
     children: [
       { title: "Cost category", tab: "categories" },
+      { title: "Budget management", tab: "budgets", paths: ["/cost/budgets"] },
       { title: "Cost management", tab: "management" },
+      { title: "Business trips", tab: "trips" },
+      { title: "Spare parts", tab: "parts" },
       { title: "Dashboard", tab: "dashboard" },
     ],
   },
@@ -84,7 +88,7 @@ export function AppSidebar() {
                   );
                 }
                 const open = openGroups[item.url] ?? active;
-                const activeTab = search?.tab ?? item.defaultTab;
+                const activeTab = item.children.find((t) => t.paths?.some((p) => pathname.startsWith(p)))?.tab ?? search?.tab ?? item.defaultTab;
                 const subLinks = item.children.map((t) => {
                   const on = active && activeTab === t.tab;
                   return (

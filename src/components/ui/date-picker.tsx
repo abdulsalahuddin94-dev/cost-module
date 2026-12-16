@@ -71,6 +71,10 @@ export function DatePicker({
     [min, max],
   );
 
+  // Open on the selected date, or inside the allowed range when today falls outside it.
+  const today = new Date();
+  const defaultMonth = date ?? (disabledMatcher(today) ? parseISO((min && today < parseISO(min) ? min : max) ?? "") : today);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -110,6 +114,7 @@ export function DatePicker({
           mode="single"
           selected={date}
           onSelect={handleSelect}
+          defaultMonth={isValid(defaultMonth) ? defaultMonth : undefined}
           initialFocus
           disabled={disabledMatcher}
           className="pointer-events-auto"

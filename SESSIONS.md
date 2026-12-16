@@ -2,6 +2,14 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-16 — PRD v2.0 applied (Claude, for Salma)
+- Client's v2.0 PRD ("business in v2" tab of the Google Doc) replaces v1.0; `docs/PRD/cost-module-prd.md` rewritten, `questions.md` reset to the v2 open points (v1 questions removed).
+- Data model (`lib/cost-data.ts`, seed v2, so stored demo data resets once): categories are two levels with OpEx / CapEx types and no default categories; budgets hold a manual or calculated total plus category planned budgets; cost lines became **budget lines** (no nesting, no ticket link, date inside the budget year); Business trips and Spare parts records whose link to a budget line creates a read-only actual spend record. Statuses are Planned / Partially utilized / Utilized / Overdue (Overdue only with zero spend).
+- Sidebar: Cost category, Budget management, Cost management, Business trips, Spare parts, Dashboard. Routes: `/cost` is now a layout (`cost.tsx`) with `cost.index.tsx` for the sub-pages and `/cost/budgets/new`, `/cost/budgets/$year` (`?edit=true`) for the Add / Edit / details budget page, with a Cost › Budget management breadcrumb.
+- New: budget cards, budget page (total mode, category allocations with year / category limits, buffer tags, budget line popup with English-only name and numerals, discard prompt), general Add budget line and Add actual spend CTAs with hierarchical category dropdowns, Link to a budget line popup (edit / unlink), CapEx / OpEx donut (tokens `--chart-capex` blue, `--chart-opex` lavender, CVD-checked; new primitive `--p-lavender-450`). Empty states for every new list, section and chart.
+- `DatePicker` opens on a month inside its min / max range; `EmptyRegion` takes `onCta`; new `Unlink` icon.
+- Verified: `npm run build` and tests pass, no type errors; checked in the browser in Dark and Light: Cost management (statistics, chart, grouped lines), Budget management cards, 2026 budget in edit mode, category limit error in Add budget line, linking a business trip to a budget line.
+
 ## 2026-12-15 — No Parent cost line field (Claude, for Salma)
 - Add / Edit cost line popup: removed the "Parent cost line (Optional)" field (not in the PRD's Add cost line fields). New lines are main lines; editing keeps a line's existing parent.
 - Verified: `npm run build` passes; popup opened in the browser shows Name, Cost category, Planned amount, Linked to, Date.

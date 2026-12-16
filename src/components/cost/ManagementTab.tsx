@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
-import { SegmentedControl } from "@/components/ds/SegmentedControl";
 import {
   StyledTable, StyledTableBody, StyledTableCell, StyledTableHead, StyledTableHeader, StyledTableHeaderRow, StyledTableRow,
 } from "@/components/StyledTable";
@@ -11,120 +12,89 @@ import { TableRowActions } from "@/components/TableRowActions";
 import { TablePagination, usePagination } from "@/components/TablePagination";
 import { CollapseAllToggle } from "@/components/CollapseAllToggle";
 import { Pill } from "@/components/Pill";
+import { RiyalSign } from "@/components/Riyal";
 import { EmptyRegion } from "@/lib/empty-preview";
-import { ChevronDown, ChevronUp, Plus } from "@/lib/icons";
+import { ChevronDown, ChevronUp, Lock, Plus } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { formatDateWithYear } from "@/lib/date-format";
 import {
-  STATUS_LABEL, TYPE_LABEL, actualOf, budgetFor, categoryPath, categoryType, descendantIds, formatAmount, statistics, statusOf,
-  ticketLabel, todayIso, utilizationOf, yearOf, type ActualSpend, type CostLine, type CostStatus,
+  SOURCE_LABEL, STATUS_LABEL, TYPE_LABEL, TYPE_TONE, actualOf, budgetFor, categoryPath, categoryType, draftFromStore,
+  formatAmount, linesInYear, spendsOf, statistics, statusOf, todayIso, utilizationOf, yearOf,
+  type ActualSpend, type BudgetLine, type CategoryType, type CostStatus, type SpendRow,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { toast } from "@/lib/toast";
-import { BudgetDialog } from "./BudgetDialog";
-import { CostLineDialog } from "./CostLineDialog";
-import { RiyalSign } from "@/components/Riyal";
-import { SpendDialog } from "./SpendDialog";
+import { BudgetLineDialog } from "./BudgetLineDialog";
+import { CapexOpexChart } from "./CapexOpexChart";
 import { FinancialStatistics } from "./FinancialStatistics";
+import { RowIconAction } from "./RowIconAction";
+import { SpendDialog } from "./SpendDialog";
 
 const STATUS_TONE: Record<CostStatus, string> = {
   planned: "border-rag-blue/50 bg-rag-blue/10 text-rag-blue",
-  "partially-paid": "border-rag-amber/50 bg-rag-amber/10 text-rag-amber",
-  paid: "border-rag-green/50 bg-rag-green/10 text-rag-green",
+  "partially-utilized": "border-rag-amber/50 bg-rag-amber/10 text-rag-amber",
+  utilized: "border-rag-green/50 bg-rag-green/10 text-rag-green",
   overdue: "border-rag-red/50 bg-rag-red/10 text-rag-red",
 };
 
-const COLS = 9;
+const COLS = 8;
+const SPEND_GRID = "grid-cols-[minmax(220px,1fr)_120px_180px_150px_108px]";
 
-/** One segment per default root category (PRD: Staff, Spare Parts, Business Trips, Asset Master Data). */
-const SEGMENTS = [
-  { value: "all", label: "All" },
-  { value: "cat-staff", label: "Staff" },
-  { value: "cat-parts", label: "Spare parts" },
-  { value: "cat-trips", label: "Business trips" },
-  { value: "cat-assets", label: "Asset master data" },
-] as const;
-type SegmentValue = (typeof SEGMENTS)[number]["value"];
-const SPEND_GRID = "grid-cols-[minmax(220px,1fr)_180px_150px_108px]";
-
-const iconButton = "h-9 w-9 shrink-0 rounded-full border border-border/60 !bg-[var(--btn-secondary-bg)] text-accent-secondary hover:!bg-[var(--btn-secondary-bg-hover)]";
-
-/** Cost management sub-page (PRD 3–6): annual budget, statistics, cost lines and actual spend. */
+/** Cost management sub-page (PRD 4, 5, 9): budget lines of a financial year, their actual spend and statistics. */
 export function ManagementTab() {
-  const { data, update } = useCost();
+  const { data, rows, update } = useCost();
+  const navigate = useNavigate();
   const today = todayIso();
   const currentYear = yearOf(today);
   const [year, setYear] = useState(currentYear);
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
+  const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
-  const [segment, setSegment] = useState<SegmentValue>("all");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [budgetOpen, setBudgetOpen] = useState(false);
-  const [lineDialog, setLineDialog] = useState<{ open: boolean; editing?: CostLine }>({ open: false });
-  const [spendDialog, setSpendDialog] = useState<{ line: CostLine | null; editing?: ActualSpend }>({ line: null });
-  const [deletingLine, setDeletingLine] = useState<CostLine | null>(null);
+  const [lineDialog, setLineDialog] = useState<BudgetLine | null>(null);
+  const [spendDialog, setSpendDialog] = useState<{ open: boolean; line?: BudgetLine; editing?: ActualSpend }>({ open: false });
+  const [deletingLine, setDeletingLine] = useState<BudgetLine | null>(null);
   const [deletingSpend, setDeletingSpend] = useState<ActualSpend | null>(null);
 
-  const yearOptions = useMemo(() => {
-    const ys = new Set<number>([currentYear, currentYear + 1]);
-    data.budgets.forEach((b) => ys.add(b.year));
-    data.lines.forEach((l) => ys.add(yearOf(l.date)));
-    return [...ys].sort((a, b) => b - a);
-  }, [data, currentYear]);
-  const budgetFreeYears = [currentYear - 1, currentYear, currentYear + 1, currentYear + 2].filter((y) => !budgetFor(data.budgets, y));
-
-  const stats = statistics(data, year, today);
+  // BR-17: the filter lists only years with a budget; the current year is the default (BR-16).
+  const yearOptions = [...new Set(data.budgets.map((b) => b.year))].sort((a, b) => b - a);
   const budget = budgetFor(data.budgets, year);
+  const stats = statistics(data, year, today);
+  const yearLines = linesInYear(data.lines, year);
 
-  const lineInfo = (l: CostLine) => {
-    const actual = actualOf(data.spends, l.id);
+  const lineInfo = (l: BudgetLine) => {
+    const actual = actualOf(rows, l.id);
     return { actual, utilization: utilizationOf(l.planned, actual), status: statusOf(l.planned, actual, l.date, today) };
   };
 
-  const yearLines = data.lines.filter((l) => yearOf(l.date) === year);
-  const filtering = Boolean(query.trim()) || categoryFilter.length > 0 || statusFilter.length > 0;
-  const rootCategoryOf = (id: string) => {
-    let c = data.categories.find((x) => x.id === id);
-    while (c?.parentId) c = data.categories.find((x) => x.id === c!.parentId);
-    return c?.id;
-  };
-
-  /* Matches plus their parent lines, so the hierarchy stays readable while filtering. */
-  const visibleIds = useMemo(() => {
-    const ids = new Set<string>();
+  /* Budget lines grouped under their categories (PRD 4.3), filtered. */
+  const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    for (const l of yearLines) {
-      const matches =
-        (!q || l.name.toLowerCase().includes(q)) &&
-        (segment === "all" || rootCategoryOf(l.categoryId) === segment) &&
-        (categoryFilter.length === 0 || categoryFilter.includes(l.categoryId)) &&
-        (statusFilter.length === 0 || statusFilter.includes(statusOf(l.planned, actualOf(data.spends, l.id), l.date, today)));
-      if (!matches) continue;
-      let cur: CostLine | undefined = l;
-      while (cur) {
-        ids.add(cur.id);
-        cur = cur.parentId ? data.lines.find((x) => x.id === cur!.parentId) : undefined;
-      }
-    }
-    return ids;
-  }, [yearLines, data, query, categoryFilter, statusFilter, segment, today]);
-
-  const childrenOf = (id: string | null) =>
-    data.lines
-      .filter((l) => l.parentId === id && visibleIds.has(l.id))
-      .sort((a, b) => a.date.localeCompare(b.date));
-  // A line whose parent is outside the visible set (e.g. another year) shows as a main line.
-  const roots = data.lines
-    .filter((l) => visibleIds.has(l.id) && (!l.parentId || !visibleIds.has(l.parentId)))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const pager = usePagination(roots);
+    const visible = yearLines.filter((l) =>
+      (!q || l.name.toLowerCase().includes(q)) &&
+      (categoryFilter.length === 0 || categoryFilter.includes(l.categoryId)) &&
+      (typeFilter === "all" || categoryType(data.categories, l.categoryId) === typeFilter) &&
+      (statusFilter.length === 0 || statusFilter.includes(statusOf(l.planned, actualOf(rows, l.id), l.date, today))));
+    const byCategory = new Map<string, BudgetLine[]>();
+    for (const l of visible) byCategory.set(l.categoryId, [...(byCategory.get(l.categoryId) ?? []), l]);
+    return [...byCategory.entries()]
+      .map(([categoryId, lines]) => ({ categoryId, path: categoryPath(data.categories, categoryId), lines: lines.sort((a, b) => a.date.localeCompare(b.date)) }))
+      .sort((a, b) => a.path.localeCompare(b.path));
+  }, [yearLines, data.categories, rows, query, categoryFilter, typeFilter, statusFilter, today]);
+  const pager = usePagination(groups);
 
   function confirmDeleteLine() {
     if (!deletingLine) return;
-    const ids = new Set([deletingLine.id, ...descendantIds(data.lines, deletingLine.id)]);
-    update((d) => ({ ...d, lines: d.lines.filter((l) => !ids.has(l.id)), spends: d.spends.filter((s) => !ids.has(s.costLineId)) }));
-    toast.done("Cost line", "deleted");
+    const id = deletingLine.id;
+    update((d) => ({
+      ...d,
+      lines: d.lines.filter((l) => l.id !== id),
+      spends: d.spends.filter((s) => s.lineId !== id),
+      trips: d.trips.map((t) => (t.lineId === id ? { ...t, lineId: null } : t)),
+      parts: d.parts.map((p) => (p.lineId === id ? { ...p, lineId: null } : p)),
+    }));
+    toast.done("Budget line", "deleted");
     setDeletingLine(null);
   }
 
@@ -135,29 +105,17 @@ export function ManagementTab() {
     setDeletingSpend(null);
   }
 
-  const deleteSummary = (() => {
-    if (!deletingLine) return "";
-    const ids = [deletingLine.id, ...descendantIds(data.lines, deletingLine.id)];
-    const subLines = ids.length - 1;
-    const spends = data.spends.filter((s) => ids.includes(s.costLineId)).length;
-    const parts = [
-      subLines ? `${subLines} sub cost line${subLines === 1 ? "" : "s"}` : "",
-      spends ? `${spends} actual spend record${spends === 1 ? "" : "s"}` : "",
-    ].filter(Boolean);
-    return parts.length ? `Its ${parts.join(" and ")} will be deleted too. This can't be undone.` : "This cost line will be removed. This can't be undone.";
-  })();
-
   const toggleLine = (id: string, open: boolean) => setExpanded((e) => ({ ...e, [id]: !open }));
+  const manualSpend = (s: SpendRow) => data.spends.find((x) => x.id === s.id);
 
-  function renderLine(l: CostLine, depth: number): React.ReactNode[] {
-    const kids = childrenOf(l.id);
-    const spends = data.spends.filter((s) => s.costLineId === l.id).sort((a, b) => a.date.localeCompare(b.date));
-    const expandable = kids.length + spends.length > 0;
-    const open = expanded[l.id] ?? (filtering && kids.length > 0);
+  function renderLine(l: BudgetLine): React.ReactNode[] {
+    const spends = spendsOf(rows, l.id);
+    const expandable = spends.length > 0;
+    const open = expanded[l.id] ?? false;
     const { actual, utilization, status } = lineInfo(l);
     const category = data.categories.find((c) => c.id === l.categoryId);
     const type = categoryType(data.categories, l.categoryId);
-    const rows: React.ReactNode[] = [
+    const out: React.ReactNode[] = [
       <StyledTableRow
         key={l.id}
         className={cn("group", expandable && "cursor-pointer")}
@@ -177,131 +135,124 @@ export function ManagementTab() {
             </Button>
           )}
         </StyledTableCell>
-        <StyledTableCell className="max-w-48">
-          <span className="block truncate text-foreground" style={{ paddingLeft: depth * 24 }} title={l.name}>{l.name}</span>
+        <StyledTableCell className="max-w-56">
+          <span className="block truncate text-foreground" title={l.name}>{l.name}</span>
         </StyledTableCell>
-        <StyledTableCell className="max-w-40">
+        <StyledTableCell className="max-w-48">
           <span className="flex min-w-0 items-center gap-1.5" title={categoryPath(data.categories, l.categoryId)}>
             <span className="line-clamp-2 min-w-0 font-medium leading-tight text-foreground">{category?.name ?? "—"}</span>
-            <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-xs leading-none", type === "staff" ? "bg-rag-blue/15 text-rag-blue" : "bg-rag-teal/15 text-rag-teal")}>
-              {TYPE_LABEL[type]}
-            </span>
+            <Pill label={TYPE_LABEL[type]} tone={TYPE_TONE[type]} className="shrink-0" />
           </span>
         </StyledTableCell>
         <StyledTableCell className="num-mono text-right">{formatAmount(l.planned)}</StyledTableCell>
         <StyledTableCell className="num-mono text-right">{actual > 0 ? formatAmount(actual) : "—"}</StyledTableCell>
-        <StyledTableCell className="num-mono text-right text-foreground">
-          {utilization}%
-        </StyledTableCell>
-        <StyledTableCell className="text-xs">
-          {l.linkType === "ticket" ? (
-            <span className="inline-flex items-center whitespace-nowrap rounded bg-accent/15 px-1.5 py-0.5 text-xs text-accent" title={ticketLabel(l.ticketId)}>{l.ticketId}</span>
-          ) : (
-            <span className="inline-flex items-center whitespace-nowrap rounded bg-secondary/40 px-1.5 py-0.5 text-xs text-muted-foreground">Fixed date</span>
-          )}
-        </StyledTableCell>
+        <StyledTableCell className="num-mono text-right text-foreground">{utilization}%</StyledTableCell>
         <StyledTableCell className="whitespace-nowrap text-xs text-muted-foreground">{formatDateWithYear(l.date)}</StyledTableCell>
         <StyledTableCell onClick={(e) => e.stopPropagation()}>
           <TableRowActions
             statusNode={<Pill label={STATUS_LABEL[status]} tone={STATUS_TONE[status]} />}
-            onEdit={() => setLineDialog({ open: true, editing: l })}
+            onEdit={() => setLineDialog(l)}
             onDelete={() => setDeletingLine(l)}
             extraActions={
-              <Button
-                type="button"
-                size="icon"
-                variant="secondary"
-                data-ds-size="auto"
-                aria-label="Add actual spend"
-                title="Add actual spend"
-                disabled={status === "paid"}
-                onClick={() => setSpendDialog({ line: l })}
-                className={iconButton}
-              >
-                <Plus size={16} />
-              </Button>
+              <RowIconAction label="Add actual spend" disabled={status === "utilized"} onClick={() => setSpendDialog({ open: true, line: l })} />
             }
           />
         </StyledTableCell>
       </StyledTableRow>,
     ];
-    if (!open) return rows;
-    if (spends.length > 0) {
-      rows.push(
-        <StyledTableRow key={`${l.id}-spends`} className="border-0 bg-transparent hover:bg-transparent [&>td]:!bg-transparent hover:[&>td]:!bg-transparent">
-          <StyledTableCell colSpan={COLS} className="px-4 pb-3 pt-1">
-            <div className="ml-4 border-l border-border pl-3" style={{ marginLeft: 16 + depth * 24 }}>
-              <div className="overflow-hidden rounded-lg bg-table-header-bg">
-                <div className={cn("grid items-center border-b border-border px-5 py-3 text-xs font-medium text-foreground", SPEND_GRID)}>
-                  <span>Name of actual spend</span>
-                  <span>Date</span>
-                  <span className="text-right">Amount (<RiyalSign />)</span>
-                  <span className="sr-only">Actions</span>
-                </div>
-                {spends.map((s) => (
+    if (!open || spends.length === 0) return out;
+    out.push(
+      <StyledTableRow key={`${l.id}-spends`} className="border-0 bg-transparent hover:bg-transparent [&>td]:!bg-transparent hover:[&>td]:!bg-transparent">
+        <StyledTableCell colSpan={COLS} className="px-4 pb-3 pt-1">
+          <div className="ml-4 border-l border-border pl-3">
+            <div className="overflow-hidden rounded-lg bg-table-header-bg">
+              <div className={cn("grid items-center border-b border-border px-5 py-3 text-xs font-medium text-foreground", SPEND_GRID)}>
+                <span>Name of actual spend</span>
+                <span>Source</span>
+                <span>Date</span>
+                <span className="text-right">Amount (<RiyalSign />)</span>
+                <span className="sr-only">Actions</span>
+              </div>
+              {spends.map((s) => {
+                const manual = manualSpend(s);
+                return (
                   <div key={s.id} className={cn("group grid items-center px-5 py-3 text-xs text-muted-foreground transition-colors hover:bg-table-row-hover", SPEND_GRID)}>
                     <span className="truncate text-foreground" title={s.name}>{s.name}</span>
+                    <span>{SOURCE_LABEL[s.source]}</span>
                     <span>{formatDateWithYear(s.date)}</span>
                     <span className="num-mono text-right text-foreground">{formatAmount(s.amount)}</span>
                     <span className="flex justify-end">
-                      <TableRowActions onEdit={() => setSpendDialog({ line: l, editing: s })} onDelete={() => setDeletingSpend(s)} />
+                      {manual ? (
+                        <TableRowActions onEdit={() => setSpendDialog({ open: true, line: l, editing: manual })} onDelete={() => setDeletingSpend(manual)} />
+                      ) : (
+                        // BR-22: records from business trips / spare parts are managed in their own section.
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="inline-flex h-9 w-9 items-center justify-center text-muted-foreground" aria-label={`Managed in ${s.source === "trip" ? "Business trips" : "Spare parts"}`}>
+                              <Lock className="h-4 w-4" />
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>Managed in {s.source === "trip" ? "Business trips" : "Spare parts"}</TooltipContent>
+                        </Tooltip>
+                      )}
                     </span>
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          </StyledTableCell>
-        </StyledTableRow>,
-      );
-    }
-    return [...rows, ...kids.flatMap((k) => renderLine(k, depth + 1))];
+          </div>
+        </StyledTableCell>
+      </StyledTableRow>,
+    );
+    return out;
   }
 
-  /** Every line on this page that can open (has sub lines or spends). */
-  const expandableIds = (() => {
-    const out: string[] = [];
-    const walk = (l: CostLine) => {
-      const kids = childrenOf(l.id);
-      if (kids.length + data.spends.filter((s) => s.costLineId === l.id).length > 0) out.push(l.id);
-      kids.forEach(walk);
-    };
-    pager.pageItems.forEach(walk);
-    return out;
-  })();
-  const anyExpanded = expandableIds.some((id) => expanded[id] ?? (filtering && childrenOf(id).length > 0));
+  function renderGroup(g: (typeof groups)[number]): React.ReactNode[] {
+    const planned = g.lines.reduce((a, l) => a + l.planned, 0);
+    return [
+      <StyledTableRow key={`group-${g.categoryId}`} className="hover:bg-table-row-bg">
+        <StyledTableCell colSpan={COLS} className="py-2">
+          <span className="flex items-center gap-2 text-xs">
+            <span className="font-semibold text-foreground">{g.path}</span>
+            <span className="text-muted-foreground">· {g.lines.length} budget line{g.lines.length === 1 ? "" : "s"} · Planned <RiyalSign /> {formatAmount(planned)}</span>
+          </span>
+        </StyledTableCell>
+      </StyledTableRow>,
+      ...g.lines.flatMap(renderLine),
+    ];
+  }
 
-  const categoryOptions = data.categories
-    .map((c) => ({ value: c.id, label: categoryPath(data.categories, c.id) }))
+  const expandableIds = pager.pageItems.flatMap((g) => g.lines).filter((l) => spendsOf(rows, l.id).length > 0).map((l) => l.id);
+  const anyExpanded = expandableIds.some((id) => expanded[id]);
+
+  const categoryOptions = [...new Set(yearLines.map((l) => l.categoryId))]
+    .map((id) => ({ value: id, label: categoryPath(data.categories, id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const monthLabel = new Date(`${today}T00:00:00`).toLocaleString("en-US", { month: "long", year: "numeric" });
+  const editingDraft = lineDialog ? draftFromStore(data, yearOf(lineDialog.date)) : null;
 
   return (
     <div>
       <PageToolbar
         query={query}
         onQueryChange={setQuery}
-        placeholder="Search by cost line name"
+        placeholder="Search by budget line name"
         filterGroups={[
           { key: "category", label: "Category", mode: "multi", value: categoryFilter, onChange: setCategoryFilter, options: categoryOptions, searchable: true },
+          { key: "type", label: "Type", value: typeFilter, onChange: setTypeFilter, options: [{ value: "all", label: "All types" }, ...(Object.keys(TYPE_LABEL) as CategoryType[]).map((t) => ({ value: t, label: TYPE_LABEL[t] }))] },
           { key: "costStatus", label: "Status", mode: "multi", value: statusFilter, onChange: setStatusFilter, options: (Object.keys(STATUS_LABEL) as CostStatus[]).map((s) => ({ value: s, label: STATUS_LABEL[s] })) },
         ]}
         cta={
-          <>
-            <Button variant="outline" onClick={() => setBudgetOpen(true)} disabled={budgetFreeYears.length === 0}>
-              <Plus className="h-5 w-5" />
-              Add budget
-            </Button>
-            <Button onClick={() => setLineDialog({ open: true })}>
-              <Plus className="h-4 w-4" />
-              Add a cost line
-            </Button>
-          </>
+          <Button onClick={() => setSpendDialog({ open: true })} disabled={yearLines.length === 0}>
+            <Plus className="h-4 w-4" />
+            Add actual spend
+          </Button>
         }
         trailing={
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">Financial year</span>
             <div className="w-28">
-              <Select value={String(year)} onValueChange={(v) => { setYear(Number(v)); setExpanded({}); }} searchable={false}>
+              <Select value={String(year)} displayValue={String(year)} onValueChange={(v) => { setYear(Number(v)); setExpanded({}); }} searchable={false}>
                 <SelectTrigger aria-label="Financial year"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {yearOptions.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
@@ -312,67 +263,77 @@ export function ManagementTab() {
         }
       />
 
-      <FinancialStatistics stats={stats} year={year} isCurrentYear={year === currentYear} monthLabel={monthLabel} />
-
-      {!budget && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rag-amber/40 bg-rag-amber/10 px-4 py-3 text-sm text-foreground">
-          <span>There is no budget for {year}. Add one before planning cost lines for this year.</span>
-          {budgetFreeYears.includes(year) && (
-            <Button variant="outline" size="sm" onClick={() => setBudgetOpen(true)}>Add {year} budget</Button>
-          )}
-        </div>
-      )}
-
-      {yearLines.length === 0 ? (
-        <EmptyRegion id="cost-lines" force>{null}</EmptyRegion>
+      {!budget ? (
+        <EmptyRegion id="cost-no-budget" force onCta={() => navigate({ to: "/cost/budgets/new" })}>{null}</EmptyRegion>
       ) : (
-        <EmptyRegion id="cost-lines">
-          <SegmentedControl
-            ariaLabel="Cost lines by category"
-            segments={[...SEGMENTS]}
-            value={segment}
-            onChange={(v) => { setSegment(v); setExpanded({}); }}
-            className="mb-4"
-          />
-          <StyledTable>
-            <StyledTableHeader>
-              <StyledTableHeaderRow>
-                <StyledTableHead className="w-8">
-                  <CollapseAllToggle
-                    anyExpanded={anyExpanded}
-                    disabled={expandableIds.length === 0}
-                    onCollapseAll={() => setExpanded(Object.fromEntries(expandableIds.map((id) => [id, false])))}
-                    onExpandAll={() => setExpanded(Object.fromEntries(expandableIds.map((id) => [id, true])))}
-                  />
-                </StyledTableHead>
-                <StyledTableHead>Name</StyledTableHead>
-                <StyledTableHead>Category</StyledTableHead>
-                <StyledTableHead className="text-right">Planned (<RiyalSign />)</StyledTableHead>
-                <StyledTableHead className="text-right">Actual (<RiyalSign />)</StyledTableHead>
-                <StyledTableHead className="text-right">Utilization</StyledTableHead>
-                <StyledTableHead>Linked to</StyledTableHead>
-                <StyledTableHead>Date</StyledTableHead>
-                <StyledTableHead className="text-center">Status</StyledTableHead>
-              </StyledTableHeaderRow>
-            </StyledTableHeader>
-            <StyledTableBody>
-              {roots.length === 0 ? <EmptyRow colSpan={COLS} /> : pager.pageItems.flatMap((l) => renderLine(l, 0))}
-            </StyledTableBody>
-          </StyledTable>
-          <TablePagination {...pager} itemLabel="main cost lines" demoPages={0} className="mt-4" />
-        </EmptyRegion>
+        <>
+          <FinancialStatistics stats={stats} year={year} isCurrentYear={year === currentYear} monthLabel={monthLabel} />
+          <CapexOpexChart byType={stats.byType} year={year} />
+
+          {yearLines.length === 0 ? (
+            <EmptyRegion id="cost-lines" force onCta={() => navigate({ to: "/cost/budgets/$year", params: { year: String(year) } })}>{null}</EmptyRegion>
+          ) : (
+            <EmptyRegion id="cost-lines">
+              <StyledTable>
+                <StyledTableHeader>
+                  <StyledTableHeaderRow>
+                    <StyledTableHead className="w-8">
+                      <CollapseAllToggle
+                        anyExpanded={anyExpanded}
+                        disabled={expandableIds.length === 0}
+                        onCollapseAll={() => setExpanded(Object.fromEntries(expandableIds.map((id) => [id, false])))}
+                        onExpandAll={() => setExpanded(Object.fromEntries(expandableIds.map((id) => [id, true])))}
+                      />
+                    </StyledTableHead>
+                    <StyledTableHead>Name</StyledTableHead>
+                    <StyledTableHead>Category / type</StyledTableHead>
+                    <StyledTableHead className="text-right">Planned (<RiyalSign />)</StyledTableHead>
+                    <StyledTableHead className="text-right">Actual (<RiyalSign />)</StyledTableHead>
+                    <StyledTableHead className="text-right">Utilization</StyledTableHead>
+                    <StyledTableHead>Date</StyledTableHead>
+                    <StyledTableHead className="text-center">Status</StyledTableHead>
+                  </StyledTableHeaderRow>
+                </StyledTableHeader>
+                <StyledTableBody>
+                  {groups.length === 0 ? <EmptyRow colSpan={COLS} /> : pager.pageItems.flatMap(renderGroup)}
+                </StyledTableBody>
+              </StyledTable>
+              <TablePagination {...pager} itemLabel="categories" demoPages={0} className="mt-4" />
+            </EmptyRegion>
+          )}
+        </>
       )}
 
-      <BudgetDialog open={budgetOpen} onOpenChange={setBudgetOpen} years={budgetFreeYears} defaultYear={year} onSaved={setYear} />
-      <CostLineDialog open={lineDialog.open} onOpenChange={(o) => setLineDialog((d) => ({ ...d, open: o }))} editing={lineDialog.editing} />
-      <SpendDialog line={spendDialog.line} editing={spendDialog.editing} onClose={() => setSpendDialog({ line: null })} />
+      {editingDraft && (
+        <BudgetLineDialog
+          open={!!lineDialog}
+          onOpenChange={(o) => !o && setLineDialog(null)}
+          draft={editingDraft}
+          editing={lineDialog ?? undefined}
+          onSave={(line) => {
+            update((d) => ({ ...d, lines: d.lines.map((l) => (l.id === line.id ? line : l)) }));
+            toast.done("Budget line", "updated");
+          }}
+        />
+      )}
+      <SpendDialog
+        open={spendDialog.open}
+        line={spendDialog.line}
+        year={year}
+        editing={spendDialog.editing}
+        onClose={() => setSpendDialog({ open: false })}
+      />
 
       <ConfirmDialog
         open={!!deletingLine}
         onOpenChange={(o) => !o && setDeletingLine(null)}
         tone="danger"
         title={`Delete "${deletingLine?.name}"?`}
-        description={deleteSummary}
+        description={
+          deletingLine && spendsOf(rows, deletingLine.id).length > 0
+            ? "Its manual actual spend records are deleted too, and linked business trips and spare parts are unlinked. This can't be undone."
+            : "This budget line will be removed. This can't be undone."
+        }
         confirmLabel="Delete"
         onConfirm={confirmDeleteLine}
       />
@@ -381,7 +342,7 @@ export function ManagementTab() {
         onOpenChange={(o) => !o && setDeletingSpend(null)}
         tone="danger"
         title={`Delete "${deletingSpend?.name}"?`}
-        description="The actual amount, utilization and status of its cost line are recalculated. This can't be undone."
+        description="The actual amount, utilization and status of its budget line are recalculated. This can't be undone."
         confirmLabel="Delete"
         onConfirm={confirmDeleteSpend}
       />

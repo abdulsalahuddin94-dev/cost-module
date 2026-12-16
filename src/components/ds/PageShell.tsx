@@ -14,7 +14,13 @@ const MODULES: Record<string, { label: string; to: string }> = {
   cost: { label: "Cost", to: "/cost" },
 };
 
-type BreadcrumbItem = { label: string; to?: string; params?: Record<string, string> };
+/** Sub-page between the module and the record, e.g. Cost › Budget management › 2026 budget. */
+const SECTIONS: Record<string, { label: string; to: string; search?: Record<string, string> }> = {
+  "cost/budgets": { label: "Budget management", to: "/cost", search: { tab: "budgets" } },
+};
+
+type BreadcrumbItem = { label: string; to?: string; params?: Record<string, string>; search?: Record<string, string> };
+
 
 function pathSegments(pathname: string) {
   return pathname.split("/").filter(Boolean);
@@ -26,6 +32,8 @@ function buildTrail(pathname: string, current?: string): BreadcrumbItem[] {
   if (!current || segments.length < 3 || !module) return [];
 
   const trail: BreadcrumbItem[] = [{ label: module.label, to: module.to }];
+  const section = SECTIONS[`${segments[0]}/${segments[1]}`];
+  if (section) trail.push(section);
 
   trail.push({ label: current });
   return trail;
@@ -48,7 +56,7 @@ export function Breadcrumbs({ current }: { current?: string }) {
         return (
           <span key={`${item.label}-${index}`} className="inline-flex items-center gap-2">
             {item.to && !isLast ? (
-              <Link to={item.to as never} params={item.params as never} className="transition-colors hover:text-breadcrumb-hover">
+              <Link to={item.to as never} params={item.params as never} search={item.search as never} className="transition-colors hover:text-breadcrumb-hover">
                 {item.label}
               </Link>
             ) : (

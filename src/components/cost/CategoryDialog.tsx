@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
-  TYPE_LABEL, categoryPath, categoryType, descendantIds, newId,
+  TYPE_LABEL, TYPE_NAME, categoryType, hasChildren, newId,
   type CategoryType, type CostCategory,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
@@ -14,7 +14,7 @@ import { toast } from "@/lib/toast";
 
 const NO_PARENT = "none";
 
-/** Add / Edit category popup (PRD 2.3). */
+/** Add / Edit category popup (PRD 2.3). Two levels only: a main category or a subcategory of one. */
 export function CategoryDialog({
   open, onOpenChange, editing,
 }: { open: boolean; onOpenChange: (o: boolean) => void; editing?: CostCategory }) {
@@ -34,11 +34,15 @@ export function CategoryDialog({
     setErrors({});
   }, [open, editing]);
 
-  // System categories stay root categories (PRD 2.2); a category cannot move under itself.
-  const blocked = new Set(editing ? [editing.id, ...descendantIds(data.categories, editing.id)] : []);
+  // A category with subcategories stays a main category (PRD 2.5: max Parent → Child).
+  const lockedAsMain = !!editing && hasChildren(data.categories, editing.id);
+  // A main category that already holds budget lines or a budget can't take subcategories:
+  // its amounts would no longer add up from its children (PRD 3.4.3).
+  const usedDirectly = (id: string) =>
+    data.lines.some((l) => l.categoryId === id) || data.budgets.some((b) => b.allocations[id] !== undefined);
   const parentOptions = data.categories
-    .filter((c) => !blocked.has(c.id))
-    .map((c) => ({ id: c.id, label: categoryPath(data.categories, c.id) }))
+    .filter((c) => !c.parentId && c.id !== editing?.id && (hasChildren(data.categories, c.id) || !usedDirectly(c.id) || c.id === editing?.parentId))
+    .map((c) => ({ id: c.id, label: c.name }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const hasParent = parentId !== NO_PARENT;
   const inheritedType = hasParent ? categoryType(data.categories, parentId) : null;
@@ -63,7 +67,6 @@ export function CategoryDialog({
       parentId: hasParent ? parentId : null,
       type: inheritedType ?? (type as CategoryType),
       active: editing?.active ?? true,
-      system: editing?.system ?? false,
     };
     update((d) => ({
       ...d,
@@ -95,13 +98,13 @@ export function CategoryDialog({
       <Field
         label="Linked parent"
         optional
-        hint={editing?.system ? "Default categories stay main categories." : "Leave empty to create a main category."}
+        hint={lockedAsMain ? "It has subcategories, so it stays a main category." : "Leave empty to create a main category."}
       >
         <Select
           value={parentId}
-          displayValue={hasParent ? categoryPath(data.categories, parentId) : "No parent (main category)"}
+          displayValue={hasParent ? data.categories.find((c) => c.id === parentId)?.name : "No parent (main category)"}
           onValueChange={(v) => { setParentId(v); setErrors((x) => ({ ...x, type: undefined })); }}
-          disabled={editing?.system}
+          disabled={lockedAsMain}
         >
           <SelectTrigger>
             <SelectValue placeholder="Select parent category" />
@@ -123,12 +126,12 @@ export function CategoryDialog({
           value={inheritedType ?? type}
           onValueChange={(v) => { setType(v as CategoryType); setErrors((x) => ({ ...x, type: undefined })); }}
           disabled={hasParent}
-          className="flex gap-6 pt-1"
+          className="flex flex-wrap gap-x-6 gap-y-2 pt-1"
         >
           {(Object.keys(TYPE_LABEL) as CategoryType[]).map((t) => (
             <label key={t} className="flex items-center gap-2 text-sm text-foreground">
               <RadioGroupItem value={t} />
-              {TYPE_LABEL[t]}
+              {TYPE_LABEL[t]} – {TYPE_NAME[t]}
             </label>
           ))}
         </RadioGroup>

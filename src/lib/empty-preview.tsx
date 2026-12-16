@@ -32,12 +32,15 @@ export function EmptyRegion({
   children,
   variant = "default",
   force = false,
+  onCta,
   className,
 }: {
   id: string;
   children: ReactNode;
   variant?: "default" | "card";
   force?: boolean;
+  /** Action for the entry's CTA button. */
+  onCta?: () => void;
   className?: string;
 }) {
   const { enabled } = useEmptyPreview();
@@ -50,6 +53,7 @@ export function EmptyRegion({
       title={entry.title}
       description={entry.description}
       ctaLabel={entry.ctaLabel}
+      onCta={onCta}
       variant={variant}
       className={className}
     />

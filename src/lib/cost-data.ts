@@ -1,77 +1,91 @@
 /*
- * Cost module data model and calculations (docs/PRD/cost-module-prd.md).
- * Derived values (actual, utilization, status, statistics) are always computed
- * from the records, never stored.
+ * Cost module data model and calculations (docs/PRD/cost-module-prd.md, PRD v2.0).
+ * Derived values (category budgets, totals, actual, utilization, status, statistics)
+ * are always computed from the records, never stored.
  */
 
-export type CategoryType = "staff" | "operation";
+export type CategoryType = "opex" | "capex";
 
 export type CostCategory = {
   id: string;
   name: string;
   description: string;
+  /** Two levels only (PRD 2.1): a main category or a subcategory of a main category. */
   parentId: string | null;
-  /** Only stored on root categories; children inherit it (PRD 2.3, BR-04). */
+  /** Only meaningful on main categories; subcategories inherit it (BR-03, BR-04). */
   type: CategoryType;
   active: boolean;
-  /** One of the four predefined categories (PRD 2.2): cannot be deleted. */
-  system: boolean;
 };
 
-export type Budget = { id: string; year: number; amount: number };
+export type TotalMode = "manual" | "auto";
 
-export type LinkType = "date" | "ticket";
-
-export type CostLine = {
+export type Budget = {
   id: string;
-  name: string;
-  categoryId: string;
-  parentId: string | null;
-  planned: number;
-  linkType: LinkType;
-  ticketId: string | null;
-  /** Planned cost date, ISO yyyy-MM-dd. */
-  date: string;
+  year: number;
+  /** PRD 3.3.1: the total is entered by hand, or calculated from the category budgets. */
+  totalMode: TotalMode;
+  /** Manual total; ignored when `totalMode` is "auto". */
+  total: number;
+  /** Planned budgets entered by hand on leaf categories (PRD 3.4.1), keyed by category id. */
+  allocations: Record<string, number>;
 };
 
-export type ActualSpend = { id: string; costLineId: string; name: string; date: string; amount: number };
+/** A planned expense under a category; its financial year is the year of its date (BR-12). */
+export type BudgetLine = { id: string; name: string; categoryId: string; planned: number; date: string };
 
-export type CostStatus = "planned" | "partially-paid" | "paid" | "overdue";
+export type ActualSpend = { id: string; lineId: string; name: string; date: string; amount: number };
+
+export type BusinessTrip = {
+  id: string;
+  employee: string;
+  department: string;
+  destination: string;
+  start: string;
+  end: string;
+  classification: string;
+  ticketNo: string;
+  cost: number;
+  costDate: string;
+  lineId: string | null;
+};
+
+export type SparePart = {
+  id: string;
+  item: string;
+  location: string;
+  system: string;
+  date: string;
+  equipment: string;
+  reasoning: string;
+  unitPrice: number;
+  quantity: number;
+  lineId: string | null;
+};
+
+export type CostStatus = "planned" | "partially-utilized" | "utilized" | "overdue";
 
 export type CostData = {
   categories: CostCategory[];
   budgets: Budget[];
-  lines: CostLine[];
+  lines: BudgetLine[];
   spends: ActualSpend[];
+  trips: BusinessTrip[];
+  parts: SparePart[];
 };
 
-export const TYPE_LABEL: Record<CategoryType, string> = { staff: "Staff", operation: "Operation" };
+export const TYPE_LABEL: Record<CategoryType, string> = { opex: "OpEx", capex: "CapEx" };
+export const TYPE_NAME: Record<CategoryType, string> = { opex: "Operating expenditure", capex: "Capital expenditure" };
+export const TYPE_TONE: Record<CategoryType, string> = {
+  opex: "border-chart-opex/50 bg-chart-opex/10 text-foreground",
+  capex: "border-chart-capex/50 bg-chart-capex/10 text-foreground",
+};
 
 export const STATUS_LABEL: Record<CostStatus, string> = {
   planned: "Planned",
-  "partially-paid": "Partially paid",
-  paid: "Paid",
+  "partially-utilized": "Partially utilized",
+  utilized: "Utilized",
   overdue: "Overdue",
 };
-
-/** Maintenance tickets offered by "Linked to: Ticket" (stand-in for MEM tickets). */
-/** Maintenance tickets; a ticket-linked cost line takes its date from the ticket. */
-export const TICKETS = [
-  { id: "TK-1042", date: "2026-12-18", title: "Chiller quarterly inspection" },
-  { id: "TK-1057", date: "2027-01-12", title: "Generator load test" },
-  { id: "TK-1063", date: "2025-11-20", title: "Fire pump overhaul" },
-  { id: "TK-1071", date: "2026-11-25", title: "Elevator rope replacement" },
-  { id: "TK-1088", date: "2027-02-05", title: "AHU filter change, block B" },
-  { id: "TK-1095", date: "2026-09-30", title: "Cooling tower descaling" },
-  { id: "TK-1102", date: "2026-10-15", title: "UPS battery replacement" },
-];
-
-export const ticketDate = (id: string | null) => TICKETS.find((x) => x.id === id)?.date ?? "";
-
-export function ticketLabel(id: string | null) {
-  const t = TICKETS.find((x) => x.id === id);
-  return t ? `${t.id} · ${t.title}` : "—";
-}
 
 export function newId(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
@@ -90,157 +104,271 @@ export function formatAmount(n: number) {
   return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 
-/* ---------- Categories ---------- */
-
-export function rootOf(categories: CostCategory[], id: string): CostCategory | undefined {
-  let c = categories.find((x) => x.id === id);
-  while (c?.parentId) c = categories.find((x) => x.id === c!.parentId);
-  return c;
+/** Short form for chart labels, e.g. 16.07M or 950K. */
+export function formatCompact(n: number) {
+  if (Math.abs(n) >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+  if (Math.abs(n) >= 1e3) return `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}K`;
+  return formatAmount(n);
 }
 
-/** Type a category shows: its own when root, otherwise inherited from its root. */
-export function categoryType(categories: CostCategory[], id: string): CategoryType {
-  return rootOf(categories, id)?.type ?? "operation";
+/** BR-13: budget line names accept English letters and numbers only (spaces allowed). */
+export const isEnglishName = (s: string) => /^[A-Za-z0-9 ]+$/.test(s.trim());
+
+/* ---------- Categories (two levels) ---------- */
+
+export const childrenOfCategory = (cats: CostCategory[], id: string) => cats.filter((c) => c.parentId === id);
+export const hasChildren = (cats: CostCategory[], id: string) => cats.some((c) => c.parentId === id);
+/** Budget lines sit on leaf categories: subcategories, or main categories without subcategories. */
+export const isLeaf = (cats: CostCategory[], id: string) => !hasChildren(cats, id);
+
+export function categoryType(cats: CostCategory[], id: string): CategoryType {
+  const c = cats.find((x) => x.id === id);
+  const parent = c?.parentId ? cats.find((x) => x.id === c.parentId) : undefined;
+  return (parent ?? c)?.type ?? "opex";
 }
 
-export function descendantIds<T extends { id: string; parentId: string | null }>(items: T[], id: string): string[] {
-  const out: string[] = [];
-  const walk = (pid: string) => {
-    for (const c of items) if (c.parentId === pid) { out.push(c.id); walk(c.id); }
-  };
-  walk(id);
-  return out;
+/** "Spare parts › HVAC parts" */
+export function categoryPath(cats: CostCategory[], id: string): string {
+  const c = cats.find((x) => x.id === id);
+  if (!c) return "—";
+  const parent = c.parentId ? cats.find((x) => x.id === c.parentId) : undefined;
+  return parent ? `${parent.name} › ${c.name}` : c.name;
 }
 
-/** Full path for dropdowns, e.g. "Spare Parts › HVAC parts". */
-export function categoryPath(categories: CostCategory[], id: string): string {
-  const names: string[] = [];
-  let c = categories.find((x) => x.id === id);
-  while (c) {
-    names.unshift(c.name);
-    c = c.parentId ? categories.find((x) => x.id === c!.parentId) : undefined;
-  }
-  return names.join(" › ");
+/** A category can be used only when it and its parent are active (BR-05). */
+export function isCategoryUsable(cats: CostCategory[], id: string): boolean {
+  const c = cats.find((x) => x.id === id);
+  if (!c?.active) return false;
+  const parent = c.parentId ? cats.find((x) => x.id === c.parentId) : undefined;
+  return !parent || parent.active;
 }
 
-/** A category can be picked only when it and all its parents are active. */
-export function isCategoryUsable(categories: CostCategory[], id: string): boolean {
-  let c = categories.find((x) => x.id === id);
-  while (c) {
-    if (!c.active) return false;
-    c = c.parentId ? categories.find((x) => x.id === c!.parentId) : undefined;
-  }
-  return true;
+/* ---------- Budgets ---------- */
+
+/** Everything the budget calculations need for one financial year (a saved budget or a draft). */
+export type BudgetDraft = {
+  year: number | null;
+  totalMode: TotalMode;
+  total: number;
+  allocations: Record<string, number>;
+  lines: BudgetLine[];
+};
+
+export const budgetFor = (budgets: Budget[], year: number) => budgets.find((b) => b.year === year);
+export const linesInYear = (lines: BudgetLine[], year: number) => lines.filter((l) => yearOf(l.date) === year);
+
+export function draftFromStore(data: CostData, year: number): BudgetDraft | null {
+  const b = budgetFor(data.budgets, year);
+  if (!b) return null;
+  return { year, totalMode: b.totalMode, total: b.total, allocations: b.allocations, lines: linesInYear(data.lines, year) };
 }
 
-/* ---------- Cost lines ---------- */
+export const linesTotal = (lines: BudgetLine[], categoryId: string, excludeId?: string) =>
+  lines.filter((l) => l.categoryId === categoryId && l.id !== excludeId).reduce((a, l) => a + l.planned, 0);
 
-export function actualOf(spends: ActualSpend[], lineId: string) {
-  return spends.filter((s) => s.costLineId === lineId).reduce((a, s) => a + s.amount, 0);
+/**
+ * Planned budget of a category (PRD 3.4): a main category with subcategories = sum of its
+ * subcategories (3.4.3); a leaf = its manual allocation, or the sum of its budget lines (3.4.2).
+ */
+export function categoryPlanned(cats: CostCategory[], d: BudgetDraft, id: string): number {
+  const kids = childrenOfCategory(cats, id);
+  if (kids.length) return kids.reduce((a, k) => a + categoryPlanned(cats, d, k.id), 0);
+  return d.allocations[id] ?? linesTotal(d.lines, id);
 }
+
+/** PRD 3.5.2 / 8.1: buffer = category planned budget − its budget lines, shown when positive. */
+export function bufferOf(cats: CostCategory[], d: BudgetDraft, id: string): number {
+  if (!isLeaf(cats, id) || d.allocations[id] === undefined) return 0;
+  return Math.max(0, d.allocations[id] - linesTotal(d.lines, id));
+}
+
+/** Sum of every category's planned budget (main categories only, so nothing is counted twice). */
+export function allocatedTotal(cats: CostCategory[], d: BudgetDraft): number {
+  return cats.filter((c) => !c.parentId).reduce((a, c) => a + categoryPlanned(cats, d, c.id), 0);
+}
+
+/** PRD 3.3.1: manual total, or the sum of the category budgets. */
+export function totalBudget(cats: CostCategory[], d: BudgetDraft): number {
+  return d.totalMode === "manual" ? d.total : allocatedTotal(cats, d);
+}
+
+/**
+ * How much more a leaf category may plan before the year budget is passed (BR-09).
+ * Infinity when the total is calculated from the categories.
+ */
+export function yearRemainingFor(cats: CostCategory[], d: BudgetDraft, categoryId: string): number {
+  if (d.totalMode === "auto") return Infinity;
+  return d.total - (allocatedTotal(cats, d) - categoryPlanned(cats, d, categoryId));
+}
+
+/* ---------- Actual spend (manual + linked business trips and spare parts) ---------- */
+
+export type SpendSource = "manual" | "trip" | "part";
+export type SpendRow = { id: string; lineId: string; name: string; date: string; amount: number; source: SpendSource };
+
+export const SOURCE_LABEL: Record<SpendSource, string> = { manual: "Manual", trip: "Business trip", part: "Spare part" };
+
+export const partCost = (p: SparePart) => p.unitPrice * p.quantity;
+
+/** PRD 6.6 / 7.6: a linked trip or spare part shows as a system-generated actual spend record. */
+export function allSpends(data: CostData): SpendRow[] {
+  return [
+    ...data.spends.map((s) => ({ ...s, source: "manual" as const })),
+    ...data.trips.filter((t) => t.lineId).map((t) => ({
+      id: t.id, lineId: t.lineId!, name: `${t.employee} ${t.ticketNo}`, date: t.costDate, amount: t.cost, source: "trip" as const,
+    })),
+    ...data.parts.filter((p) => p.lineId).map((p) => ({
+      id: p.id, lineId: p.lineId!, name: p.item, date: p.date, amount: partCost(p), source: "part" as const,
+    })),
+  ];
+}
+
+export const spendsOf = (rows: SpendRow[], lineId: string) =>
+  rows.filter((s) => s.lineId === lineId).sort((a, b) => a.date.localeCompare(b.date));
+
+export const actualOf = (rows: SpendRow[], lineId: string, excludeId?: string) =>
+  rows.filter((s) => s.lineId === lineId && s.id !== excludeId).reduce((a, s) => a + s.amount, 0);
 
 export function utilizationOf(planned: number, actual: number) {
   return planned > 0 ? Math.round((actual / planned) * 1000) / 10 : 0;
 }
 
-/** PRD 5.2 priority: Paid → Overdue → Partially paid → Planned (BR-14: overdue overrides partially paid). */
+/**
+ * PRD 4.4 / 8.3, priority Utilized → Overdue → Partially utilized → Planned.
+ * Overdue only when nothing was spent (BR-25, BR-26).
+ */
 export function statusOf(planned: number, actual: number, date: string, today = todayIso()): CostStatus {
-  if (actual >= planned && planned > 0) return "paid";
-  if (date < today) return "overdue";
-  if (actual > 0) return "partially-paid";
+  if (planned > 0 && actual >= planned) return "utilized";
+  if (actual === 0 && date < today) return "overdue";
+  if (actual > 0) return "partially-utilized";
   return "planned";
 }
 
-/* ---------- Budget and statistics ---------- */
-
-export function budgetFor(budgets: Budget[], year: number) {
-  return budgets.find((b) => b.year === year);
+/** Actual spend recorded in a year: spend under that year's budget lines. */
+export function spendInYear(data: CostData, rows: SpendRow[], year: number, excludeId?: string) {
+  const ids = new Set(linesInYear(data.lines, year).map((l) => l.id));
+  return rows.filter((s) => ids.has(s.lineId) && s.id !== excludeId).reduce((a, s) => a + s.amount, 0);
 }
 
 /**
- * Cost lines are independent expenses: a child line's amount is not part of
- * its parent's amount, so every line is counted once (BR-18, assumption A3).
+ * Checks a new actual spend amount against its line's planned amount (BR-19) and the
+ * year budget (BR-20). Returns which limit is passed and what is left, or null when it fits.
  */
-export function plannedInYear(lines: CostLine[], year: number, excludeId?: string) {
-  return lines.filter((l) => yearOf(l.date) === year && l.id !== excludeId).reduce((a, l) => a + l.planned, 0);
+export function spendLimitError(
+  data: CostData, rows: SpendRow[], line: BudgetLine, amount: number, excludeId?: string,
+): { kind: "planned" | "budget"; remaining: number } | null {
+  const remaining = line.planned - actualOf(rows, line.id, excludeId);
+  if (amount > remaining) return { kind: "planned", remaining: Math.max(0, remaining) };
+  const year = yearOf(line.date);
+  const draft = draftFromStore(data, year);
+  const budget = draft ? totalBudget(data.categories, draft) : 0;
+  const left = budget - spendInYear(data, rows, year, excludeId);
+  if (amount > left) return { kind: "budget", remaining: Math.max(0, left) };
+  return null;
 }
 
-export function spendInYear(data: CostData, year: number, excludeSpendId?: string) {
-  const lineYear = new Map(data.lines.map((l) => [l.id, yearOf(l.date)]));
-  return data.spends
-    .filter((s) => lineYear.get(s.costLineId) === year && s.id !== excludeSpendId)
-    .reduce((a, s) => a + s.amount, 0);
-}
+/* ---------- Statistics (PRD 9) ---------- */
 
 export function statistics(data: CostData, year: number, today = todayIso()) {
-  const lines = data.lines.filter((l) => yearOf(l.date) === year);
+  const rows = allSpends(data);
+  const lines = linesInYear(data.lines, year);
+  const draft = draftFromStore(data, year);
   const month = today.slice(0, 7);
   let toBePaid = 0;
   let dueThisMonth = 0;
+  const byType: Record<CategoryType, number> = { opex: 0, capex: 0 };
   for (const l of lines) {
-    const remaining = Math.max(0, l.planned - actualOf(data.spends, l.id));
+    const actual = actualOf(rows, l.id);
+    const remaining = Math.max(0, l.planned - actual);
     toBePaid += remaining;
     if (l.date.slice(0, 7) === month) dueThisMonth += remaining;
+    byType[categoryType(data.categories, l.categoryId)] += actual;
   }
   return {
-    budget: budgetFor(data.budgets, year)?.amount ?? null,
+    budget: draft ? totalBudget(data.categories, draft) : null,
     planned: lines.reduce((a, l) => a + l.planned, 0),
-    spend: spendInYear(data, year),
+    spend: spendInYear(data, rows, year),
     toBePaid,
     dueThisMonth,
+    byType,
   };
 }
 
 /* ---------- Demo data ---------- */
 
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 export function seedData(): CostData {
+  const C = (id: string, name: string, type: CategoryType, parentId: string | null = null, description = "", active = true): CostCategory =>
+    ({ id, name, description, parentId, type, active });
   const categories: CostCategory[] = [
-    { id: "cat-staff", name: "Staff", description: "Technicians, engineers and supervisors on maintenance work.", parentId: null, type: "staff", active: true, system: true },
-    { id: "cat-parts", name: "Spare Parts", description: "Parts and materials used on maintenance jobs.", parentId: null, type: "operation", active: true, system: true },
-    { id: "cat-trips", name: "Business Trips", description: "Travel, accommodation and allowances for site visits.", parentId: null, type: "operation", active: true, system: true },
-    { id: "cat-assets", name: "Asset Master Data", description: "Costs tied to registered assets.", parentId: null, type: "operation", active: true, system: true },
-    { id: "cat-overtime", name: "Overtime", description: "Overtime hours for maintenance staff.", parentId: "cat-staff", type: "staff", active: true, system: false },
-    { id: "cat-contractors", name: "Contract technicians", description: "Outsourced technicians.", parentId: "cat-staff", type: "staff", active: true, system: false },
-    { id: "cat-hvac", name: "HVAC parts", description: "Chiller, AHU and cooling tower parts.", parentId: "cat-parts", type: "operation", active: true, system: false },
-    { id: "cat-filters", name: "Filters", description: "", parentId: "cat-hvac", type: "operation", active: true, system: false },
-    { id: "cat-electrical", name: "Electrical parts", description: "Breakers, cables and UPS batteries.", parentId: "cat-parts", type: "operation", active: true, system: false },
-    { id: "cat-flights", name: "Flights", description: "", parentId: "cat-trips", type: "operation", active: true, system: false },
-    { id: "cat-hotels", name: "Accommodation", description: "", parentId: "cat-trips", type: "operation", active: false, system: false },
-    { id: "cat-tools", name: "Tools and equipment", description: "Hand tools and test equipment.", parentId: null, type: "operation", active: true, system: false },
+    C("cat-staff", "Maintenance staff", "opex", null, "Technicians, engineers and supervisors on maintenance work."),
+    C("cat-overtime", "Overtime", "opex", "cat-staff", "Overtime hours for maintenance staff."),
+    C("cat-contractors", "Contract technicians", "opex", "cat-staff", "Outsourced technicians."),
+    C("cat-parts", "Spare parts", "opex", null, "Parts and materials used on maintenance jobs."),
+    C("cat-hvac", "HVAC parts", "opex", "cat-parts", "Chiller, AHU and cooling tower parts."),
+    C("cat-electrical", "Electrical parts", "opex", "cat-parts", "Breakers, cables and UPS batteries."),
+    C("cat-trips", "Business trips", "opex", null, "Travel, accommodation and allowances for site visits."),
+    C("cat-flights", "Flights", "opex", "cat-trips"),
+    C("cat-hotels", "Accommodation", "opex", "cat-trips", "", false),
+    C("cat-equipment", "Equipment", "capex", null, "Long-life tools and machines."),
+    C("cat-tools", "Test equipment", "capex", "cat-equipment", "Thermal cameras, meters and analyzers."),
+    C("cat-vehicles", "Service vehicles", "capex", "cat-equipment"),
+    C("cat-upgrades", "Facility upgrades", "capex", null, "Upgrades that extend the life of an asset."),
   ];
   const budgets: Budget[] = [
-    { id: "bud-2025", year: 2025, amount: 1_200_000 },
-    { id: "bud-2026", year: 2026, amount: 1_500_000 },
+    { id: "bud-2025", year: 2025, totalMode: "manual", total: 1_200_000, allocations: { "cat-hvac": 150_000 } },
+    {
+      id: "bud-2026", year: 2026, totalMode: "manual", total: 1_500_000,
+      allocations: { "cat-overtime": 60_000, "cat-contractors": 180_000, "cat-hvac": 200_000, "cat-electrical": 90_000, "cat-tools": 120_000, "cat-upgrades": 400_000 },
+    },
+    { id: "bud-2027", year: 2027, totalMode: "auto", total: 0, allocations: { "cat-hvac": 160_000 } },
   ];
-  const L = (id: string, name: string, categoryId: string, planned: number, date: string, parentId: string | null = null, ticketId: string | null = null): CostLine =>
-    ({ id, name, categoryId, planned, date, parentId, linkType: ticketId ? "ticket" : "date", ticketId });
-  const lines: CostLine[] = [
-    L("cl-staff", "Maintenance staff, Q4", "cat-staff", 240_000, "2026-12-31"),
-    L("cl-ot", "Overtime, December shutdown", "cat-overtime", 36_000, "2026-12-20", "cl-staff"),
-    L("cl-contract", "Contract technicians, Q4", "cat-contractors", 90_000, "2026-11-30", "cl-staff"),
-    L("cl-chiller", "Chiller compressor overhaul", "cat-hvac", 120_000, "2026-12-18", null, "TK-1042"),
-    L("cl-chiller-filters", "Chiller filter set", "cat-filters", 8_500, "2026-12-18", "cl-chiller", "TK-1042"),
-    L("cl-ups", "UPS battery replacement", "cat-electrical", 64_000, "2026-10-15", null, "TK-1102"),
-    L("cl-gen", "Generator load test", "cat-assets", 22_000, "2027-01-12", null, "TK-1057"),
-    L("cl-trip-riyadh", "Site visit, Riyadh plant", "cat-trips", 18_000, "2026-12-28"),
-    L("cl-trip-flights", "Flights, Riyadh visit", "cat-flights", 6_400, "2026-12-26", "cl-trip-riyadh"),
-    L("cl-tools", "Thermal imaging camera", "cat-tools", 42_000, "2026-09-01"),
-    L("cl-ahu", "AHU filter change, block B", "cat-filters", 14_500, "2027-02-05", null, "TK-1088"),
-    L("cl-old-pump", "Fire pump overhaul", "cat-parts", 55_000, "2025-11-20", null, "TK-1063"),
+  const L = (id: string, name: string, categoryId: string, planned: number, date: string): BudgetLine => ({ id, name, categoryId, planned, date });
+  const lines: BudgetLine[] = [
+    L("bl-ot", "Overtime December shutdown", "cat-overtime", 36_000, "2026-12-20"),
+    L("bl-contract-q3", "Contract technicians Q3", "cat-contractors", 90_000, "2026-09-30"),
+    L("bl-contract-q4", "Contract technicians Q4", "cat-contractors", 90_000, "2026-12-31"),
+    L("bl-chiller", "Chiller compressor overhaul", "cat-hvac", 120_000, "2026-12-18"),
+    L("bl-ahu", "AHU filter change block B", "cat-hvac", 14_500, "2026-11-10"),
+    L("bl-ups", "UPS battery replacement", "cat-electrical", 64_000, "2026-10-15"),
+    L("bl-breakers", "Breaker panel spares", "cat-electrical", 18_000, "2026-08-20"),
+    L("bl-riyadh", "Site visit Riyadh plant", "cat-flights", 24_000, "2026-12-28"),
+    L("bl-camera", "Thermal imaging camera", "cat-tools", 42_000, "2026-09-01"),
+    L("bl-analyzer", "Power quality analyzer", "cat-tools", 55_000, "2026-12-22"),
+    L("bl-roof", "Roof insulation block A", "cat-upgrades", 260_000, "2026-11-30"),
+    L("bl-old-pump", "Fire pump overhaul", "cat-hvac", 55_000, "2025-11-20"),
+    L("bl-2027-chiller", "Chiller annual service", "cat-hvac", 80_000, "2027-04-10"),
   ];
-  const S = (id: string, costLineId: string, name: string, date: string, amount: number): ActualSpend => ({ id, costLineId, name, date, amount });
+  const S = (id: string, lineId: string, name: string, date: string, amount: number): ActualSpend => ({ id, lineId, name, date, amount });
   const spends: ActualSpend[] = [
-    S("sp-1", "cl-staff", "October payroll share", "2026-10-31", 80_000),
-    S("sp-2", "cl-staff", "November payroll share", "2026-11-30", 80_000),
-    S("sp-3", "cl-contract", "Invoice INV-3381", "2026-11-05", 45_000),
-    S("sp-4", "cl-chiller", "Compressor parts, advance payment", "2026-12-02", 50_000),
-    S("sp-5", "cl-chiller-filters", "Filter set", "2026-12-08", 8_500),
-    S("sp-6", "cl-ups", "Batteries, first delivery", "2026-10-12", 32_000),
-    S("sp-7", "cl-tools", "Camera purchase", "2026-08-28", 42_000),
-    S("sp-8", "cl-trip-flights", "Return tickets", "2026-12-01", 6_400),
-    S("sp-9", "cl-old-pump", "Pump overhaul, part 1", "2025-11-18", 30_000),
+    S("sp-1", "bl-contract-q3", "Invoice INV 3381", "2026-09-28", 90_000),
+    S("sp-2", "bl-contract-q4", "Invoice INV 3420", "2026-11-05", 45_000),
+    S("sp-3", "bl-chiller", "Compressor parts advance payment", "2026-12-02", 50_000),
+    S("sp-4", "bl-ups", "Batteries first delivery", "2026-10-12", 32_000),
+    S("sp-5", "bl-camera", "Camera purchase", "2026-08-28", 42_000),
+    S("sp-6", "bl-roof", "Insulation materials", "2026-10-20", 120_000),
+    S("sp-7", "bl-old-pump", "Pump overhaul part 1", "2025-11-18", 30_000),
   ];
-  return { categories, budgets, lines, spends };
+  const T = (id: string, employee: string, department: string, destination: string, start: string, end: string, classification: string, ticketNo: string, cost: number, costDate: string, lineId: string | null = null): BusinessTrip =>
+    ({ id, employee, department, destination, start, end, classification, ticketNo, cost, costDate, lineId });
+  const trips: BusinessTrip[] = [
+    T("bt-1", "Omar Al-Harbi", "Mechanical", "Riyadh", "2026-12-01", "2026-12-04", "Corrective", "TK-1042", 6_400, "2026-12-05", "bl-riyadh"),
+    T("bt-2", "Sara Al-Qahtani", "Electrical", "Jeddah", "2026-11-16", "2026-11-18", "Preventive", "TK-1071", 4_850, "2026-11-20"),
+    T("bt-3", "Khalid Al-Mutairi", "HVAC", "Dammam", "2026-10-05", "2026-10-09", "Training", "TK-1095", 7_200, "2026-10-12"),
+    T("bt-4", "Noura Al-Shehri", "Quality", "Abha", "2026-12-07", "2026-12-08", "Certification", "TK-1102", 3_150, "2026-12-10"),
+    T("bt-5", "Fahad Al-Dossary", "Mechanical", "Tabuk", "2026-09-21", "2026-09-24", "Corrective", "TK-1063", 5_900, "2026-09-26"),
+    T("bt-6", "Reem Al-Ghamdi", "Electrical", "Riyadh", "2026-12-12", "2026-12-14", "Preventive", "TK-1088", 2_750, "2026-12-15"),
+  ];
+  const P = (id: string, item: string, location: string, system: string, date: string, equipment: string, reasoning: string, unitPrice: number, quantity: number, lineId: string | null = null): SparePart =>
+    ({ id, item, location, system, date, equipment, reasoning, unitPrice, quantity, lineId });
+  const parts: SparePart[] = [
+    P("pt-1", "Chiller filter set", "Building A", "HVAC", "2026-12-08", "Chiller CH-02", "Quarterly replacement", 2_125, 4, "bl-chiller"),
+    P("pt-2", "AHU belt", "Building B", "HVAC", "2026-11-12", "AHU-07", "Worn belt found on inspection", 380, 6),
+    P("pt-3", "UPS battery 12V", "Data room", "Electrical", "2026-10-14", "UPS-01", "End of battery life", 950, 16),
+    P("pt-4", "Breaker 63A", "Main switch room", "Electrical", "2026-08-18", "MDB-02", "Tripped breaker replaced", 640, 5, "bl-breakers"),
+    P("pt-5", "Cooling tower fan motor", "Roof", "HVAC", "2026-12-03", "CT-01", "Motor burnt out", 7_800, 1),
+    P("pt-6", "Fire pump seal kit", "Pump room", "Fire fighting", "2026-11-25", "FP-01", "Leak at pump seal", 1_150, 2),
+  ];
+  return { categories, budgets, lines, spends, trips, parts };
 }

@@ -1,15 +1,17 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { SEED_VERSION, seedData, type CostData } from "@/lib/cost-data";
+import { SEED_VERSION, allSpends, seedData, type CostData, type SpendRow } from "@/lib/cost-data";
 
 /*
  * Prototype store: demo data kept in localStorage so edits survive a reload.
- * The seed version marker only re-seeds when the demo data model changes.
+ * The seed version marker only re-seeds when the demo data model changes
+ * (v2 = PRD v2.0: budgets with category allocations, budget lines, trips, spare parts).
  */
 
 const KEY = "cost-module-data";
 const VERSION_KEY = "cost-module-seed-version";
 
-type Ctx = { data: CostData; update: (fn: (d: CostData) => CostData) => void };
+/** `rows`: every actual spend record, manual and from linked trips / spare parts. */
+type Ctx = { data: CostData; rows: SpendRow[]; update: (fn: (d: CostData) => CostData) => void };
 const CostContext = createContext<Ctx | null>(null);
 
 export function CostProvider({ children }: { children: ReactNode }) {
@@ -39,7 +41,7 @@ export function CostProvider({ children }: { children: ReactNode }) {
     }
   }, [data, loaded]);
 
-  const value = useMemo<Ctx>(() => ({ data, update: (fn) => setData((d) => fn(d)) }), [data]);
+  const value = useMemo<Ctx>(() => ({ data, rows: allSpends(data), update: (fn) => setData((d) => fn(d)) }), [data]);
   return <CostContext.Provider value={value}>{children}</CostContext.Provider>;
 }
 
