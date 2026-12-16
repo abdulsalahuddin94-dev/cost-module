@@ -3,7 +3,7 @@
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
 ## 2026-12-16 — Link / unlink icons (Claude, for Salma)
-- Business trips and Spare parts: the link and unlink icons are now a matching Solar pair (`LinkLine` = link-minimalistic-2, `Unlink` = unlink-minimalistic, linear), via a new `solarLinear()` helper in `lib/icons.tsx`. Used on the "Budget line" button, the linked-line chip, the Unlink row action and the Unlink confirmation.
+- Business trips and Spare parts: the link and unlink icons are now Solar chain icons (`LinkLine` = link-round-angle, interlocked chain links; `Unlink` = unlink, linear), via a new `solarLinear()` helper in `lib/icons.tsx`. Used on the "Budget line" button, the linked-line chip, the Unlink row action and the Unlink confirmation.
 - Verified: type check passes; checked in the browser (Light) with a linked row hovered.
 
 ## 2026-12-16 — Budget management buttons in the title row (Claude, for Salma)

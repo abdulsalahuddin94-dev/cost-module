@@ -207,9 +207,9 @@ function solarLinear(name: string) {
   Component.displayName = `Solar(${name})`;
   return Component;
 }
-/** Link / unlink a business trip or spare part to a budget line: a matching pair. */
-export const LinkLine = solarLinear("link-minimalistic-2");
-export const Unlink = solarLinear("unlink-minimalistic");
+/** Link / unlink a business trip or spare part to a budget line: interlocked chain links, and the chain broken. */
+export const LinkLine = solarLinear("link-round-angle");
+export const Unlink = solarLinear("unlink");
 export const Upload = sax("Export");
 export const UserCheck = sax("UserTick");
 export const UserPlus = sax("UserAdd");
