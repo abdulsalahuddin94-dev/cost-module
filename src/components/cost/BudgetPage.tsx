@@ -13,7 +13,7 @@ import {
 } from "@/components/StyledTable";
 import { TableRowActions } from "@/components/TableRowActions";
 import { EmptyRegion } from "@/lib/empty-preview";
-import { EditAction, Plus } from "@/lib/icons";
+import { EditAction, FileText, Plus } from "@/lib/icons";
 import { formatDateWithYear } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
@@ -179,18 +179,24 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
   const isOpen = (id: string) => expanded[id] ?? true;
 
   function lineRows(categoryId: string, depth: number) {
-    return draft.lines
-      .filter((l) => l.categoryId === categoryId)
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .map((l) => (
-        <StyledTableRow key={l.id} className="group">
-          <StyledTableCell>
+    const lines = draft.lines.filter((l) => l.categoryId === categoryId).sort((a, b) => a.date.localeCompare(b.date));
+    // Tree guide from the category's chevron (cell padding 12 + depth indent + half the 24px chevron).
+    const guideX = depth * 24 + 24;
+    return lines.map((l, i) => {
+      const last = i === lines.length - 1;
+      return (
+        <StyledTableRow key={l.id} className="group [&>td]:!bg-table-row-nested hover:[&>td]:!bg-table-row-hover">
+          <StyledTableCell className="relative">
+            <span aria-hidden className={cn("absolute -top-1.5 w-px bg-border", last ? "bottom-1/2" : "-bottom-1.5")} style={{ left: guideX }} />
+            <span aria-hidden className="absolute top-1/2 h-px w-5 bg-border" style={{ left: guideX }} />
             <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 24 + 32 }}>
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" aria-hidden />
+              <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
+                <FileText className="h-3.5 w-3.5" />
+              </span>
               <span className="truncate text-foreground" title={l.name}>{l.name}</span>
             </div>
           </StyledTableCell>
-          <StyledTableCell className="text-xs text-muted-foreground">Budget line</StyledTableCell>
+          <StyledTableCell />
           <StyledTableCell className="whitespace-nowrap text-xs text-muted-foreground">{formatDateWithYear(l.date)}</StyledTableCell>
           <StyledTableCell className="num-mono text-right text-foreground">{formatAmount(l.planned)}</StyledTableCell>
           <StyledTableCell>
@@ -200,7 +206,8 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
             />
           </StyledTableCell>
         </StyledTableRow>
-      ));
+      );
+    });
   }
 
   function categoryRows(c: CostCategory, depth: number): React.ReactNode[] {
