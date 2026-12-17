@@ -73,7 +73,7 @@ export function SparePartsTab() {
             <StyledTableBody>
               {parts.length === 0 ? <EmptyRow colSpan={10} /> : pager.pageItems.map((p) => (
                 <StyledTableRow key={p.id} className="group">
-                  <StyledTableCell className="font-medium text-foreground">{p.item}</StyledTableCell>
+                  <StyledTableCell className="whitespace-nowrap">{p.item}</StyledTableCell>
                   <StyledTableCell>{p.location}</StyledTableCell>
                   <StyledTableCell>{p.system}</StyledTableCell>
                   <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(p.date)}</StyledTableCell>

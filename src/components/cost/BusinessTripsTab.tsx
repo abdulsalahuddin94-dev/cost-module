@@ -72,7 +72,7 @@ export function BusinessTripsTab() {
             <StyledTableBody>
               {trips.length === 0 ? <EmptyRow colSpan={9} /> : pager.pageItems.map((t) => (
                 <StyledTableRow key={t.id} className="group">
-                  <StyledTableCell className="font-medium text-foreground">{t.employee}</StyledTableCell>
+                  <StyledTableCell className="whitespace-nowrap">{t.employee}</StyledTableCell>
                   <StyledTableCell>{t.department}</StyledTableCell>
                   <StyledTableCell>{t.destination}</StyledTableCell>
                   <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(t.start)} – {formatDateWithYear(t.end)}</StyledTableCell>
