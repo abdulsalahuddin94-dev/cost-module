@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-17 — Cost management: no budget line edit / delete (Salma + Claude)
+- Budget line rows in Cost management no longer show Edit or Delete on hover; budget lines are edited and deleted only in Budget management. The row keeps "Add actual spend", and the expanded actual spend records keep their own Edit / Delete.
+- Verified: `npx tsc --noEmit` and `npm run build` OK.
+
 ## 2026-12-16 — Reference layout for category/type (Lovable)
 - Cost management now uses a compact wrapping name block with the 8px-corner classification badge to its right, centered vertically beside the whole name. This replaces the rejected inline-flow layout that let the badge drop below the text.
 - Verified: platform build OK; browser checks in Dark and Light at 1590px, 1280px and 900px confirmed full Contract technicians text, an 8px name-to-badge gap, vertically centered badges and working empty-state preview. Screenshots match the reference arrangement; classification data and colors are unchanged. The existing chart clip-path hydration warning remains unrelated.

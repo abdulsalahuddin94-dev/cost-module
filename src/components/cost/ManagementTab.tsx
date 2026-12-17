@@ -18,13 +18,12 @@ import { ChevronDown, ChevronUp, Lock, Plus } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { formatDateWithYear } from "@/lib/date-format";
 import {
-  SOURCE_LABEL, STATUS_LABEL, TYPE_LABEL, TYPE_TONE, actualOf, budgetFor, categoryPath, categoryType, draftFromStore,
+  SOURCE_LABEL, STATUS_LABEL, TYPE_LABEL, TYPE_TONE, actualOf, budgetFor, categoryPath, categoryType,
   formatAmount, linesInYear, spendsOf, statistics, statusOf, todayIso, utilizationOf, yearOf,
   type ActualSpend, type BudgetLine, type CategoryType, type CostStatus, type SpendRow,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { toast } from "@/lib/toast";
-import { BudgetLineDialog } from "./BudgetLineDialog";
 import { CapexOpexChart } from "./CapexOpexChart";
 import { FinancialStatistics } from "./FinancialStatistics";
 import { RowIconAction } from "./RowIconAction";
@@ -52,9 +51,7 @@ export function ManagementTab() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [lineDialog, setLineDialog] = useState<BudgetLine | null>(null);
   const [spendDialog, setSpendDialog] = useState<{ open: boolean; line?: BudgetLine; editing?: ActualSpend }>({ open: false });
-  const [deletingLine, setDeletingLine] = useState<BudgetLine | null>(null);
   const [deletingSpend, setDeletingSpend] = useState<ActualSpend | null>(null);
 
   // BR-17: the filter lists only years with a budget; the current year is the default (BR-16).
@@ -82,20 +79,6 @@ export function ManagementTab() {
       .map(({ l }) => l);
   }, [yearLines, data.categories, rows, query, categoryFilter, typeFilter, statusFilter, today]);
   const pager = usePagination(visibleLines);
-
-  function confirmDeleteLine() {
-    if (!deletingLine) return;
-    const id = deletingLine.id;
-    update((d) => ({
-      ...d,
-      lines: d.lines.filter((l) => l.id !== id),
-      spends: d.spends.filter((s) => s.lineId !== id),
-      trips: d.trips.map((t) => (t.lineId === id ? { ...t, lineId: null } : t)),
-      parts: d.parts.map((p) => (p.lineId === id ? { ...p, lineId: null } : p)),
-    }));
-    toast.done("Budget line", "deleted");
-    setDeletingLine(null);
-  }
 
   function confirmDeleteSpend() {
     if (!deletingSpend) return;
@@ -150,8 +133,6 @@ export function ManagementTab() {
         <StyledTableCell onClick={(e) => e.stopPropagation()}>
           <TableRowActions
             statusNode={<Pill label={STATUS_LABEL[status]} tone={STATUS_TONE[status]} />}
-            onEdit={() => setLineDialog(l)}
-            onDelete={() => setDeletingLine(l)}
             extraActions={
               <RowIconAction label="Add actual spend" disabled={status === "utilized"} onClick={() => setSpendDialog({ open: true, line: l })} />
             }
@@ -213,7 +194,6 @@ export function ManagementTab() {
     .map((id) => ({ value: id, label: categoryPath(data.categories, id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const monthLabel = new Date(`${today}T00:00:00`).toLocaleString("en-US", { month: "long", year: "numeric" });
-  const editingDraft = lineDialog ? draftFromStore(data, yearOf(lineDialog.date)) : null;
 
   return (
     <div>
@@ -293,18 +273,6 @@ export function ManagementTab() {
         </>
       )}
 
-      {editingDraft && (
-        <BudgetLineDialog
-          open={!!lineDialog}
-          onOpenChange={(o) => !o && setLineDialog(null)}
-          draft={editingDraft}
-          editing={lineDialog ?? undefined}
-          onSave={(line) => {
-            update((d) => ({ ...d, lines: d.lines.map((l) => (l.id === line.id ? line : l)) }));
-            toast.done("Budget line", "updated");
-          }}
-        />
-      )}
       <SpendDialog
         open={spendDialog.open}
         line={spendDialog.line}
@@ -313,19 +281,6 @@ export function ManagementTab() {
         onClose={() => setSpendDialog({ open: false })}
       />
 
-      <ConfirmDialog
-        open={!!deletingLine}
-        onOpenChange={(o) => !o && setDeletingLine(null)}
-        tone="danger"
-        title={`Delete "${deletingLine?.name}"?`}
-        description={
-          deletingLine && spendsOf(rows, deletingLine.id).length > 0
-            ? "Its manual actual spend records are deleted too, and linked business trips and spare parts are unlinked. This can't be undone."
-            : "This budget line will be removed. This can't be undone."
-        }
-        confirmLabel="Delete"
-        onConfirm={confirmDeleteLine}
-      />
       <ConfirmDialog
         open={!!deletingSpend}
         onOpenChange={(o) => !o && setDeletingSpend(null)}
