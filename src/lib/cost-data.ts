@@ -267,6 +267,16 @@ export function spendLimitError(
   return null;
 }
 
+/** What can still be spent on a budget line: its unspent planned amount, capped by what is left of the year budget. */
+export function spendAvailable(data: CostData, rows: SpendRow[], line: BudgetLine, excludeId?: string): number {
+  const lineLeft = line.planned - actualOf(rows, line.id, excludeId);
+  const year = yearOf(line.date);
+  const draft = draftFromStore(data, year);
+  const budget = draft ? totalBudget(data.categories, draft) : 0;
+  const yearLeft = budget - spendInYear(data, rows, year, excludeId);
+  return Math.max(0, Math.min(lineLeft, yearLeft));
+}
+
 /* ---------- Statistics (PRD 9) ---------- */
 
 export function statistics(data: CostData, year: number, today = todayIso()) {

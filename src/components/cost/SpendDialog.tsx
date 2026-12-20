@@ -4,7 +4,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { linesInYear, newId, spendLimitError, yearOf, type ActualSpend, type BudgetLine } from "@/lib/cost-data";
+import { linesInYear, newId, spendAvailable, spendLimitError, yearOf, type ActualSpend, type BudgetLine } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { Money, RiyalSign } from "@/components/Riyal";
 import { toast } from "@/lib/toast";
@@ -44,6 +44,8 @@ export function SpendDialog({
   const target = line ?? yearLines.find((l) => l.id === lineId);
   const lineYear = target ? yearOf(target.date) : year;
   const categoryLines = yearLines.filter((l) => l.categoryId === categoryId).sort((a, b) => a.name.localeCompare(b.name));
+
+  const available = target ? spendAvailable(data, rows, target, editing?.id) : null;
 
   function save() {
     const value = Number(amount);
@@ -121,7 +123,8 @@ export function SpendDialog({
           placeholder="Select date"
         />
       </Field>
-      <Field label={<>Amount (<RiyalSign />)</>} htmlFor="sp-amount" error={errors.amount}>
+      <Field label={<>Amount (<RiyalSign />)</>} htmlFor="sp-amount" error={errors.amount}
+        hint={available !== null ? <>Buffer available on this budget line: <Money value={available} /></> : undefined}>
         <AmountInput
           id="sp-amount"
           value={amount}

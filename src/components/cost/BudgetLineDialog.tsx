@@ -55,6 +55,21 @@ export function BudgetLineDialog({
   const budget = draft ?? (pickedYear ? draftFromStore(data, Number(pickedYear)) : null);
   const year = budget?.year ?? null;
 
+  // Buffer the line can still use: the category's planned budget less its other lines,
+  // or, when the category has no planned budget, what is left of the year budget (BR-09).
+  const others = budget ? { ...budget, lines: budget.lines.filter((l) => l.id !== editing?.id) } : null;
+  const allocation = others && categoryId ? others.allocations[categoryId] : undefined;
+  const available = !others || !categoryId
+    ? null
+    : allocation !== undefined
+      ? Math.max(0, allocation - linesTotal(others.lines, categoryId))
+      : Math.max(0, yearRemainingFor(cats, others, categoryId) - linesTotal(others.lines, categoryId));
+  const availableHint = available === null || available === Infinity
+    ? undefined
+    : allocation !== undefined
+      ? <>Buffer available in this category: <Money value={available} /></>
+      : <>Available in the {year} budget: <Money value={available} /></>;
+
   const allowed = cats
     .filter((c) => isLeaf(cats, c.id) && (isCategoryUsable(cats, c.id) || c.id === editing?.categoryId))
     .map((c) => c.id);
@@ -70,16 +85,12 @@ export function BudgetLineDialog({
     else if (!(value > 0)) next.planned = "Enter an amount greater than 0";
     if (!date) next.date = "Select the date";
 
-    if (budget && categoryId && !next.planned) {
-      const others = { ...budget, lines: budget.lines.filter((l) => l.id !== editing?.id) };
-      const allocation = budget.allocations[categoryId];
+    if (available !== null && !next.planned) {
       const actual = editing ? actualOf(rows, editing.id) : 0;
-      if (allocation !== undefined) {
-        const remaining = Math.max(0, allocation - linesTotal(others.lines, categoryId));
-        if (value > remaining) next.planned = <>Amount cannot exceed the category planned budget. Remaining <Money value={remaining} /></>;
-      } else {
-        const remaining = yearRemainingFor(cats, others, categoryId) - linesTotal(others.lines, categoryId);
-        if (value > remaining) next.planned = <>Amount cannot exceed the year budget. Remaining <Money value={Math.max(0, remaining)} /></>;
+      if (value > available) {
+        next.planned = allocation !== undefined
+          ? <>Amount cannot exceed the category planned budget. Remaining <Money value={available} /></>
+          : <>Amount cannot exceed the year budget. Remaining <Money value={available} /></>;
       }
       if (!next.planned && value < actual) next.planned = <>Can&apos;t be less than its actual spend (<Money value={actual} />)</>;
     }
@@ -126,7 +137,7 @@ export function BudgetLineDialog({
           invalid={!!errors.category}
         />
       </Field>
-      <Field label={<>Planned amount (<RiyalSign />)</>} htmlFor="bl-planned" error={errors.planned}>
+      <Field label={<>Planned amount (<RiyalSign />)</>} htmlFor="bl-planned" error={errors.planned} hint={availableHint}>
         <AmountInput
           id="bl-planned"
           value={planned}
