@@ -223,10 +223,10 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     const auto = leaf && draft.allocations[c.id] === undefined;
     const usable = isCategoryUsable(cats, c.id);
     const row = (
-      <StyledTableRow key={c.id} className={cn("group", !usable && "opacity-60")}>
+      <StyledTableRow key={c.id} className={cn("group", depth === 0 && "[&>td]:h-14", !usable && "opacity-60")}>
         <StyledTableCell className="max-w-80">
           <TreeCell depth={depth} expandable={expandable} expanded={open} onToggle={() => setExpanded((e) => ({ ...e, [c.id]: !open }))}>
-            <span className={depth === 0 ? "font-medium text-foreground" : "text-foreground"}>{c.name}</span>
+            <span className={depth === 0 ? "text-[15px] font-semibold text-foreground" : "text-sm font-normal text-foreground"}>{c.name}</span>
             {buffer > 0 && (
               <span className="ml-2 inline-flex whitespace-nowrap rounded bg-rag-green/15 px-1.5 py-0.5 text-xs text-rag-green">
                 Buffer ({formatAmount(buffer)})
@@ -366,7 +366,13 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
                   <StyledTableHead className="w-36"><span className="sr-only">Actions</span></StyledTableHead>
                 </StyledTableHeaderRow>
               </StyledTableHeader>
-              <StyledTableBody>{mains.flatMap((c) => categoryRows(c, 0))}</StyledTableBody>
+              <StyledTableBody>
+                {mains.flatMap((c, i) => [
+                  // Space between main-category groups so each parent reads as a block.
+                  ...(i > 0 ? [<tr key={`gap-${c.id}`} aria-hidden className="h-4" />] : []),
+                  ...categoryRows(c, 0),
+                ])}
+              </StyledTableBody>
             </StyledTable>
           </EmptyRegion>
         )}
