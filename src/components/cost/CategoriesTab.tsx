@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
@@ -10,7 +11,7 @@ import { TablePagination, usePagination } from "@/components/TablePagination";
 import { Pill } from "@/components/Pill";
 import { EmptyRegion } from "@/lib/empty-preview";
 import { Plus, ToggleActive } from "@/lib/icons";
-import { TYPE_LABEL, TYPE_TONE, categoryType, childrenOfCategory, type CostCategory } from "@/lib/cost-data";
+import { TYPE_LABEL, TYPE_TONE, categoryType, childrenOfCategory, yearOf, type CostCategory } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,12 @@ export function CategoriesTab() {
   const [dialog, setDialog] = useState<{ open: boolean; editing?: CostCategory }>({ open: false });
   const [toggling, setToggling] = useState<CostCategory | null>(null);
   const [deleting, setDeleting] = useState<CostCategory | null>(null);
-  const [blockedDelete, setBlockedDelete] = useState<{ cat: CostCategory; reason: string } | null>(null);
+  const [blockedDelete, setBlockedDelete] = useState<{
+    cat: CostCategory;
+    reason: string;
+    /** What blocks the delete, each with the financial year to open it in. */
+    usedIn?: { name?: string; year: number }[];
+  } | null>(null);
 
   const filtering = Boolean(query.trim()) || typeFilter !== "all" || statusFilter !== "all";
 
@@ -66,11 +72,17 @@ export function CategoriesTab() {
 
   function askDelete(c: CostCategory) {
     const children = childrenOfCategory(cats, c.id).length;
-    const linked = data.lines.filter((l) => l.categoryId === c.id).length;
-    const budgeted = data.budgets.filter((b) => b.allocations[c.id] !== undefined).length;
+    const linked = data.lines
+      .filter((l) => l.categoryId === c.id)
+      .map((l) => ({ name: l.name, year: yearOf(l.date) }))
+      .sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
+    const budgeted = data.budgets
+      .filter((b) => b.allocations[c.id] !== undefined)
+      .map((b) => ({ year: b.year }))
+      .sort((a, b) => a.year - b.year);
     if (children) setBlockedDelete({ cat: c, reason: `It has ${children} subcategor${children === 1 ? "y" : "ies"}. Delete or move them first.` });
-    else if (linked) setBlockedDelete({ cat: c, reason: `It is used by ${linked} budget line${linked === 1 ? "" : "s"}. You can deactivate it instead.` });
-    else if (budgeted) setBlockedDelete({ cat: c, reason: `It has a planned budget in ${budgeted} budget${budgeted === 1 ? "" : "s"}. You can deactivate it instead.` });
+    else if (linked.length) setBlockedDelete({ cat: c, reason: `It is used by the following budget line${linked.length === 1 ? "" : "s"}. You can deactivate it instead.`, usedIn: linked });
+    else if (budgeted.length) setBlockedDelete({ cat: c, reason: `It has a planned budget in the following financial year${budgeted.length === 1 ? "" : "s"}. You can deactivate it instead.`, usedIn: budgeted });
     else setDeleting(c);
   }
 
@@ -185,7 +197,26 @@ export function CategoriesTab() {
         confirmLabel="Got it"
         hideCancel
         onConfirm={() => setBlockedDelete(null)}
-      />
+      >
+        {blockedDelete?.usedIn?.length ? (
+          <ul className="mx-auto flex max-h-48 w-fit list-disc flex-col gap-1.5 overflow-y-auto pl-5 text-sm text-muted-foreground">
+            {blockedDelete.usedIn.map((u, i) => (
+              <li key={i}>
+                {u.name && <span className="text-foreground">{u.name}</span>}
+                {u.name && " · "}
+                <Link
+                  to="/cost/budgets/$year"
+                  params={{ year: String(u.year) }}
+                  onClick={() => setBlockedDelete(null)}
+                  className="font-medium text-accent underline-offset-4 hover:underline"
+                >
+                  Financial year {u.year}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </ConfirmDialog>
     </div>
   );
 }
