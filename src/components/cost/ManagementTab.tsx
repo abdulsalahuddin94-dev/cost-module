@@ -193,7 +193,6 @@ export function ManagementTab() {
   const categoryOptions = [...new Set(yearLines.map((l) => l.categoryId))]
     .map((id) => ({ value: id, label: categoryPath(data.categories, id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  const monthLabel = new Date(`${today}T00:00:00`).toLocaleString("en-US", { month: "long", year: "numeric" });
 
   return (
     <div>
@@ -235,8 +234,7 @@ export function ManagementTab() {
             stats={stats}
             year={year}
             isCurrentYear={year === currentYear}
-            monthLabel={monthLabel}
-            aside={<CapexOpexChart byType={stats.byType} year={year} />}
+            aside={<CapexOpexChart byType={stats.byType} />}
           />
 
           {yearLines.length === 0 ? (

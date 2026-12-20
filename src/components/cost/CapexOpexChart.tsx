@@ -1,8 +1,6 @@
 import { Cell, Pie, PieChart } from "recharts";
 import { RiyalSign } from "@/components/Riyal";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { EMPTY_STATES } from "@/lib/empty-states";
-import { Info } from "@/lib/icons";
 import { TYPE_LABEL, formatCompact, type CategoryType } from "@/lib/cost-data";
 
 const ORDER: CategoryType[] = ["capex", "opex"];
@@ -10,27 +8,17 @@ const FILL: Record<CategoryType, string> = { capex: "var(--chart-capex)", opex: 
 const EMPTY = EMPTY_STATES.find((e) => e.id === "cost-capex-opex")!;
 
 /**
- * PRD 9.2 "CapEx and OpEx": the year's actual spend split by category type, as the last tile of the
- * statistics strip (small ring + legend). With no spend it shows a gray ring and the
+ * PRD 9.2 "CapEx and OpEx": the year's planned spend (budget lines) split by category type, as the last tile of the
+ * statistics strip (small ring + legend). With no budget lines it shows a gray ring and the
  * `cost-capex-opex` empty-state text, since the illustrated empty state does not fit a tile.
  */
-export function CapexOpexChart({ byType, year }: { byType: Record<CategoryType, number>; year: number }) {
+export function CapexOpexChart({ byType }: { byType: Record<CategoryType, number> }) {
   const total = byType.capex + byType.opex;
   const slices = ORDER.map((t) => ({ type: t, value: byType[t], share: total ? Math.round((byType[t] / total) * 100) : 0 }));
 
   return (
     <div className="flex flex-col justify-center px-5 py-4">
-      <div className="flex items-center gap-1.5">
-        <span className="label-eyebrow">CapEx / OpEx</span>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button type="button" aria-label="How CapEx / OpEx is calculated" className="text-muted-foreground transition-colors hover:text-foreground">
-              <Info className="h-3.5 w-3.5" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent className="max-w-60">Actual spend in {year}, split into capital expenditures (CapEx) and operating expenses (OpEx) by category type.</TooltipContent>
-        </Tooltip>
-      </div>
+      <span className="label-eyebrow">CapEx / OpEx</span>
       <div className="mt-2 flex items-center gap-4">
         <PieChart width={64} height={64} aria-hidden>
           <Pie

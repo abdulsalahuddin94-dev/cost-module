@@ -286,20 +286,33 @@ export function statistics(data: CostData, year: number, today = todayIso()) {
   const month = today.slice(0, 7);
   let toBePaid = 0;
   let dueThisMonth = 0;
+  let dueThisMonthLines = 0;
+  let overdue = 0;
   const byType: Record<CategoryType, number> = { opex: 0, capex: 0 };
   for (const l of lines) {
     const actual = actualOf(rows, l.id);
     const remaining = Math.max(0, l.planned - actual);
     toBePaid += remaining;
-    if (l.date.slice(0, 7) === month) dueThisMonth += remaining;
-    byType[categoryType(data.categories, l.categoryId)] += actual;
+    if (l.date.slice(0, 7) === month) {
+      dueThisMonth += remaining;
+      if (remaining > 0) dueThisMonthLines += 1;
+    }
+    if (statusOf(l.planned, actual, l.date, today) === "overdue") overdue += remaining;
+    byType[categoryType(data.categories, l.categoryId)] += l.planned;
   }
+  const planned = lines.reduce((a, l) => a + l.planned, 0);
+  const spend = spendInYear(data, rows, year);
   return {
     budget: draft ? totalBudget(data.categories, draft) : null,
-    planned: lines.reduce((a, l) => a + l.planned, 0),
-    spend: spendInYear(data, rows, year),
+    planned,
+    lineCount: lines.length,
+    categoryCount: new Set(lines.map((l) => l.categoryId)).size,
+    spend,
+    utilization: utilizationOf(planned, spend),
     toBePaid,
+    overdue,
     dueThisMonth,
+    dueThisMonthLines,
     byType,
   };
 }
