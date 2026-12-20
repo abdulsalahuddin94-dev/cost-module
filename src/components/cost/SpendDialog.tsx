@@ -124,7 +124,7 @@ export function SpendDialog({
         />
       </Field>
       <Field label={<>Amount (<RiyalSign />)</>} htmlFor="sp-amount" error={errors.amount}
-        hint={available !== null ? <>Buffer available on this budget line: <Money value={available} /></> : undefined}>
+        note={available !== null ? <>Buffer available on this budget line: <Money value={available} /></> : undefined}>
         <AmountInput
           id="sp-amount"
           value={amount}

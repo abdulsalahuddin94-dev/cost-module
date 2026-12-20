@@ -14,12 +14,14 @@ interface FieldProps {
   optional?: boolean;
   info?: string;
   hint?: React.ReactNode;
+  /** Informative blue note under the control (e.g. available buffer); the field is not highlighted. Hidden by an error. */
+  note?: React.ReactNode;
   error?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }
 
-export function Field({ label, htmlFor, required, optional, info, hint, error, className, children }: FieldProps) {
+export function Field({ label, htmlFor, required, optional, info, hint, note, error, className, children }: FieldProps) {
   const errorId = htmlFor ? `${htmlFor}-error` : undefined;
   const control = React.isValidElement<Record<string, unknown>>(children)
     ? React.cloneElement(children, {
@@ -52,6 +54,10 @@ export function Field({ label, htmlFor, required, optional, info, hint, error, c
       {error ? (
         <p id={errorId} role="alert" className="text-[0.7rem]" style={{ color: "var(--field-error-fg)" }}>
           {error}
+        </p>
+      ) : note ? (
+        <p className="text-xs font-medium" style={{ color: "var(--field-note-fg)" }}>
+          {note}
         </p>
       ) : hint ? (
         <p className="text-[0.7rem]" style={{ color: "var(--field-hint-fg)" }}>

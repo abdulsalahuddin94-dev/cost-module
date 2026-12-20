@@ -137,7 +137,7 @@ export function BudgetLineDialog({
           invalid={!!errors.category}
         />
       </Field>
-      <Field label={<>Planned amount (<RiyalSign />)</>} htmlFor="bl-planned" error={errors.planned} hint={availableHint}>
+      <Field label={<>Planned amount (<RiyalSign />)</>} htmlFor="bl-planned" error={errors.planned} note={availableHint}>
         <AmountInput
           id="bl-planned"
           value={planned}

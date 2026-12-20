@@ -1376,6 +1376,7 @@
   --field-border-error:  var(--p-red-500);
   --field-ring-error:    var(--p-red-a-20);
   --field-error-fg:      var(--p-red-400);
+  --field-note-fg:       var(--p-blue-400);   /* informative note under a field */
   --field-hint-fg:       var(--p-neutral-400);
   --field-chip-bg:       var(--p-neutral-700);   /* #282A30 · chips/tags only */
   --field-chip-fg:       var(--p-neutral-100);
@@ -1402,6 +1403,7 @@
   --field-border-focus:  var(--p-lavender-500);
   --field-ring-focus:    rgba(152, 72, 255, 0.18);
   --field-error-fg:      var(--p-red-700);
+  --field-note-fg:       var(--p-blue-700);
   --field-hint-fg:       var(--p-neutral-500);
   --field-chip-bg:       var(--p-neutral-100);
   --field-chip-fg:       var(--p-neutral-800);
