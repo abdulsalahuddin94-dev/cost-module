@@ -5,7 +5,7 @@ import { RowIconAction } from "./RowIconAction";
 
 /**
  * "Linked to" cell of Business trips and Spare parts (PRD 6.4–6.5, 7.4–7.5): a "Budget line"
- * button until linked, then the line name; on row hover, edit the link or unlink.
+ * button until linked, then the line name; on row hover, unlink only (no edit).
  */
 export function LinkedToCell({
   lineName, onLink, onUnlink,
@@ -26,8 +26,6 @@ export function LinkedToCell({
           <span className="truncate">{lineName}</span>
         </span>
       }
-      onEdit={onLink}
-      editLabel="Edit linked budget line"
       extraActions={<RowIconAction label="Unlink" onClick={onUnlink} icon={<Unlink className="h-4 w-4" />} />}
       className="justify-start"
     />
