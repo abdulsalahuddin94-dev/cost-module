@@ -45,7 +45,7 @@ export function FinancialStatistics({ stats, year, isCurrentYear, aside }: {
       hint: `${plural(stats.lineCount, "line")} · ${plural(stats.categoryCount, "category", "categories")}`,
     },
     {
-      label: "Spend",
+      label: "Spent",
       value: stats.spend,
       hint: `Utilization ${stats.utilization}%`,
       tint: "text-accent",
