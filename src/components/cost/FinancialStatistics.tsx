@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { RiyalSign } from "@/components/Riyal";
 import { EmptyRegion } from "@/lib/empty-preview";
 import { cn } from "@/lib/utils";
-import { formatAmount, formatCompact } from "@/lib/cost-data";
+import { formatCompact } from "@/lib/cost-data";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -75,7 +75,7 @@ export function FinancialStatistics({ stats, year, isCurrentYear, aside }: {
             <span className="label-eyebrow">{c.label}</span>
             <div className={cn("mt-1 flex items-baseline gap-1.5 text-2xl font-semibold num-mono", c.value === null ? "text-muted-foreground" : c.tint ?? "text-foreground")}>
               {c.value !== null && <RiyalSign className="text-muted-foreground" />}
-              {c.value === null ? "—" : formatAmount(c.value)}
+              {c.value === null ? "—" : formatCompact(c.value)}
             </div>
             <div className="mt-1 text-xs text-muted-foreground">{c.hint}</div>
           </div>

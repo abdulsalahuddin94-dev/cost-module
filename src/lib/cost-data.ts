@@ -104,10 +104,11 @@ export function formatAmount(n: number) {
   return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 
-/** Short form for chart labels, e.g. 16.07M or 950K. */
+/** Short form for insights and chart labels: M for million, k for thousand, e.g. 16.07M, 950k, 1.5k. */
 export function formatCompact(n: number) {
-  if (Math.abs(n) >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
-  if (Math.abs(n) >= 1e3) return `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}K`;
+  const trim = (v: number, digits: number) => String(Number(v.toFixed(digits)));
+  if (Math.abs(n) >= 1e6) return `${trim(n / 1e6, 2)}M`;
+  if (Math.abs(n) >= 1e3) return `${trim(n / 1e3, Math.abs(n) >= 1e5 ? 0 : 1)}k`;
   return formatAmount(n);
 }
 
