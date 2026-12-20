@@ -178,15 +178,22 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
   const title = mode === "new" ? "Add budget" : mode === "edit" ? `Edit ${routeYear} budget` : `${routeYear} budget`;
   const isOpen = (id: string) => expanded[id] ?? true;
 
-  function lineRows(categoryId: string, depth: number) {
+  /** Vertical tree guides of ancestors that still have siblings below (x positions in px). */
+  const railLines = (rails: number[]) =>
+    rails.map((x) => <span key={x} aria-hidden className="absolute -bottom-1.5 -top-1.5 w-px bg-muted-foreground/60" style={{ left: x }} />);
+  /** Tree guide x for the children of a row at this depth (cell padding 12 + indent + half the 24px chevron). */
+  const guideXFor = (depth: number) => depth * 24 + 24;
+
+  function lineRows(categoryId: string, depth: number, rails: number[]) {
     const lines = draft.lines.filter((l) => l.categoryId === categoryId).sort((a, b) => a.date.localeCompare(b.date));
     // Tree guide from the category's chevron (cell padding 12 + depth indent + half the 24px chevron).
-    const guideX = depth * 24 + 24;
+    const guideX = guideXFor(depth);
     return lines.map((l, i) => {
       const last = i === lines.length - 1;
       return (
         <StyledTableRow key={l.id} className="group [&>td]:!bg-table-row-nested hover:[&>td]:!bg-table-row-hover">
           <StyledTableCell className="relative">
+            {railLines(rails)}
             <span aria-hidden className={cn("absolute -top-1.5 w-px bg-muted-foreground/60", last ? "bottom-1/2" : "-bottom-1.5")} style={{ left: guideX }} />
             <span aria-hidden className="absolute top-1/2 h-px w-5 bg-muted-foreground/60" style={{ left: guideX }} />
             <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 24 + 32 }}>
@@ -210,7 +217,11 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     });
   }
 
-  function categoryRows(c: CostCategory, depth: number): React.ReactNode[] {
+  /**
+   * One category row and, when open, its subcategories or budget lines.
+   * rails: ancestor guides that pass through; last: last child of its parent (its guide stops at the middle).
+   */
+  function categoryRows(c: CostCategory, depth: number, rails: number[] = [], last = true): React.ReactNode[] {
     const leaf = isLeaf(cats, c.id);
     const kids = leaf ? [] : childrenOfCategory(cats, c.id).filter(shown).sort((a, b) => a.name.localeCompare(b.name));
     const lineCount = draft.lines.filter((l) => l.categoryId === c.id).length;
@@ -224,12 +235,16 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     const usable = isCategoryUsable(cats, c.id);
     const row = (
       <StyledTableRow key={c.id} className={cn("group", depth === 0 && "[&>td]:h-14", !usable && "opacity-60")}>
-        <StyledTableCell className="max-w-80">
+        <StyledTableCell className="relative max-w-80">
+          {depth > 0 && (
+            <>
+              {railLines(rails)}
+              <span aria-hidden className={cn("absolute -top-1.5 w-px bg-muted-foreground/60", last ? "bottom-1/2" : "-bottom-1.5")} style={{ left: guideXFor(depth - 1) }} />
+              {/* Elbow to the chevron, or on to the name when there is no chevron. */}
+              <span aria-hidden className="absolute top-1/2 h-px bg-muted-foreground/60" style={{ left: guideXFor(depth - 1), width: expandable ? 12 : 40 }} />
+            </>
+          )}
           <TreeCell depth={depth} expandable={expandable} expanded={open} onToggle={() => setExpanded((e) => ({ ...e, [c.id]: !open }))}>
-            {depth > 0 && (
-              // Subcategories get a bullet so they read as children of the main category.
-              <span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground align-middle" />
-            )}
             <span className={depth === 0 ? "text-[15px] font-semibold text-foreground" : "text-sm font-normal text-foreground"}>{c.name}</span>
             {buffer > 0 && (
               <span className="ml-2 inline-flex whitespace-nowrap rounded bg-rag-green/15 px-1.5 py-0.5 text-xs text-rag-green">
@@ -272,7 +287,14 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
       </StyledTableRow>
     );
     if (!open) return [row];
-    return [row, ...(leaf ? lineRows(c.id, depth) : kids.flatMap((k) => categoryRows(k, depth + 1)))];
+    // Children inherit this row's pass-through guide when more siblings follow it.
+    const childRails = depth > 0 && !last ? [...rails, guideXFor(depth - 1)] : rails;
+    return [
+      row,
+      ...(leaf
+        ? lineRows(c.id, depth, childRails)
+        : kids.flatMap((k, i) => categoryRows(k, depth + 1, childRails, i === kids.length - 1))),
+    ];
   }
 
   return (
