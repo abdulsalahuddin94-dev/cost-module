@@ -251,12 +251,13 @@ export function DashboardTab() {
           </Panel>
 
           <h2 className="text-base font-medium text-foreground">Spare parts analysis</h2>
-          <div className="grid items-start gap-5 xl:grid-cols-2">
-            <Panel title="Spare parts – Monthly spending">
-              {parts.length ? <MonthlyCost color="var(--rag-teal)" values={monthly.map((m) => m.parts)} year={year} onClick={() => goTab("parts")} /> : <ChartEmpty text={`No spare parts records for ${year}.`} />}
+          <div className="grid gap-5 xl:grid-cols-2">
+            <Panel title="Spare parts – Monthly spending" headerClassName="py-2">
+              {parts.length ? <MonthlyCost color="var(--rag-teal)" height={216} values={monthly.map((m) => m.parts)} year={year} onClick={() => goTab("parts")} /> : <ChartEmpty text={`No spare parts records for ${year}.`} />}
             </Panel>
             <Panel
               title="Spare parts – Cost by reasoning"
+              headerClassName="py-2"
               aside={parts.length ? (
                 <span className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
                   Total <Money value={sum(partReasons, (r) => r.value)} className="text-xl font-semibold num-mono text-foreground" signClassName="text-muted-foreground" />
@@ -304,10 +305,16 @@ function YAxis({ top }: { top: number }) {
 
 const GRID_BG: CSSProperties = { background: "repeating-linear-gradient(to top, transparent 0 33px, var(--chart-grid) 33px 34px)" };
 
-function Panel({ title, aside, children }: { title: string; /** Shown at the top right, e.g. a chart key. */ aside?: ReactNode; children: ReactNode }) {
+function Panel({ title, aside, headerClassName, children }: {
+  title: string;
+  /** Shown at the top right, e.g. a chart key. */
+  aside?: ReactNode;
+  headerClassName?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="glass-card flex min-w-0 flex-col p-[16px_18px]" aria-label={title}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className={cn("mb-3 flex flex-wrap items-center justify-between gap-3", headerClassName)}>
         <h3 className="text-base font-semibold text-foreground">{title}</h3>
         {aside}
       </div>
@@ -323,7 +330,7 @@ function Dot({ fill }: { fill: string }) {
 /** Single-series monthly bars with a three-step Y axis (max, half, 0 in K) and a caption, as in the proposal. */
 function MonthlyCost({ values, year, color = "var(--chart-4)", height = 170, onClick }: {
   values: number[]; year: number; color?: string;
-  /** Bar area height in px; a multiple of 34 keeps the gridlines even. */
+  /** Bar area height in px; the 5 gridlines spread over it. */
   height?: number;
   onClick: () => void;
 }) {
@@ -339,7 +346,7 @@ function MonthlyCost({ values, year, color = "var(--chart-4)", height = 170, onC
             <Tooltip key={MONTHS[i]}>
               <TooltipTrigger asChild>
                 <button type="button" onClick={onClick} aria-label={`${MONTHS[i]}, ${formatAmount(v)}`} className="flex min-w-0 flex-1 flex-col items-center justify-end text-xs text-muted-foreground">
-                  <div className="flex w-full items-end justify-center border-b border-[var(--chart-axis)]" style={{ ...GRID_BG, height }}>
+                  <div className="flex w-full items-end justify-center border-b border-[var(--chart-axis)]" style={{ height, background: `repeating-linear-gradient(to top, transparent 0 ${height / 5 - 1}px, var(--chart-grid) ${height / 5 - 1}px ${height / 5}px)` }}>
                     <i className="block w-[70%] max-w-[30px] rounded-t" style={{ height: `${max ? (v / max) * 100 : 0}%`, background: color }} />
                   </div>
                   {MONTHS[i]}
@@ -508,7 +515,7 @@ function ShareBreakdown({ slices, onSlice, onOthers }: { slices: Slice[]; onSlic
             onClick={() => click(s.others)}
             onMouseEnter={() => setActive(s.name)}
             onMouseLeave={() => setActive(null)}
-            className={cn("grid w-full grid-cols-[1fr_auto_44px] items-center gap-3 py-1.5 text-left text-sm transition-opacity", fade(s.name))}
+            className={cn("grid w-full grid-cols-[1fr_auto_44px] items-center gap-3 py-2.5 text-left text-sm transition-opacity", fade(s.name))}
           >
             <span className="flex min-w-0 items-center gap-2.5 text-foreground">
               <span className="h-3 w-3 shrink-0 rounded-[3px]" style={{ background: s.fill }} aria-hidden />
@@ -596,7 +603,7 @@ function RankedBars({ slices, onClick }: { slices: Slice[]; onClick?: () => void
   const max = slices[0]?.value || 1;
   const NAME = 200;
   return (
-    <div className="max-h-[300px] space-y-2 overflow-y-auto">
+    <div className="max-h-[300px] space-y-3 overflow-y-auto">
       {slices.map((s, i) => (
         <button
           key={s.name}
@@ -607,14 +614,14 @@ function RankedBars({ slices, onClick }: { slices: Slice[]; onClick?: () => void
           className="flex h-9 w-full items-center justify-between gap-3 rounded-md pl-3 pr-3 text-left text-sm transition-opacity hover:opacity-80 disabled:cursor-default disabled:hover:opacity-100"
           style={{
             width: `calc(${NAME}px + (100% - ${NAME}px) * ${s.value / max})`,
-            background: "linear-gradient(to right, var(--chart-rank) 0%, transparent 100%)",
+            background: "linear-gradient(to right, var(--chart-rank) 0%, var(--chart-rank) 40%, color-mix(in oklab, var(--chart-rank) 35%, transparent) 100%)",
           }}
         >
           <span className="flex min-w-0 items-center gap-4">
             <span className="truncate font-semibold text-foreground">{s.name}</span>
             {i === 0 && <Pill label="Highest" tone="border-transparent bg-rag-red/15 text-rag-red" shape="rounded" className="h-5 px-1.5 text-[11px]" />}
           </span>
-          <Money value={s.value} className="shrink-0 num-mono text-muted-foreground" signClassName="text-muted-foreground" />
+          <Money value={s.value} className="shrink-0 num-mono text-foreground" signClassName="text-muted-foreground" />
         </button>
       ))}
     </div>

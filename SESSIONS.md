@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-21 — Dashboard polish (Salma + Claude)
+- Top cost destinations: amounts in the main text color (white in Dark, black in Light), fuller bars (solid for the first 40%, then a partial fade), 12px between cities.
+- Spare parts analysis: 8px more above and below both card titles, taller rows in Cost by reasoning, both cards the same height (monthly chart grows to fill, gridlines spread over its height).
+- Verified: `npm run build` OK; checked in the browser (Dark; amount color also in Light).
+
 ## 2026-12-21 — Dashboard tab from the "MEM Cost dashboard" proposal (Salma + Claude)
 - New Dashboard sub-page (`?tab=dashboard`, `DashboardTab.tsx`), the PRD says the dashboard is defined separately, so the proposal defines it. Financial year select in the title row (PageActions).
 - Budget overview and Spending overview: two interactive bullet-bar cards (`OverviewCards.tsx`): solid / striped textures, hovering a figure highlights its part of the bar with a bracket; Total budget fills the bar blue; Spending shows a fixed "Planned" limit line.
