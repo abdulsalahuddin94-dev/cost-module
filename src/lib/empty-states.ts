@@ -30,7 +30,7 @@ export const EMPTY_STATES: EmptyStateEntry[] = [
   { id: "cost-lines", module: "Cost", page: "Cost management", path: "/cost", art: "briefcase", title: "No budget lines yet", description: "Plan this year's budget lines in Budget management to track their actual spend.", ctaLabel: "Add budget line" },
   { id: "cost-trips", module: "Cost", page: "Business trips", path: "/cost", art: "map", title: "No business trips yet", description: "Business trips appear here when they are received from the travel records." },
   { id: "cost-parts", module: "Cost", page: "Spare parts", path: "/cost", art: "note", title: "No spare parts yet", description: "Spare parts appear here when they are received from the parts records." },
-  { id: "cost-dashboard", module: "Cost", page: "Dashboard", path: "/cost", art: "charts", title: "Dashboard coming soon", description: "Cost KPIs and charts will show here once their requirements are agreed." },
+  { id: "cost-dashboard", module: "Cost", page: "Dashboard", path: "/cost", art: "charts", title: "No cost figures yet", description: "Budget, spending and charts fill in once the year's budget lines and spend are recorded." },
 ];
 
 /** Empty states that belong to the given pathname. */

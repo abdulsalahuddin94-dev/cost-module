@@ -58,9 +58,9 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 - Rules: many records per line; each belongs to one line; line actual = sum of records; actual can't exceed the line's planned amount or the annual budget; external records can't be edited or deleted from Cost management.
 
 ## 6. Business trips
-- Records come from another database table (not created by users). Empty state when none. Paginated table: Employee name, Department, Destination, Start / end date, Classification (Corrective, Preventive, Training, Certification…), Ticket no., Cost, Cost date, Linked to.
+- Records come from another database table (not created by users). Empty state when none. Paginated table: Employee name, Department, Destination, Start / end date, Classification (Corrective, Preventive, Training, Certification…), Ticket no., Cost, Linked to. (Cost date removed, Salma 2026-12-21; the trip's end date is used instead.)
 - **Linked to**: a "Budget line" button opens **Link to a budget line** (Category hierarchical → Budget line). Once linked: shows the line name; actions Edit link, Unlink (the trip stays).
-- Linking creates an actual spend record under the line: Name = employee name + ticket no., Date = cost date, Amount = cost. Not editable from Cost management; link changes are reflected there.
+- Linking creates an actual spend record under the line: Name = employee name + ticket no., Date = trip end date, Amount = cost. Not editable from Cost management; link changes are reflected there.
 
 ## 7. Spare parts
 - Records come from another database table. Paginated table: Item name, Location, System, Date, Equipment, Reasoning, Price / unit, Quantity, Cost (= price / unit × quantity), Linked to.

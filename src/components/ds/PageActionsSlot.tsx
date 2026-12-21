@@ -15,10 +15,12 @@ export function PageActionsSlot({ className = "" }: { className?: string }) {
 
 /** Renders children into the page title row when a slot exists, otherwise inline. */
 export function PageActions({ children }: { children: ReactNode }) {
-  const [host, setHost] = useState<HTMLElement | null>(null);
+  /* undefined until mounted, so the actions never flash inline before they move into the title row. */
+  const [host, setHost] = useState<HTMLElement | null | undefined>(undefined);
   useEffect(() => {
     setHost(document.getElementById(PAGE_ACTIONS_ID));
   });
+  if (host === undefined) return null;
   if (host) return createPortal(children, host);
   return <>{children}</>;
 }

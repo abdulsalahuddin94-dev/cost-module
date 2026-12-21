@@ -45,7 +45,6 @@ export type BusinessTrip = {
   classification: string;
   ticketNo: string;
   cost: number;
-  costDate: string;
   lineId: string | null;
 };
 
@@ -216,7 +215,7 @@ export function allSpends(data: CostData): SpendRow[] {
   return [
     ...data.spends.map((s) => ({ ...s, source: "manual" as const })),
     ...data.trips.filter((t) => t.lineId).map((t) => ({
-      id: t.id, lineId: t.lineId!, name: `${t.employee} ${t.ticketNo}`, date: t.costDate, amount: t.cost, source: "trip" as const,
+      id: t.id, lineId: t.lineId!, name: `${t.employee} ${t.ticketNo}`, date: t.end, amount: t.cost, source: "trip" as const,
     })),
     ...data.parts.filter((p) => p.lineId).map((p) => ({
       id: p.id, lineId: p.lineId!, name: p.item, date: p.date, amount: partCost(p), source: "part" as const,
@@ -320,7 +319,7 @@ export function statistics(data: CostData, year: number, today = todayIso()) {
 
 /* ---------- Demo data ---------- */
 
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 4;
 
 export function seedData(): CostData {
   const C = (id: string, name: string, type: CategoryType, parentId: string | null = null, description = "", active = true): CostCategory =>
@@ -374,15 +373,15 @@ export function seedData(): CostData {
     S("sp-6", "bl-roof", "Insulation materials", "2026-10-20", 120_000),
     S("sp-7", "bl-old-pump", "Pump overhaul part 1", "2025-11-18", 30_000),
   ];
-  const T = (id: string, employee: string, department: string, destination: string, start: string, end: string, classification: string, ticketNo: string, cost: number, costDate: string, lineId: string | null = null): BusinessTrip =>
-    ({ id, employee, department, destination, start, end, classification, ticketNo, cost, costDate, lineId });
+  const T = (id: string, employee: string, department: string, destination: string, start: string, end: string, classification: string, ticketNo: string, cost: number, lineId: string | null = null): BusinessTrip =>
+    ({ id, employee, department, destination, start, end, classification, ticketNo, cost, lineId });
   const trips: BusinessTrip[] = [
-    T("bt-1", "Omar Al-Harbi", "Mechanical", "Riyadh", "2026-12-01", "2026-12-04", "Corrective", "TK-1042", 6_400, "2026-12-05", "bl-riyadh"),
-    T("bt-2", "Sara Al-Qahtani", "Electrical", "Jeddah", "2026-11-16", "2026-11-18", "Preventive", "TK-1071", 4_850, "2026-11-20"),
-    T("bt-3", "Khalid Al-Mutairi", "HVAC", "Dammam", "2026-10-05", "2026-10-09", "Training", "TK-1095", 7_200, "2026-10-12"),
-    T("bt-4", "Noura Al-Shehri", "Quality", "Abha", "2026-12-07", "2026-12-08", "Certification", "TK-1102", 3_150, "2026-12-10"),
-    T("bt-5", "Fahad Al-Dossary", "Mechanical", "Tabuk", "2026-09-21", "2026-09-24", "Corrective", "TK-1063", 5_900, "2026-09-26"),
-    T("bt-6", "Reem Al-Ghamdi", "Electrical", "Riyadh", "2026-12-12", "2026-12-14", "Preventive", "TK-1088", 2_750, "2026-12-15"),
+    T("bt-1", "Omar Al-Harbi", "Mechanical", "Riyadh", "2026-12-01", "2026-12-04", "Corrective", "TK-1042", 6_400, "bl-riyadh"),
+    T("bt-2", "Sara Al-Qahtani", "Electrical", "Jeddah", "2026-11-16", "2026-11-18", "Preventive", "TK-1071", 4_850),
+    T("bt-3", "Khalid Al-Mutairi", "HVAC", "Dammam", "2026-10-05", "2026-10-09", "Training", "TK-1095", 6_100),
+    T("bt-4", "Noura Al-Shehri", "Quality", "Abha", "2026-12-07", "2026-12-08", "Certification", "TK-1102", 4_300),
+    T("bt-5", "Fahad Al-Dossary", "Mechanical", "Tabuk", "2026-09-21", "2026-09-24", "Corrective", "TK-1063", 11_900),
+    T("bt-6", "Reem Al-Ghamdi", "Electrical", "Riyadh", "2026-12-12", "2026-12-14", "Preventive", "TK-1088", 2_750),
   ];
   const P = (id: string, item: string, location: string, system: string, date: string, equipment: string, reasoning: string, unitPrice: number, quantity: number, lineId: string | null = null): SparePart =>
     ({ id, item, location, system, date, equipment, reasoning, unitPrice, quantity, lineId });

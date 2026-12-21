@@ -485,6 +485,7 @@
   --chart-tooltip-item:  var(--p-neutral-900);
   --chart-track:         var(--p-black-a-6);
   --chart-plan:          var(--p-slate-400);
+  --chart-rank:          var(--cost-capital-surface); /* ranked fading bars (top cost destinations): same purple as the CapEx chip */
   --chart-actual:        var(--accent);
   --chart-revenue:       var(--p-emerald-500);
   --chart-payments:      var(--p-violet-400);
@@ -632,6 +633,7 @@
   --chart-tooltip-item:  var(--p-slate-200);
   --chart-track:         var(--p-white-a-6);
   --chart-plan:          var(--p-slate-400);
+  --chart-rank:          var(--cost-capital-surface); /* ranked fading bars (top cost destinations): same purple as the CapEx chip */
   --chart-actual:        var(--accent);
   --chart-revenue:       var(--p-emerald-500);
   --chart-payments:      var(--p-violet-400);

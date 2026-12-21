@@ -7,7 +7,7 @@ Each question shows what the prototype does now, so the screens work while the a
 | Q1 | Can a budget line sit on a main category that has subcategories? PRD 3.4 shows the plus icon on every category, but 3.4.3 says a main category's amount is the sum of its children. | Lines go only on leaf categories (subcategories, or main categories without subcategories). Main categories with subcategories have no plus icon. |
 | Q2 | Card "Utilization": spend ÷ budget, or planned ÷ budget? | Actual spend ÷ total budget (the module's meaning of utilization). |
 | Q3 | Can a main category that already has budget lines get subcategories later? | No: it isn't offered as a parent, so its amounts keep adding up. |
-| Q4 | Which category / year do Business trips and Spare parts link into? | Budget lines in the year of the trip's cost date / the part's date. The cost must fit the line's remaining planned amount and the year budget, or the link is refused. |
+| Q4 | Which category / year do Business trips and Spare parts link into? | Budget lines in the year of the trip's end date / the part's date. The cost must fit the line's remaining planned amount and the year budget, or the link is refused. |
 | Q5 | Are actual spend dates limited to the budget line's year? | Yes, the date picker allows only that year. |
 | Q6 | Can actual spend be added once a line is Utilized? | No, "Add actual spend" is disabled on Utilized lines. |
 | Q7 | Deleting a budget line (or a budget) that has spend records | Manual spend records are deleted; linked trips and spare parts are unlinked and stay in their sections. The confirmation says so. |

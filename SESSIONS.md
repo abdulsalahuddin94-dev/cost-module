@@ -2,6 +2,19 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-21 — Dashboard tab from the "MEM Cost dashboard" proposal (Salma + Claude)
+- New Dashboard sub-page (`?tab=dashboard`, `DashboardTab.tsx`), the PRD says the dashboard is defined separately, so the proposal defines it. Financial year select in the title row (PageActions).
+- Budget overview and Spending overview: two interactive bullet-bar cards (`OverviewCards.tsx`): solid / striped textures, hovering a figure highlights its part of the bar with a bracket; Total budget fills the bar blue; Spending shows a fixed "Planned" limit line.
+- Attention required: two cards (`AttentionCard.tsx`), Financial (overdue and nearing-limit budget lines) and Integration (business trips / spare parts not linked to a budget line); rows expand to the first 3 items and link to the page that fixes them.
+- CapEx vs OpEx: one card per type with planned / actual labelled bars on a shared scale, utilization and remaining; Year to date / Full year (`CapexOpexCompare.tsx`).
+- Budget allocation by category: donut beside a table that is its legend (color box per category, Share column, hover links both); table capped at about 5 rows with a sticky header.
+- Monthly spending performance: key top right, y axis on the gridlines, wider bars.
+- Business trips: monthly bars (no caption), cost by classification as a Nightingale (rose) chart with the total in the center, top cost destinations as fading bars (new `--chart-rank` token = CapEx chip purple) with a small red "Highest" badge.
+- Spare parts: teal monthly bars; cost by reasoning as a stacked share bar plus a ranked list, total top right.
+- Business trips: Cost date removed (Salma); the trip end date is used for the linked spend date, the year and the dashboard. PRD copy updated. Demo trip amounts changed for clearer charts; `SEED_VERSION` 4 so saved demo data resets.
+- `PageActionsSlot` renders nothing until mounted, so actions no longer flash under the title.
+- Verified: `npx tsc --noEmit` and `npm run build` OK after every change; checked in the browser in Dark (hover states, empty space, alignment). Light mode and the dashboard empty-state preview not checked yet.
+
 ## 2026-12-21 — Cost category: blocked delete lists years only (Salma + Claude)
 - The "can't be deleted" popup for a category used by budget lines now lists only the financial years (each once, linked to that year's budget), not the budget line names. Text: "It is used by budget lines in the following financial year(s). You can deactivate it instead."
 - Verified: `npm run build` OK.

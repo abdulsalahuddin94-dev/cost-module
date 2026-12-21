@@ -26,9 +26,9 @@ export function BusinessTripsTab() {
       (!q || [t.employee, t.ticketNo, t.destination, t.department].some((v) => v.toLowerCase().includes(q))) &&
       (classes.length === 0 || classes.includes(t.classification)) &&
       (linked === "all" || (linked === "linked") === !!t.lineId))
-    .sort((a, b) => b.costDate.localeCompare(a.costDate));
+    .sort((a, b) => b.end.localeCompare(a.end));
   const pager = usePagination(trips);
-  const target = (t: BusinessTrip) => ({ id: t.id, label: `${t.employee} ${t.ticketNo}`, amount: t.cost, date: t.costDate, lineId: t.lineId });
+  const target = (t: BusinessTrip) => ({ id: t.id, label: `${t.employee} ${t.ticketNo}`, amount: t.cost, date: t.end, lineId: t.lineId });
 
   return (
     <div>
@@ -65,12 +65,11 @@ export function BusinessTripsTab() {
                 <StyledTableHead>Classification</StyledTableHead>
                 <StyledTableHead>Ticket no.</StyledTableHead>
                 <StyledTableHead className="text-right">Cost (<RiyalSign />)</StyledTableHead>
-                <StyledTableHead>Cost date</StyledTableHead>
                 <StyledTableHead className="w-56 text-center">Linked to</StyledTableHead>
               </StyledTableHeaderRow>
             </StyledTableHeader>
             <StyledTableBody>
-              {trips.length === 0 ? <EmptyRow colSpan={9} /> : pager.pageItems.map((t) => (
+              {trips.length === 0 ? <EmptyRow colSpan={8} /> : pager.pageItems.map((t) => (
                 <StyledTableRow key={t.id} className="group">
                   <StyledTableCell className="whitespace-nowrap">{t.employee}</StyledTableCell>
                   <StyledTableCell>{t.department}</StyledTableCell>
@@ -79,7 +78,6 @@ export function BusinessTripsTab() {
                   <StyledTableCell>{t.classification}</StyledTableCell>
                   <StyledTableCell className="num-mono">{t.ticketNo}</StyledTableCell>
                   <StyledTableCell className="num-mono text-right text-foreground">{formatAmount(t.cost)}</StyledTableCell>
-                  <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(t.costDate)}</StyledTableCell>
                   <StyledTableCell className="text-center">
                     <LinkedToCell lineName={lineName(t.lineId)} onLink={() => link(target(t))} onUnlink={() => unlink(target(t))} />
                   </StyledTableCell>
