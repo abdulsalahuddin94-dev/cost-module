@@ -33,7 +33,7 @@ export function CategoriesTab() {
     cat: CostCategory;
     reason: string;
     /** What blocks the delete, each with the financial year to open it in. */
-    usedIn?: { name?: string; year: number }[];
+    usedIn?: { year: number }[];
   } | null>(null);
 
   const filtering = Boolean(query.trim()) || typeFilter !== "all" || statusFilter !== "all";
@@ -72,16 +72,15 @@ export function CategoriesTab() {
 
   function askDelete(c: CostCategory) {
     const children = childrenOfCategory(cats, c.id).length;
-    const linked = data.lines
-      .filter((l) => l.categoryId === c.id)
-      .map((l) => ({ name: l.name, year: yearOf(l.date) }))
-      .sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
+    const linked = [...new Set(data.lines.filter((l) => l.categoryId === c.id).map((l) => yearOf(l.date)))]
+      .sort((a, b) => a - b)
+      .map((year) => ({ year }));
     const budgeted = data.budgets
       .filter((b) => b.allocations[c.id] !== undefined)
       .map((b) => ({ year: b.year }))
       .sort((a, b) => a.year - b.year);
     if (children) setBlockedDelete({ cat: c, reason: `It has ${children} subcategor${children === 1 ? "y" : "ies"}. Delete or move them first.` });
-    else if (linked.length) setBlockedDelete({ cat: c, reason: `It is used by the following budget line${linked.length === 1 ? "" : "s"}. You can deactivate it instead.`, usedIn: linked });
+    else if (linked.length) setBlockedDelete({ cat: c, reason: `It is used by budget lines in the following financial year${linked.length === 1 ? "" : "s"}. You can deactivate it instead.`, usedIn: linked });
     else if (budgeted.length) setBlockedDelete({ cat: c, reason: `It has a planned budget in the following financial year${budgeted.length === 1 ? "" : "s"}. You can deactivate it instead.`, usedIn: budgeted });
     else setDeleting(c);
   }
@@ -200,10 +199,8 @@ export function CategoriesTab() {
       >
         {blockedDelete?.usedIn?.length ? (
           <ul className="mx-auto flex max-h-48 w-fit list-disc flex-col gap-1.5 overflow-y-auto pl-5 text-sm text-muted-foreground">
-            {blockedDelete.usedIn.map((u, i) => (
-              <li key={i}>
-                {u.name && <span className="text-foreground">{u.name}</span>}
-                {u.name && " · "}
+            {blockedDelete.usedIn.map((u) => (
+              <li key={u.year}>
                 <Link
                   to="/cost/budgets/$year"
                   params={{ year: String(u.year) }}
