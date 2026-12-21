@@ -3,7 +3,7 @@
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
 ## 2026-12-21 — Budget cards: actual amount (Salma + Claude)
-- Budget management cards show Budget, Planned and Actual (actual spend in the year) side by side, in short form (e.g. 1.5M, 397k). Hovering a value shows the full amount.
+- Budget management cards show Budget, Planned and Actual (actual spend in the year) side by side, millions in short form (e.g. 1.5M), thousands in full (e.g. 397,000); 4px between the riyal sign and the amount. Hovering a value shows the full amount.
 - Verified: `npm run build` OK; checked in the browser (Dark).
 
 ## 2026-12-17 — Cost management: no budget line edit / delete (Salma + Claude)

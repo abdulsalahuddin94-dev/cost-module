@@ -103,7 +103,7 @@ export function BudgetsTab() {
                       <div key={m.label}>
                         <dt className="text-xs text-muted-foreground">{m.label}</dt>
                         <dd className="mt-1 text-base font-semibold num-mono text-foreground" title={formatAmount(m.value)}>
-                          <RiyalSign className="text-muted-foreground" />{formatCompact(m.value)}
+                          <RiyalSign className="mr-1 text-muted-foreground" />{Math.abs(m.value) >= 1e6 ? formatCompact(m.value) : formatAmount(m.value)}
                         </dd>
                       </div>
                     ))}
