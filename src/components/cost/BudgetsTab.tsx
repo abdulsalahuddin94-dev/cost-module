@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Progress } from "@/components/ui/progress";
 import { PageActions } from "@/components/ds/PageActionsSlot";
-import { Money } from "@/components/Riyal";
+import { RiyalSign } from "@/components/Riyal";
 import { Pill } from "@/components/Pill";
 import { TableRowActions } from "@/components/TableRowActions";
 import { EmptyRegion } from "@/lib/empty-preview";
 import { Plus } from "@/lib/icons";
 import { toast } from "@/lib/toast";
 import {
-  allocatedTotal, draftFromStore, linesInYear, spendInYear, totalBudget, utilizationOf, type Budget,
+  allocatedTotal, draftFromStore, formatAmount, formatCompact, linesInYear, spendInYear, totalBudget, utilizationOf, type Budget,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 
@@ -94,15 +94,19 @@ export function BudgetsTab() {
                       />
                     </div>
                   </div>
-                  <dl className="mt-4 grid grid-cols-2 gap-4">
-                    <div>
-                      <dt className="text-xs text-muted-foreground">Budget</dt>
-                      <dd className="mt-1 text-base font-semibold num-mono text-foreground"><Money value={total} signClassName="text-muted-foreground" /></dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">Planned</dt>
-                      <dd className="mt-1 text-base font-semibold num-mono text-foreground"><Money value={planned} signClassName="text-muted-foreground" /></dd>
-                    </div>
+                  <dl className="mt-4 grid grid-cols-3 gap-4">
+                    {[
+                      { label: "Budget", value: total },
+                      { label: "Planned", value: planned },
+                      { label: "Actual", value: spend },
+                    ].map((m) => (
+                      <div key={m.label}>
+                        <dt className="text-xs text-muted-foreground">{m.label}</dt>
+                        <dd className="mt-1 text-base font-semibold num-mono text-foreground" title={formatAmount(m.value)}>
+                          <RiyalSign className="text-muted-foreground" />{formatCompact(m.value)}
+                        </dd>
+                      </div>
+                    ))}
                   </dl>
                   <div className="mt-4">
                     <div className="mb-1.5 flex items-center justify-between text-xs">

@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-21 — Budget cards: actual amount (Salma + Claude)
+- Budget management cards show Budget, Planned and Actual (actual spend in the year) side by side, in short form (e.g. 1.5M, 397k). Hovering a value shows the full amount.
+- Verified: `npm run build` OK; checked in the browser (Dark).
+
 ## 2026-12-17 — Cost management: no budget line edit / delete (Salma + Claude)
 - Budget line rows in Cost management no longer show Edit or Delete on hover; budget lines are edited and deleted only in Budget management. The row keeps "Add actual spend", and the expanded actual spend records keep their own Edit / Delete.
 - Verified: `npx tsc --noEmit` and `npm run build` OK.
