@@ -58,7 +58,7 @@ export function SparePartsTab() {
           <StyledTable>
             <StyledTableHeader>
               <StyledTableHeaderRow>
-                <StyledTableHead>Item name</StyledTableHead>
+                <StyledTableHead>Item</StyledTableHead>
                 <StyledTableHead>Location</StyledTableHead>
                 <StyledTableHead>System</StyledTableHead>
                 <StyledTableHead>Date</StyledTableHead>
