@@ -13,7 +13,7 @@ import {
 } from "@/components/StyledTable";
 import { TableRowActions } from "@/components/TableRowActions";
 import { EmptyRegion } from "@/lib/empty-preview";
-import { EditAction, FileText, Plus } from "@/lib/icons";
+import { EditAction, FileText } from "@/lib/icons";
 import { formatDateWithYear } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
@@ -103,7 +103,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     });
   }
 
-  function openLineDialog(categoryId?: string) {
+  function openLineDialog(categoryId: string) {
     if (!draft.year) {
       setYearError("Choose the budget Financial Year first");
       toast.warning("Choose the budget Financial Year first");
@@ -307,16 +307,10 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
         current={title}
         actions={
           mode === "view" ? (
-            <>
-              <Button variant="outline" onClick={() => navigate({ to: "/cost/budgets/$year", params: { year: String(routeYear) }, search: { edit: true } })}>
-                <EditAction className="h-5 w-5" />
-                Edit budget
-              </Button>
-              <Button onClick={() => openLineDialog()}>
-                <Plus className="h-4 w-4" />
-                Add budget line
-              </Button>
-            </>
+            <Button onClick={() => navigate({ to: "/cost/budgets/$year", params: { year: String(routeYear) }, search: { edit: true } })}>
+              <EditAction className="h-5 w-5" />
+              Edit budget
+            </Button>
           ) : (
             <>
               <Button variant="outline" onClick={leave}>Cancel</Button>

@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-22 — Budget details: no top Add budget line button (Salma + Claude)
+- Budget details header has only Edit budget, now the Primary button. Lines are added from the plus icon on their category. PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser in Dark and Light.
+
 ## 2026-12-22 — Edit budget: save before leaving (Salma + Claude)
 - Add / Edit budget with unsaved changes: Cancel, sidebar, breadcrumb and browser back ask "Save changes before leaving?" (Leave without saving / Save changes; the X stays). Replaces the "Discard unsaved changes?" popup, which only covered Cancel. Refresh and tab close show the browser's own prompt.
 - Save changes validates first; with an error the user stays on the page and sees the field.

@@ -35,7 +35,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
   - Budget lines can be edited and deleted; category and main category amounts recalculate. Nothing is saved until **Save budget**: leaving with unsaved changes asks "Save changes before leaving?" (Salma, 2026-12-22).
   - **Save**: validates, saves the budget with its categories and lines, success message, back to the listing.
 - **Budget details**: all saved information; budget lines can be added under a category directly (no Edit needed). Editing and deleting budget lines is done from Edit budget only (Salma, 2026-12-22).
-- **Add budget line** general CTA at the top of the page: same popup, category not preselected, hierarchical category dropdown.
+- No general **Add budget line** CTA at the top of the page: lines are added from the plus icon of their category (Salma, 2026-12-22; the Google Doc still lists it).
 
 ## 4. Cost management
 - **Financial year** filter: current year by default; lists only years with a budget; statistics and lines follow the year. Empty state when the year has no budget.
