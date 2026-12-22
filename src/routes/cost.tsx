@@ -2,12 +2,12 @@ import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { CostProvider } from "@/lib/cost-store";
 
 export const COST_TABS = {
+  dashboard: "Dashboard",
   categories: "Cost category",
   budgets: "Budget management",
   management: "Cost management",
   trips: "Business trips",
   parts: "Spare parts",
-  dashboard: "Dashboard",
 } as const;
 export type CostTab = keyof typeof COST_TABS;
 

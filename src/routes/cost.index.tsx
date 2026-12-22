@@ -14,7 +14,7 @@ export const Route = createFileRoute("/cost/")({
 });
 
 function CostPage() {
-  const { tab = "categories" } = Route.useSearch();
+  const { tab = "dashboard" } = Route.useSearch();
   return (
     <>
       <PageHeader title={COST_TABS[tab]} />

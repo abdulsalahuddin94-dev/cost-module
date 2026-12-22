@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-22 — Dashboard is the first Cost page (Salma + Claude)
+- Dashboard moved to the top of the Cost sub-items in the sidebar and is now the default page: `/` and `/cost` open `?tab=dashboard` (AppSidebar `defaultTab`, `COST_TABS` order, `index.tsx` redirect, `cost.index.tsx` default).
+- Verified: `npm run build` OK; in the browser `/` lands on Dashboard and the sidebar reads Dashboard, Cost category, Budget management, Cost management, Business trips, Spare parts.
+
 ## 2026-12-22 — Spare parts "Item" (Salma + Claude)
 - Spare parts table: column "Item name" renamed "Item".
 - Attention required stays as it was (rows open the list of items); a link-only version was tried and reverted the same day.

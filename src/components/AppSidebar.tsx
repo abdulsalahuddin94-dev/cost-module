@@ -27,14 +27,14 @@ const items: NavItem[] = [
     title: "Cost",
     url: "/cost",
     icon: NavFinancials,
-    defaultTab: "categories",
+    defaultTab: "dashboard",
     children: [
+      { title: "Dashboard", tab: "dashboard" },
       { title: "Cost category", tab: "categories" },
       { title: "Budget management", tab: "budgets", paths: ["/cost/budgets"] },
       { title: "Cost management", tab: "management" },
       { title: "Business trips", tab: "trips" },
       { title: "Spare parts", tab: "parts" },
-      { title: "Dashboard", tab: "dashboard" },
     ],
   },
 ];
