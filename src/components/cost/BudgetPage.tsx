@@ -62,7 +62,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     [routeYear, mode],
   );
   const [draftState, setDraft] = useState<BudgetDraft>(initial);
-  // Details page: lines are added and edited straight on the saved budget (PRD 3.8).
+  // Details page: lines are added straight on the saved budget (PRD 3.8); editing and deleting them is on the Edit budget page.
   const draft: BudgetDraft = mode === "view" && routeYear ? (draftFromStore(data, routeYear) ?? initial) : draftState;
   const [totalText, setTotalText] = useState(initial.totalMode === "manual" && initial.total ? String(initial.total) : "");
   const [allocText, setAllocText] = useState<Record<string, string>>(
@@ -116,7 +116,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
   function saveLine(line: BudgetLine) {
     const isEdit = draft.lines.some((l) => l.id === line.id);
     if (mode === "view") {
-      update((d) => ({ ...d, lines: isEdit ? d.lines.map((l) => (l.id === line.id ? line : l)) : [...d.lines, line] }));
+      update((d) => ({ ...d, lines: [...d.lines, line] }));
     } else {
       setDraft((d) => ({ ...d, lines: isEdit ? d.lines.map((l) => (l.id === line.id ? line : l)) : [...d.lines, line] }));
     }
@@ -127,18 +127,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
   function confirmDeleteLine() {
     if (!deletingLine) return;
     const id = deletingLine.id;
-    if (mode === "view") {
-      update((d) => ({
-        ...d,
-        lines: d.lines.filter((l) => l.id !== id),
-        spends: d.spends.filter((s) => s.lineId !== id),
-        trips: d.trips.map((t) => (t.lineId === id ? { ...t, lineId: null } : t)),
-        parts: d.parts.map((p) => (p.lineId === id ? { ...p, lineId: null } : p)),
-      }));
-      toast.done("Budget line", "deleted");
-    } else {
-      setDraft((d) => ({ ...d, lines: d.lines.filter((l) => l.id !== id) }));
-    }
+    setDraft((d) => ({ ...d, lines: d.lines.filter((l) => l.id !== id) }));
     setDeletingLine(null);
   }
 
@@ -207,10 +196,14 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
           <StyledTableCell className="whitespace-nowrap text-foreground">{formatDateWithYear(l.date)}</StyledTableCell>
           <StyledTableCell className="num-mono text-right text-foreground">{formatAmount(l.planned)}</StyledTableCell>
           <StyledTableCell>
-            <TableRowActions
-              onEdit={() => setLineDialog({ open: true, editing: l })}
-              onDelete={() => setDeletingLine(l)}
-            />
+            {editable ? (
+              <TableRowActions
+                onEdit={() => setLineDialog({ open: true, editing: l })}
+                onDelete={() => setDeletingLine(l)}
+              />
+            ) : (
+              <div className="h-9" />
+            )}
           </StyledTableCell>
         </StyledTableRow>
       );

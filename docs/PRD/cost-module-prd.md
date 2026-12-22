@@ -34,7 +34,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
   - **Buffer**: category planned budget − its budget lines, shown as a "Buffer (amount)" tag when positive.
   - Budget lines can be edited and deleted; category and main category amounts recalculate.
   - **Save**: validates, saves the budget with its categories and lines, success message, back to the listing.
-- **Budget details**: all saved information; budget lines can be added under a category directly (no Edit needed) and managed.
+- **Budget details**: all saved information; budget lines can be added under a category directly (no Edit needed). Editing and deleting budget lines is done from Edit budget only (Salma, 2026-12-22).
 - **Add budget line** general CTA at the top of the page: same popup, category not preselected, hierarchical category dropdown.
 
 ## 4. Cost management

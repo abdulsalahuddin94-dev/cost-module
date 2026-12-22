@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-22 — Budget details: no budget line edit / delete (Salma + Claude)
+- Budget details (view): budget line rows no longer show Edit / Delete; lines are edited and deleted from Edit budget only. Adding a line from the view stays. PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser in Dark and Light, the empty state preview, and that Edit budget still shows both actions.
+
 ## 2026-12-22 — Dashboard is the first Cost page (Salma + Claude)
 - Dashboard moved to the top of the Cost sub-items in the sidebar and is now the default page: `/` and `/cost` open `?tab=dashboard` (AppSidebar `defaultTab`, `COST_TABS` order, `index.tsx` redirect, `cost.index.tsx` default).
 - Verified: `npm run build` OK; in the browser `/` lands on Dashboard and the sidebar reads Dashboard, Cost category, Budget management, Cost management, Business trips, Spare parts.
