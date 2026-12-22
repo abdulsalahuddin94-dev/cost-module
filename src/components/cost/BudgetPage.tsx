@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useMemo, useRef, useState } from "react";
+import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
@@ -73,7 +73,6 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
   const [totalError, setTotalError] = useState<React.ReactNode>();
   const [lineDialog, setLineDialog] = useState<{ open: boolean; categoryId?: string; editing?: BudgetLine }>({ open: false });
   const [deletingLine, setDeletingLine] = useState<BudgetLine | null>(null);
-  const [discardOpen, setDiscardOpen] = useState(false);
 
   const freeYears = [currentYear - 1, currentYear, currentYear + 1, currentYear + 2].filter((y) => !budgetFor(data.budgets, y));
   const total = totalBudget(cats, draft);
@@ -121,7 +120,8 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
       setDraft((d) => ({ ...d, lines: isEdit ? d.lines.map((l) => (l.id === line.id ? line : l)) : [...d.lines, line] }));
     }
     setExpanded((e) => ({ ...e, [line.categoryId]: true }));
-    toast.done("Budget line", isEdit ? "updated" : "added");
+    if (mode === "view") toast.done("Budget line", "added");
+    else toast.info(`Budget line ${isEdit ? "updated" : "added"}. Save the budget to confirm.`);
   }
 
   function confirmDeleteLine() {
@@ -129,9 +129,11 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     const id = deletingLine.id;
     setDraft((d) => ({ ...d, lines: d.lines.filter((l) => l.id !== id) }));
     setDeletingLine(null);
+    toast.info("Budget line deleted. Save the budget to confirm.");
   }
 
-  function save() {
+  /** Validates and saves the draft; false when a field needs fixing. */
+  function commit(): boolean {
     let ok = true;
     if (!draft.year) { setYearError("Select the financial year"); ok = false; }
     if (draft.totalMode === "manual") {
@@ -146,14 +148,22 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
       setExpanded((e) => ({ ...e, [badCategory.parentId ?? badCategory.id]: true }));
       ok = false;
     }
-    if (!ok) { toast.error("Check the highlighted fields"); return; }
+    if (!ok) { toast.error("Check the highlighted fields"); return false; }
     update((d) => commitDraft(d, draft, saved?.id ?? newId("bud")));
     toast.done("Budget", mode === "new" ? "created" : "saved");
-    navigate({ to: "/cost", search: { tab: "budgets" } });
+    leaving.current = true;
+    return true;
   }
 
-  const dirty = JSON.stringify(draftState) !== JSON.stringify(initial);
+  const dirty = editable && JSON.stringify(draftState) !== JSON.stringify(initial);
   const leave = () => navigate({ to: "/cost", search: { tab: "budgets" } });
+  // Every way out (Cancel, sidebar, breadcrumb, browser back) asks first; refresh and tab close use the browser's own prompt.
+  const leaving = useRef(false);
+  const blocker = useBlocker({
+    shouldBlockFn: () => dirty && !leaving.current,
+    enableBeforeUnload: () => dirty && !leaving.current,
+    withResolver: true,
+  });
 
   if (routeYear && !saved) {
     return (
@@ -309,8 +319,8 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
             </>
           ) : (
             <>
-              <Button variant="outline" onClick={() => (dirty ? setDiscardOpen(true) : leave())}>Cancel</Button>
-              <Button onClick={save}>Save budget</Button>
+              <Button variant="outline" onClick={leave}>Cancel</Button>
+              <Button onClick={() => { if (commit()) leave(); }}>Save budget</Button>
             </>
           )
         }
@@ -406,21 +416,22 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
         title={`Delete "${deletingLine?.name}"?`}
         description={
           deletingLine && actualOf(rows, deletingLine.id) > 0
-            ? "Its actual spend records are deleted and linked business trips and spare parts are unlinked. Category amounts are recalculated."
-            : "Category amounts are recalculated. This can't be undone."
+            ? "Its actual spend records are deleted and linked business trips and spare parts are unlinked. Category amounts are recalculated. Save the budget to confirm."
+            : "Category amounts are recalculated. Save the budget to confirm."
         }
         confirmLabel="Delete"
         onConfirm={confirmDeleteLine}
       />
       <ConfirmDialog
-        open={discardOpen}
-        onOpenChange={setDiscardOpen}
+        open={blocker.status === "blocked"}
+        onOpenChange={(o) => !o && blocker.reset?.()}
         tone="warning"
-        title="Discard unsaved changes?"
-        description="The changes made to this budget will be lost."
-        cancelLabel="Keep editing"
-        confirmLabel="Discard"
-        onConfirm={leave}
+        title="Save changes before leaving?"
+        description="This budget has unsaved changes. If you leave without saving, they will be lost."
+        cancelLabel="Leave without saving"
+        onCancel={() => { leaving.current = true; blocker.proceed?.(); }}
+        confirmLabel="Save changes"
+        onConfirm={() => (commit() ? blocker.proceed?.() : blocker.reset?.())}
       />
     </div>
   );

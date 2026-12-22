@@ -2,6 +2,12 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-22 — Edit budget: save before leaving (Salma + Claude)
+- Add / Edit budget with unsaved changes: Cancel, sidebar, breadcrumb and browser back ask "Save changes before leaving?" (Leave without saving / Save changes; the X stays). Replaces the "Discard unsaved changes?" popup, which only covered Cancel. Refresh and tab close show the browser's own prompt.
+- Save changes validates first; with an error the user stays on the page and sees the field.
+- Adding, editing or deleting a line there now says "Save the budget to confirm." instead of a success message, and so does the delete popup. `ConfirmDialog` has an optional `onCancel`.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; each way out, both answers and the invalid total checked in the browser on Edit budget, popup in Dark and Light.
+
 ## 2026-12-22 — Budget details: no budget line edit / delete (Salma + Claude)
 - Budget details (view): budget line rows no longer show Edit / Delete; lines are edited and deleted from Edit budget only. Adding a line from the view stays. PRD copy updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser in Dark and Light, the empty state preview, and that Edit budget still shows both actions.

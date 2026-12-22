@@ -84,6 +84,8 @@ export interface ConfirmDialogProps {
   description?: React.ReactNode;
   cancelLabel?: string;
   confirmLabel?: string;
+  /** Runs instead of just closing, when the secondary button is an action of its own (e.g. "Leave without saving"). */
+  onCancel?: () => void;
   /** Hide the secondary/cancel action (single-action acknowledgement popups). */
   hideCancel?: boolean;
   loading?: boolean;
@@ -102,6 +104,7 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   hideCancel = false,
   loading = false,
+  onCancel,
   onConfirm,
   children,
 }: ConfirmDialogProps) {
@@ -136,7 +139,7 @@ export function ConfirmDialog({
 
           <div className="mt-6 flex items-center justify-center gap-3">
             {!hideCancel && (
-              <Button variant="secondary" onClick={() => onOpenChange(false)}>
+              <Button variant="secondary" onClick={onCancel ?? (() => onOpenChange(false))}>
                 {cancelLabel}
               </Button>
             )}
