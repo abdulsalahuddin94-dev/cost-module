@@ -145,7 +145,6 @@ export function DashboardTab() {
           <div className="grid gap-5 xl:grid-cols-2">
             <BudgetOverviewCard year={year} total={total} planned={planned} onOpen={openBudget} />
             <SpendingOverviewCard
-              total={total}
               planned={planned}
               spent={actual}
               onOpen={() => goTab("management")}

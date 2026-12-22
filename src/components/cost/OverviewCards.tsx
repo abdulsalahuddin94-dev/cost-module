@@ -44,29 +44,27 @@ export function BudgetOverviewCard({ year, total, planned, onOpen }: { year: num
   );
 }
 
-/** Spending overview: the budget split into actual spending and what is still available; utilization is spent out of planned. */
-export function SpendingOverviewCard({ total, planned, spent, onOpen }: {
-  total: number; planned: number; spent: number; onOpen: () => void;
-}) {
-  const spentIn = Math.min(spent, total);
-  const available = total - spent;
+/** Spending overview: the whole bar is the planned amount, split into actual spending and what remains of it. */
+export function SpendingOverviewCard({ planned, spent, onOpen }: { planned: number; spent: number; onOpen: () => void }) {
+  const spentIn = Math.min(spent, planned);
+  const remaining = Math.max(0, planned - spent);
   const utilization = pct(spent, planned);
   return (
     <OverviewCard
       title="Spending overview"
       color="var(--rag-teal)"
-      limit={{ value: planned, label: <>Planned <Money value={planned} /></> }}
+      endLabel="Planned"
       action={{ label: "Open cost management", onClick: onOpen }}
-      scale={Math.max(total, spent, planned)}
+      scale={planned}
       parts={[
         { key: "actual", label: "Actual spending", from: 0, to: spentIn, look: "solid" },
-        { key: "available", label: "Available budget", from: spentIn, to: total, look: "striped" },
+        { key: "remaining", label: "Remaining budget", from: spentIn, to: planned, look: "striped" },
       ]}
       figures={[
-        { key: "actual", label: "Actual spending", value: spent, sub: `${pct(spent, total)}% of the budget`, parts: ["actual"], range: [0, spentIn], bracket: <>Actual spending <Money value={spent} /> · {pct(spent, total)}%</> },
-        { key: "available", label: "Available budget", value: available, sub: `${pct(available, total)}% of the budget left`, parts: ["available"], range: [spentIn, total], bracket: <>Available <Money value={available} /> · {pct(available, total)}%</> },
+        { key: "actual", label: "Actual spending", value: spent, sub: <>of <Money value={planned} /> planned</>, parts: ["actual"], range: [0, spentIn], bracket: <>Actual spending <Money value={spent} /> · {utilization}%</> },
+        { key: "remaining", label: "Remaining budget", value: remaining, sub: `${pct(remaining, planned)}% of planned left`, parts: ["remaining"], range: [spentIn, planned], bracket: <>Remaining <Money value={remaining} /> · {pct(remaining, planned)}%</> },
         {
-          key: "utilization", label: "Budget utilization", value: utilization, percent: true, sub: <>of <Money value={planned} /> planned</>,
+          key: "utilization", label: "Budget utilization", value: utilization, percent: true, sub: "of planned is spent",
           parts: ["actual"], range: [0, planned], outline: [0, planned], bracket: <>{utilization}% of <Money value={planned} /> planned is spent</>,
         },
       ]}
@@ -74,12 +72,12 @@ export function SpendingOverviewCard({ total, planned, spent, onOpen }: {
   );
 }
 
-function OverviewCard({ title, color = "var(--chart-actual)", limit, action, scale, parts, figures }: {
+function OverviewCard({ title, color = "var(--chart-actual)", endLabel, action, scale, parts, figures }: {
   title: string;
   /** Bar color token. */
   color?: string;
-  /** Fixed line on the bar, always shown (the planned amount on the spending card). */
-  limit?: { value: number; label: ReactNode };
+  /** Names the amount at the end of the bar ("Planned" on the spending card). */
+  endLabel?: string;
   action: { label: string; onClick: () => void };
   scale: number;
   parts: Part[];
@@ -130,7 +128,7 @@ function OverviewCard({ title, color = "var(--chart-actual)", limit, action, sca
         )}
       </div>
 
-      <div className="relative mt-1 h-8" role="img" aria-label={parts.map((p) => `${p.label} ${formatAmount(p.to - p.from)}`).join(", ")}>
+      <div className={cn("relative mt-1 h-8 rounded-md", !scale && "bg-muted")} role="img" aria-label={parts.map((p) => `${p.label} ${formatAmount(p.to - p.from)}`).join(", ")}>
         {parts.filter((p) => p.to > p.from).map((p, i, shown) => (
           <span
             key={p.key}
@@ -147,19 +145,11 @@ function OverviewCard({ title, color = "var(--chart-actual)", limit, action, sca
           />
         ))}
         {f?.fill && <span className="pointer-events-none absolute top-0 h-full rounded-md" style={{ ...span(f.range), background: f.fill }} />}
-        {limit && (
-          <span className="pointer-events-none absolute -top-1.5 h-11 w-0.5 rounded bg-foreground" style={{ left: `calc(${pos(limit.value)} - 1px)` }} />
-        )}
         {f?.outline && <span className="pointer-events-none absolute -inset-y-1 rounded-md border-2 border-dashed border-foreground" style={span(f.outline)} />}
       </div>
-      <div className="relative mt-1.5 flex justify-between text-xs text-muted-foreground num-mono">
+      <div className="mt-1.5 flex justify-between text-xs text-muted-foreground num-mono">
         <span>0</span>
-        {limit && (
-          <span className="absolute top-0 flex -translate-x-1/2 items-baseline gap-1 whitespace-nowrap font-medium text-foreground" style={{ left: pos(limit.value) }}>
-            {limit.label}
-          </span>
-        )}
-        <span className="flex items-baseline gap-1"><RiyalSign />{formatCompact(max)}</span>
+        <span className={cn("flex items-baseline gap-1", endLabel && "font-medium text-foreground")}>{endLabel}<RiyalSign />{formatCompact(scale)}</span>
       </div>
     </section>
   );

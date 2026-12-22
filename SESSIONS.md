@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-22 — Dashboard: Spending overview is about planned (Salma + Claude)
+- Spending overview: the whole bar is the planned amount, split into Actual spending (solid) and Remaining budget (striped, planned − actual). "Available budget" and the fixed "Planned" line are gone; the end of the bar reads "Planned" with its amount. Percentages are of planned, not of the total budget.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser in Dark and Light with each figure hovered.
+
 ## 2026-12-22 — Budget details: no top Add budget line button (Salma + Claude)
 - Budget details header has only Edit budget, now the Primary button. Lines are added from the plus icon on their category. PRD copy updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser in Dark and Light.
