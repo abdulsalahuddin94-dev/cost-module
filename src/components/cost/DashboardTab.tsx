@@ -15,10 +15,9 @@ import { EmptyRegion } from "@/lib/empty-preview";
 import { cn } from "@/lib/utils";
 import {
   TYPE_LABEL, TYPE_TONE, actualOf, budgetFor, categoryPlanned, categoryType, draftFromStore, formatAmount, formatCompact,
-  linesInYear, partCost, statusOf, todayIso, totalBudget, utilizationOf, yearOf, type CategoryType,
+  linesInYear, partCost, statusOf, todayIso, totalBudget, yearOf, type CategoryType,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
-import { formatDateWithYear } from "@/lib/date-format";
 import type { CostTab } from "@/routes/cost";
 import { AttentionCard } from "./AttentionCard";
 import { CapexOpexCompare, type Period } from "./CapexOpexCompare";
@@ -163,13 +162,13 @@ export function DashboardTab() {
                 {
                   key: "overdue", title: "Overdue budget lines", hint: "Incomplete payments after their planned dates.",
                   amount: sum(overdue, (x) => x.l.planned - x.actual),
-                  items: overdue.map((x) => ({ id: x.l.id, name: x.l.name, meta: `Planned for ${formatDateWithYear(x.l.date)}`, amount: x.l.planned - x.actual })),
+                  count: overdue.length,
                   link: { label: "Cost management", onClick: () => goTab("management") },
                 },
                 {
                   key: "nearing", title: "Lines nearing their limit", hint: "Utilization of 90% or above.",
                   amount: sum(nearing, (x) => x.l.planned - x.actual),
-                  items: nearing.map((x) => ({ id: x.l.id, name: x.l.name, meta: `${utilizationOf(x.l.planned, x.actual)}% utilized · amount left`, amount: x.l.planned - x.actual })),
+                  count: nearing.length,
                   link: { label: "Cost management", onClick: () => goTab("management") },
                 },
               ]}
@@ -182,13 +181,13 @@ export function DashboardTab() {
                 {
                   key: "trips", title: "Unlinked business trips", hint: "Not linked to budget lines.",
                   amount: sum(unlinkedTrips, (t) => t.cost),
-                  items: unlinkedTrips.map((t) => ({ id: t.id, name: `${t.employee} · ${t.destination}`, meta: `${t.ticketNo} · ${formatDateWithYear(t.end)}`, amount: t.cost })),
+                  count: unlinkedTrips.length,
                   link: { label: "Business trips", onClick: () => goTab("trips") },
                 },
                 {
                   key: "parts", title: "Unlinked spare parts", hint: "Not linked to budget lines.",
                   amount: sum(unlinkedParts, partCost),
-                  items: unlinkedParts.map((p) => ({ id: p.id, name: p.item, meta: `${p.quantity} × ${formatAmount(p.unitPrice)} · ${formatDateWithYear(p.date)}`, amount: partCost(p) })),
+                  count: unlinkedParts.length,
                   link: { label: "Spare parts", onClick: () => goTab("parts") },
                 },
               ]}
