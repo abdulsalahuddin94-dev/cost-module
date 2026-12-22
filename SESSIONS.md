@@ -2,10 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
-## 2026-12-22 — Attention required rows link out; Spare parts "Item" (Salma + Claude)
-- Attention required (`AttentionCard.tsx`): client request, rows no longer open a list of items. Each row is a link to the page that fixes its items (Cost management, Business trips, Spare parts) with an arrow icon at the end; rows with 0 show no arrow and are not clickable. Issues now pass a `count` instead of item lists.
-- Spare parts table: column "Item name" renamed "Item" (pushed earlier today).
-- Verified: `npm run build` OK; checked in the browser (Dark): arrows on rows with a count, the 0 row disabled, aria-labels "Overdue budget lines: 2. Open Cost management".
+## 2026-12-22 — Spare parts "Item" (Salma + Claude)
+- Spare parts table: column "Item name" renamed "Item".
+- Attention required stays as it was (rows open the list of items); a link-only version was tried and reverted the same day.
+- Verified: `npm run build` OK.
 
 ## 2026-12-21 — Dashboard polish (Salma + Claude)
 - Top cost destinations: amounts in the main text color (white in Dark, black in Light), fuller bars (solid for the first 40%, then a partial fade), 12px between cities.
