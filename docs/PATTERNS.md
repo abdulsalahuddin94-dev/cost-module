@@ -21,7 +21,7 @@ These are the behaviors PMO users already know. Cost follows them so both produc
 - Modal (centered) for short focused tasks and confirmations; side drawer for details, long forms and anything the user reads next to the page (rule in `DESIGN.md` > Overlays).
 - Confirmation popups: icon, title as a question ("Delete this item?"), one-line body that says what happens, Cancel + action button named after the action ("Delete", "Save", "Complete stage"). Destructive = Danger tone.
 - Saving a draft that removes items asks once with the count ("2 items have been deleted. Save to confirm..."); Cancel keeps the draft.
-- Unsaved changes: every way out of the page (Cancel, sidebar, breadcrumb, browser back) asks "Save changes before leaving?" (Leave without saving / Save changes; the X stays on the page). Refresh and tab close use the browser's own prompt (Salma, 2026-12-22).
+- Unsaved changes: every way out of the page (Cancel, sidebar, breadcrumb, browser back) asks "Leave without saving?" (Leave without saving / Continue editing; the X also stays on the page). Refresh and tab close use the browser's own prompt (Salma, 2026-12-23).
 - Success feedback is a toast (top right) with a plain check mark.
 
 ## Forms

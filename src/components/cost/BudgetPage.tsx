@@ -420,12 +420,12 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
         open={blocker.status === "blocked"}
         onOpenChange={(o) => !o && blocker.reset?.()}
         tone="warning"
-        title="Save changes before leaving?"
+        title="Leave without saving?"
         description="This budget has unsaved changes. If you leave without saving, they will be lost."
         cancelLabel="Leave without saving"
         onCancel={() => { leaving.current = true; blocker.proceed?.(); }}
-        confirmLabel="Save changes"
-        onConfirm={() => (commit() ? blocker.proceed?.() : blocker.reset?.())}
+        confirmLabel="Continue editing"
+        onConfirm={() => blocker.reset?.()}
       />
     </div>
   );

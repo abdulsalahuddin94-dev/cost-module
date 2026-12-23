@@ -32,7 +32,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
     - A main category = sum of its subcategories.
   - **Add budget line** popup (plus icon with tooltip "Add budget line"): Name (mandatory; English letters and numbers only), Cost category (mandatory; preselected and locked from the plus icon), Planned amount (⃁, mandatory; English numerals; must not exceed the remaining category planned budget when one is set: "Amount cannot exceed the category planned budget. Remaining ⃁ [amount]"), Date (mandatory; date picker limited to the selected financial year). Without a year: "Choose the budget Financial Year first".
   - **Buffer**: category planned budget − its budget lines, shown as a "Buffer (amount)" tag when positive.
-  - Budget lines can be edited and deleted; category and main category amounts recalculate. Nothing is saved until **Save budget**: leaving with unsaved changes asks "Save changes before leaving?" (Salma, 2026-12-22).
+  - Budget lines can be edited and deleted; category and main category amounts recalculate. Nothing is saved until **Save budget**: leaving with unsaved changes asks "Leave without saving?" (Leave without saving / Continue editing) (Salma, 2026-12-23).
   - **Save**: validates, saves the budget with its categories and lines, success message, back to the listing.
 - **Budget details**: all saved information; budget lines can be added under a category directly (no Edit needed). Editing and deleting budget lines is done from Edit budget only (Salma, 2026-12-22).
 - No general **Add budget line** CTA at the top of the page: lines are added from the plus icon of their category (Salma, 2026-12-22; the Google Doc still lists it).

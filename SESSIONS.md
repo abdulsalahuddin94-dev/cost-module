@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-23 — Budget: "Continue editing" in the unsaved changes popup (Salma + Claude)
+- Add / Edit budget popup: "Save changes" is now "Continue editing" and only closes the popup (nothing is saved); the title is "Leave without saving?". Saving is done with Save budget. PRD and PATTERNS copy updated.
+- Figma Cost Module: same texts in Add 8 and Edit 5 (frames renamed "Leave without saving").
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; both answers, the X, Cancel and the sidebar checked in the browser on Edit budget, popup in Dark and Light.
+
 ## 2026-12-22 — Dashboard: Spending overview is about planned (Salma + Claude)
 - Spending overview: the whole bar is the planned amount, split into Actual spending (solid) and Remaining budget (striped, planned − actual). "Available budget" and the fixed "Planned" line are gone; the end of the bar reads "Planned" with its amount. Percentages are of planned, not of the total budget.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser in Dark and Light with each figure hovered.
