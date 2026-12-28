@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Dashboard: Contracts analysis (Salma + Claude)
+- New section after Spare parts analysis with the same two chart types: Contracts – Monthly spending (blue bars) and Contracts – Cost by type (share bar and ranked list). They count the items received in the selected year, linked or not. PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; section checked in the browser in Dark and Light, and in a year without contracts. Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Reserved holds the budget for payment milestones (Salma + Claude)
 - Linking a contract reserves its full budget on the line; each milestone received moves its cost from Reserved to Actual (`reservedOf` = contract budget − received). Replaces "total budget, information only" from the entry below.
 - Reserved money is protected: manual spend, trips, spare parts and other contracts must fit planned − actual − reserved (`spendLimitError`, `spendAvailable`), the planned amount can't go below actual + reserved, and "Add actual spend" is disabled with a tooltip when all that is left is reserved.

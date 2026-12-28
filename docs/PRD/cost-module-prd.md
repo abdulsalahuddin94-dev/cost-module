@@ -94,6 +94,7 @@ No double counting of parent / child amounts (BR-34). Plus a **CapEx / OpEx** ch
 
 ## 10. Dashboard
 Defined separately.
+- **Contracts analysis** (Salma, 2026-12-28), after Spare parts analysis: "Contracts – Monthly spending" and "Contracts – Cost by type". Both count the actual spend items received in the selected year, by received date, from linked and unlinked contracts (same as Business trips and Spare parts).
 
 ## 11. Business rules
 BR-01 two levels · BR-02 main categories hold children · BR-03 children inherit Type · BR-04 inherited Type read-only · BR-05 only active categories for allocation · BR-06 annual budgets · BR-07 year mandatory · BR-08 total manual or calculated · BR-09 category budgets ≤ year budget · BR-10 main = sum of children · BR-11 lines belong to a category · BR-12 line dates inside the year · BR-13 line names English letters and numbers · BR-14 lines ≤ remaining category budget · BR-15 buffer · BR-16 current year default · BR-17 year filter lists budget years · BR-18 many spend records per line · BR-19 actual ≤ planned · BR-20 actual ≤ annual budget · BR-21 manual records editable · BR-22 system records not editable here · BR-23 utilization formula · BR-24 fully spent = Utilized · BR-25 zero spend + passed date = Overdue · BR-26 partial spend is never Overdue · BR-27 trips from another table · BR-28 linking a trip creates spend · BR-29 parts from another table · BR-30 part cost = price × quantity · BR-31 linking a part creates spend · BR-32 link changes update spend · BR-33 statistics recalculate · BR-34 no double counting.

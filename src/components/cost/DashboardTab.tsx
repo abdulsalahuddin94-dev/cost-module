@@ -64,6 +64,7 @@ export function DashboardTab() {
   const nearing = info.filter((x) => x.l.planned > 0 && x.actual >= 0.9 * x.l.planned && x.actual < x.l.planned);
   const trips = data.trips.filter((t) => yearOf(t.end) === year);
   const parts = data.parts.filter((p) => yearOf(p.date) === year);
+  const contractItems = data.contracts.flatMap((c) => c.items.map((i) => ({ ...i, type: c.type }))).filter((i) => yearOf(i.receivedDate) === year);
   const unlinkedTrips = trips.filter((t) => !t.lineId);
   const unlinkedParts = parts.filter((p) => !p.lineId);
 
@@ -99,6 +100,7 @@ export function DashboardTab() {
       actual: sum(spends.filter((s) => s.date.startsWith(key)), (s) => s.amount),
       trips: sum(trips.filter((t) => t.end.startsWith(key)), (t) => t.cost),
       parts: sum(parts.filter((p) => p.date.startsWith(key)), partCost),
+      contracts: sum(contractItems.filter((i) => i.receivedDate.startsWith(key)), (i) => i.cost),
     };
   });
   const monthlyTop = axisTop(Math.max(0, ...monthly.flatMap((x) => [x.planned, x.actual])));
@@ -111,6 +113,7 @@ export function DashboardTab() {
   const tripClasses = groupBy(trips, (t) => t.classification, (t) => t.cost);
   const destinations = groupBy(trips, (t) => t.destination, (t) => t.cost);
   const partReasons = groupBy(parts, (p) => p.reasoning, partCost);
+  const contractTypes = groupBy(contractItems, (i) => i.type, (i) => i.cost);
 
   const toolbar = (
     <PageActions>
@@ -264,6 +267,24 @@ export function DashboardTab() {
               ) : undefined}
             >
               {parts.length ? <ShareBreakdown slices={partReasons} onSlice={() => goTab("parts")} onOthers={(s) => setOthersOf({ title: "Spare parts – Cost by reasoning", slices: s })} /> : <ChartEmpty text={`No spare parts records for ${year}.`} />}
+            </Panel>
+          </div>
+
+          <h2 className="text-base font-medium text-foreground">Contracts analysis</h2>
+          <div className="grid gap-5 xl:grid-cols-2">
+            <Panel title="Contracts – Monthly spending" headerClassName="py-2">
+              {contractItems.length ? <MonthlyCost color="var(--chart-2)" height={216} values={monthly.map((m) => m.contracts)} year={year} onClick={() => goTab("contracts")} /> : <ChartEmpty text={`No contracts spend for ${year}.`} />}
+            </Panel>
+            <Panel
+              title="Contracts – Cost by type"
+              headerClassName="py-2"
+              aside={contractItems.length ? (
+                <span className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
+                  Total <Money value={sum(contractTypes, (t) => t.value)} className="text-xl font-semibold num-mono text-foreground" signClassName="text-muted-foreground" />
+                </span>
+              ) : undefined}
+            >
+              {contractItems.length ? <ShareBreakdown slices={contractTypes} onSlice={() => goTab("contracts")} onOthers={(s) => setOthersOf({ title: "Contracts – Cost by type", slices: s })} /> : <ChartEmpty text={`No contracts spend for ${year}.`} />}
             </Panel>
           </div>
         </div>
