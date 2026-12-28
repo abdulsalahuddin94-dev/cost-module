@@ -17,7 +17,7 @@ import { LinkedToCell } from "./LinkedToCell";
 import { useLinking } from "./LinkedRecords";
 
 const COLS = 7;
-const ITEM_GRID = "grid-cols-[minmax(220px,1fr)_180px_150px]";
+const ITEM_GRID = "grid-cols-3 gap-x-4";
 const NO_DATES: DateRangeValue = { from: "", to: "" };
 
 /** Contracts sub-page (PRD 7A): contracts received from CLM with their actual spend items; users only link them to budget lines. */
@@ -87,22 +87,20 @@ export function ContractsTab() {
     if (!open) return out;
     out.push(
       <StyledTableRow key={`${c.id}-items`} className="border-0 bg-transparent hover:bg-transparent [&>td]:!bg-transparent hover:[&>td]:!bg-transparent">
-        <StyledTableCell colSpan={COLS} className="px-4 pb-3 pt-1">
-          <div className="ml-4 border-l border-border pl-3">
-            <div className="overflow-hidden rounded-lg bg-table-header-bg">
-              <div className={cn("grid items-center px-5 py-3 text-sm font-normal text-table-header-fg", ITEM_GRID)}>
-                <span>Name of actual spend</span>
-                <span>Received date</span>
-                <span className="text-right">Cost (<RiyalSign />)</span>
-              </div>
-              {[...c.items].sort((a, b) => a.receivedDate.localeCompare(b.receivedDate)).map((i) => (
-                <div key={i.id} className={cn("grid items-center border-t border-border px-5 py-3 text-sm text-foreground transition-colors hover:bg-table-row-hover", ITEM_GRID)}>
-                  <span className="truncate" title={i.name}>{i.name}</span>
-                  <span>{formatDateWithYear(i.receivedDate)}</span>
-                  <span className="num-mono text-right">{formatAmount(i.cost)}</span>
-                </div>
-              ))}
+        <StyledTableCell colSpan={COLS} className="px-0 pb-3 pt-1">
+          <div className="overflow-hidden rounded-lg bg-table-header-bg">
+            <div className={cn("grid items-center pl-16 pr-5 py-3 text-sm font-normal text-table-header-fg", ITEM_GRID)}>
+              <span>Name of actual spend</span>
+              <span className="text-center">Received date</span>
+              <span className="text-right">Cost (<RiyalSign />)</span>
             </div>
+            {[...c.items].sort((a, b) => a.receivedDate.localeCompare(b.receivedDate)).map((i) => (
+              <div key={i.id} className={cn("grid items-center border-t border-border pl-16 pr-5 py-3 text-sm text-foreground transition-colors hover:bg-table-row-hover", ITEM_GRID)}>
+                <span className="truncate" title={i.name}>{i.name}</span>
+                <span className="text-center">{formatDateWithYear(i.receivedDate)}</span>
+                <span className="num-mono text-right">{formatAmount(i.cost)}</span>
+              </div>
+            ))}
           </div>
         </StyledTableCell>
       </StyledTableRow>,

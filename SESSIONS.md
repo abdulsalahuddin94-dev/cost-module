@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Nested tables: full width, even columns (Salma + Claude)
+- Contracts and Cost management: the nested actual spend table has the full width of the main table (no indent), with its columns spread evenly instead of pushed to the right.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; both pages checked in the browser, in Dark and Light. Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Contracts page (Salma + Claude)
 - New Cost sub-page Contracts (`?tab=contracts`, `ContractsTab.tsx`): contracts from CLM (name, type, start / end date, contract budget, approval date, linked to), each expanding to its actual spend items (name, received date, cost). Search, filters (Type, Date, Linked to), link / unlink to a budget line, empty state `cost-contracts`.
 - Items of a linked contract show in Cost management as actual spend with source "Contract" (read only, "Managed in Contracts") and count in every total. Deleting a budget or budget line unlinks its contracts.
