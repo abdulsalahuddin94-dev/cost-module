@@ -144,40 +144,42 @@ export function ManagementTab() {
     out.push(
       <StyledTableRow key={`${l.id}-spends`} className="border-0 bg-transparent hover:bg-transparent [&>td]:!bg-transparent hover:[&>td]:!bg-transparent">
         <StyledTableCell colSpan={COLS} className="px-0 pb-3 pt-1">
-          <div className="overflow-hidden rounded-lg bg-table-header-bg">
-            <div className={cn("grid items-center pl-16 pr-5 py-3 text-sm font-normal text-table-header-fg", SPEND_GRID)}>
-              <span>Name of actual spend</span>
-              <span>Source</span>
-              <span>Date</span>
-              <span className="text-right">Amount (<RiyalSign />)</span>
-              <span className="sr-only">Actions</span>
+          <div className="ml-8 border-l border-border pl-3">
+            <div className="overflow-hidden rounded-lg bg-table-header-bg">
+              <div className={cn("grid items-center px-5 py-3 text-sm font-normal text-table-header-fg", SPEND_GRID)}>
+                <span>Name of actual spend</span>
+                <span>Source</span>
+                <span>Date</span>
+                <span className="text-right">Amount (<RiyalSign />)</span>
+                <span className="sr-only">Actions</span>
+              </div>
+              {spends.map((s) => {
+                const manual = manualSpend(s);
+                return (
+                  <div key={s.id} className={cn("group grid items-center border-t border-border px-5 py-3 text-sm text-foreground transition-colors hover:bg-table-row-hover", SPEND_GRID)}>
+                    <span className="truncate" title={s.name}>{s.name}</span>
+                    <span>{SOURCE_LABEL[s.source]}</span>
+                    <span>{formatDateWithYear(s.date)}</span>
+                    <span className="num-mono text-right">{formatAmount(s.amount)}</span>
+                    <span className="flex justify-end">
+                      {manual ? (
+                        <TableRowActions onEdit={() => setSpendDialog({ open: true, line: l, editing: manual })} onDelete={() => setDeletingSpend(manual)} />
+                      ) : (
+                        // BR-22: records from business trips / spare parts / contracts are managed in their own section.
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="inline-flex h-9 w-9 items-center justify-center text-muted-foreground" aria-label={`Managed in ${SOURCE_SECTION[s.source as keyof typeof SOURCE_SECTION]}`}>
+                              <Lock className="h-4 w-4" />
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>Managed in {SOURCE_SECTION[s.source as keyof typeof SOURCE_SECTION]}</TooltipContent>
+                        </Tooltip>
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-            {spends.map((s) => {
-              const manual = manualSpend(s);
-              return (
-                <div key={s.id} className={cn("group grid items-center border-t border-border pl-16 pr-5 py-3 text-sm text-foreground transition-colors hover:bg-table-row-hover", SPEND_GRID)}>
-                  <span className="truncate" title={s.name}>{s.name}</span>
-                  <span>{SOURCE_LABEL[s.source]}</span>
-                  <span>{formatDateWithYear(s.date)}</span>
-                  <span className="num-mono text-right">{formatAmount(s.amount)}</span>
-                  <span className="flex justify-end">
-                    {manual ? (
-                      <TableRowActions onEdit={() => setSpendDialog({ open: true, line: l, editing: manual })} onDelete={() => setDeletingSpend(manual)} />
-                    ) : (
-                      // BR-22: records from business trips / spare parts / contracts are managed in their own section.
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="inline-flex h-9 w-9 items-center justify-center text-muted-foreground" aria-label={`Managed in ${SOURCE_SECTION[s.source as keyof typeof SOURCE_SECTION]}`}>
-                            <Lock className="h-4 w-4" />
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>Managed in {SOURCE_SECTION[s.source as keyof typeof SOURCE_SECTION]}</TooltipContent>
-                      </Tooltip>
-                    )}
-                  </span>
-                </div>
-              );
-            })}
           </div>
         </StyledTableCell>
       </StyledTableRow>,
