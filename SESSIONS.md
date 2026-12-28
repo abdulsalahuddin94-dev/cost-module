@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Demo: 2028 goes back to draft on refresh (Salma + Claude)
+- Every refresh restores the 2028 example draft when it was moved to Active or deleted (`withExampleDraft`), so the draft case is always visible. A 2028 budget saved as active is removed with its lines on refresh; edits to the draft itself are kept. Demo behavior only, not a business rule.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; move to Active, delete and edit, each followed by a refresh, checked in the browser.
+
 ## 2026-12-28 — Add budget: two buttons in the leave popup (Salma + Claude)
 - "Save as draft" replaces "Continue editing" in the Add budget leave popup; the X stays on the page. The third button is removed from `ConfirmDialog`. Edit budget keeps "Continue editing".
 - Cancel on Add / Edit budget is now a secondary (grey) button.

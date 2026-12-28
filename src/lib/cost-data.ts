@@ -188,6 +188,21 @@ export function draftFromStore(data: CostData, year: number): BudgetDraft | null
   return { year, totalMode: b.totalMode, total: b.total, allocations: b.allocations, lines: linesInYear(data.lines, year) };
 }
 
+/** Removes a year's budget with its lines and their spend; linked trips, spare parts and contracts are unlinked. */
+export function withoutBudget(d: CostData, year: number): CostData {
+  const ids = new Set(linesInYear(d.lines, year).map((l) => l.id));
+  const unlink = <T extends { lineId: string | null }>(x: T): T => (x.lineId && ids.has(x.lineId) ? { ...x, lineId: null } : x);
+  return {
+    ...d,
+    budgets: d.budgets.filter((b) => b.year !== year),
+    lines: d.lines.filter((l) => !ids.has(l.id)),
+    spends: d.spends.filter((s) => !ids.has(s.lineId)),
+    trips: d.trips.map(unlink),
+    parts: d.parts.map(unlink),
+    contracts: d.contracts.map(unlink),
+  };
+}
+
 export const linesTotal = (lines: BudgetLine[], categoryId: string, excludeId?: string) =>
   lines.filter((l) => l.categoryId === categoryId && l.id !== excludeId).reduce((a, l) => a + l.planned, 0);
 
@@ -368,6 +383,14 @@ export function statistics(data: CostData, year: number, today = todayIso()) {
 /* ---------- Demo data ---------- */
 
 export const SEED_VERSION = 7;
+
+/** Demo only: every refresh brings the example draft back when its year was moved to Active or deleted. */
+export function withExampleDraft(data: CostData): CostData {
+  const example = seedData().drafts[0];
+  if (data.drafts.some((d) => d.year === example.year)) return data;
+  const freed = withoutBudget(data, example.year!);
+  return { ...freed, drafts: [...freed.drafts, example] };
+}
 
 export function seedData(): CostData {
   const C = (id: string, name: string, type: CategoryType, parentId: string | null = null, description = "", active = true): CostCategory =>

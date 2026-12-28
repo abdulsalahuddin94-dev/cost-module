@@ -13,7 +13,7 @@ import { formatDateWithYear } from "@/lib/date-format";
 import { Plus } from "@/lib/icons";
 import { toast } from "@/lib/toast";
 import {
-  allocatedTotal, draftFromStore, formatAmount, formatCompact, linesInYear, spendInYear, totalBudget, utilizationOf, type Budget, type SavedDraft,
+  allocatedTotal, draftFromStore, formatAmount, formatCompact, linesInYear, spendInYear, totalBudget, utilizationOf, withoutBudget, type Budget, type SavedDraft,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 
@@ -88,16 +88,7 @@ export function BudgetsTab() {
 
   function confirmDelete() {
     if (!deleting) return;
-    const ids = new Set(linesInYear(data.lines, deleting.year).map((l) => l.id));
-    update((d) => ({
-      ...d,
-      budgets: d.budgets.filter((b) => b.id !== deleting.id),
-      lines: d.lines.filter((l) => !ids.has(l.id)),
-      spends: d.spends.filter((s) => !ids.has(s.lineId)),
-      trips: d.trips.map((t) => (t.lineId && ids.has(t.lineId) ? { ...t, lineId: null } : t)),
-      parts: d.parts.map((p) => (p.lineId && ids.has(p.lineId) ? { ...p, lineId: null } : p)),
-      contracts: d.contracts.map((c) => (c.lineId && ids.has(c.lineId) ? { ...c, lineId: null } : c)),
-    }));
+    update((d) => withoutBudget(d, deleting.year));
     toast.done("Budget", "deleted");
     setDeleting(null);
   }
