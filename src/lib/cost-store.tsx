@@ -20,10 +20,22 @@ export function CostProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      if (Number(localStorage.getItem(VERSION_KEY)) === SEED_VERSION) {
+      const version = Number(localStorage.getItem(VERSION_KEY));
+      if (version === SEED_VERSION || version === 6) {
         const raw = localStorage.getItem(KEY);
-        // Data saved before drafts existed has no `drafts`.
-        if (raw) setData({ drafts: [], ...JSON.parse(raw) } as CostData);
+        if (raw) {
+          // Data saved before drafts existed has no `drafts`.
+          const saved = { drafts: [], ...JSON.parse(raw) } as CostData;
+          // v6 → v7 keeps the saved data and adds the example draft once, when its year is free.
+          if (version === 6) {
+            const taken = new Set([...saved.budgets, ...saved.drafts].map((b) => b.year));
+            saved.drafts = [...saved.drafts, ...seedData().drafts.filter((d) => !taken.has(d.year))];
+            // Stored with the marker below: this effect can run twice, and the second run must find the upgraded data.
+            localStorage.setItem(KEY, JSON.stringify(saved));
+          }
+          setData(saved);
+        }
+        localStorage.setItem(VERSION_KEY, String(SEED_VERSION));
       } else {
         // Old data goes first: it may lack fields the new model needs.
         localStorage.removeItem(KEY);

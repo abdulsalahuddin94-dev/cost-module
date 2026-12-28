@@ -35,7 +35,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
   - Budget lines can be edited and deleted; category and main category amounts recalculate. Nothing is saved until **Save budget**: leaving with unsaved changes asks "Leave without saving?" (Leave without saving / Continue editing) (Salma, 2026-12-23).
   - **Save**: validates, saves the budget with its categories and lines, success message, back to the listing.
 - **Drafts** (Salma, 2026-12-28): Budget management has two tabs under the title, **Active** and **Drafts**, each with its count.
-  - **Save as draft** on Add budget, and in its "Leave without saving?" popup (Leave without saving / Continue editing / Save as draft). Nothing is mandatory in a draft.
+  - **Save as draft** on Add budget, and in its "Leave without saving?" popup (Leave without saving / Save as draft; the X stays on the page). Nothing is mandatory in a draft.
   - Draft card: Financial year ("Not selected" when empty), Budget, Planned, number of budget lines, last saved date. Clicking it continues the draft; Save budget validates it and moves it to Active. Drafts can be deleted.
   - Drafts count in no statistic, and don't show in Cost management or the Dashboard. One budget per year, draft or active: a year that has a draft can't be picked for another budget. A category used in a draft can't be deleted.
   - A saved (active) budget can't go back to draft.

@@ -91,7 +91,7 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
   // Checked once: saving the budget removes its draft while this page is still open.
   const [draftMissing] = useState(() => !!draftId && !data.drafts.some((d) => d.id === draftId));
 
-  const freeYears = [currentYear - 1, currentYear, currentYear + 1, currentYear + 2].filter((y) => !budgetFor(data.budgets, y));
+  const freeYears = [currentYear - 1, currentYear, currentYear + 1, currentYear + 2, currentYear + 3].filter((y) => !budgetFor(data.budgets, y));
   // One budget per year, draft or active: a year that already has another draft can't be picked.
   const hasOtherDraft = (y: number) => data.drafts.some((d) => d.year === y && d.id !== draftId);
   const total = totalBudget(cats, draft);
@@ -350,7 +350,7 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
             </Button>
           ) : (
             <>
-              <Button variant="outline" onClick={() => leave(draftId ? "drafts" : undefined)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => leave(draftId ? "drafts" : undefined)}>Cancel</Button>
               {mode === "new" && (
                 <Button variant="outline" disabled={!dirty} onClick={() => { saveDraft(); leave("drafts"); }}>Save as draft</Button>
               )}
@@ -470,14 +470,8 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
         }
         cancelLabel="Leave without saving"
         onCancel={() => { leaving.current = true; blocker.proceed?.(); }}
-        {...(mode === "new"
-          ? {
-              middleLabel: "Continue editing",
-              onMiddle: () => blocker.reset?.(),
-              confirmLabel: "Save as draft",
-              onConfirm: leaveAsDraft,
-            }
-          : { confirmLabel: "Continue editing", onConfirm: () => blocker.reset?.() })}
+        confirmLabel={mode === "new" ? "Save as draft" : "Continue editing"}
+        onConfirm={mode === "new" ? leaveAsDraft : () => blocker.reset?.()}
       />
     </div>
   );

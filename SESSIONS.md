@@ -2,6 +2,12 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Add budget: two buttons in the leave popup (Salma + Claude)
+- "Save as draft" replaces "Continue editing" in the Add budget leave popup; the X stays on the page. The third button is removed from `ConfirmDialog`. Edit budget keeps "Continue editing".
+- Cancel on Add / Edit budget is now a secondary (grey) button.
+- Demo data: example draft for 2028. Saved demo data is kept and gets the example once (`SEED_VERSION` 7, no reset). Add budget now offers years up to three ahead, so 2029 can still be picked. PRD and PATTERNS copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; popup, Cancel and the example draft checked in the browser in Dark and Light, with new and older saved data.
+
 ## 2026-12-28 — Budget: save as draft, Active and Drafts tabs (Salma + Claude)
 - Add budget: new "Save as draft" button, also in the leave popup (`ConfirmDialog` can now take a third button, `middleLabel`). Budget management has Active and Drafts tabs (`?view=drafts`); a draft opens again on `/cost/budgets/new?draft=<id>`, and Save budget moves it to Active. PRD and PATTERNS copy updated.
 - Drafts are stored in `drafts`, apart from `budgets` and `lines`, so no figure counts them. Saved demo data is kept (no `SEED_VERSION` change). A year with a draft can't be picked again, and a category used in a draft can't be deleted.

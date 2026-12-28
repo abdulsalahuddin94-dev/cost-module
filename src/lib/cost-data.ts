@@ -367,7 +367,7 @@ export function statistics(data: CostData, year: number, today = todayIso()) {
 
 /* ---------- Demo data ---------- */
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 export function seedData(): CostData {
   const C = (id: string, name: string, type: CategoryType, parentId: string | null = null, description = "", active = true): CostCategory =>
@@ -411,6 +411,18 @@ export function seedData(): CostData {
     L("bl-old-pump", "Fire pump overhaul", "cat-hvac", 55_000, "2025-11-20"),
     L("bl-2027-chiller", "Chiller annual service", "cat-hvac", 80_000, "2027-04-10"),
   ];
+  // Example of an unfinished budget: some categories and lines are planned, the rest is still open.
+  const drafts: SavedDraft[] = [
+    {
+      id: "draft-2028", year: 2028, totalMode: "manual", total: 1_700_000, savedAt: "2026-12-22",
+      allocations: { "cat-contractors": 200_000, "cat-hvac": 220_000, "cat-tools": 90_000 },
+      lines: [
+        L("bl-2028-contract-q1", "Contract technicians Q1", "cat-contractors", 95_000, "2028-03-31"),
+        L("bl-2028-tower", "Cooling tower overhaul", "cat-hvac", 130_000, "2028-04-20"),
+        L("bl-2028-meters", "Vibration meters", "cat-tools", 48_000, "2028-02-15"),
+      ],
+    },
+  ];
   const S = (id: string, lineId: string, name: string, date: string, amount: number): ActualSpend => ({ id, lineId, name, date, amount });
   const spends: ActualSpend[] = [
     S("sp-1", "bl-contract-q3", "Invoice INV 3381", "2026-09-28", 90_000),
@@ -453,5 +465,5 @@ export function seedData(): CostData {
       [["Contactors and relays", "2026-08-12", 9_400], ["Cable lugs and glands", "2026-11-04", 6_250]]),
     K("ct-5", "Fire system inspection", "Service", "2026-12-01", "2027-11-30", 30_000, "2026-11-22", []),
   ];
-  return { categories, budgets, drafts: [], lines, spends, trips, parts, contracts };
+  return { categories, budgets, drafts, lines, spends, trips, parts, contracts };
 }

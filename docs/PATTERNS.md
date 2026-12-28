@@ -12,7 +12,7 @@ These are the behaviors PMO users already know. Cost follows them so both produc
 - Row actions are round icon buttons: Edit (pencil) and Delete (red trash); extra actions follow the same shape (`TableRowActions`). Status uses `StatusPill` / badges, never colored text alone.
 - Cost classifications follow PMO: CapEx uses `cost-capital` (indigo in Light, lavender in Dark) and OpEx uses `cost-operating` (blue), with colored text on a soft borderless fill. The donut keeps the same mapping through `--chart-capex` (theme accent) and `--chart-opex` (blue).
 - CapEx / OpEx badges are `Pill shape="rounded"` (8px corners, never a pill), and sit immediately to the right of the full category name, vertically centered beside the whole text block — never below it or pushed to the far edge of the cell. Cost management category names wrap when needed rather than truncate (Salma, 2026-12-16).
-- Page buttons: one Primary (filled) for the main action; any other button beside it is `variant="outline"` (lavender border and text, like PMO "My actions"). `secondary` (gray) is not used for page or toolbar buttons.
+- Page buttons: one Primary (filled) for the main action; any other button beside it is `variant="outline"` (lavender border and text, like PMO "My actions"). `secondary` (gray) is only for Cancel (Salma, 2026-12-28), not for other page or toolbar buttons.
 - Pagination under every table that can grow (`TablePagination`).
 - Filters open in a side drawer with groups (multi-select with search for long lists), Apply / Reset in the drawer footer; active filters show as removable chips.
 - Tables keep readable widths; long text truncates with a tooltip, never wraps the row height out of shape.
@@ -21,7 +21,7 @@ These are the behaviors PMO users already know. Cost follows them so both produc
 - Modal (centered) for short focused tasks and confirmations; side drawer for details, long forms and anything the user reads next to the page (rule in `DESIGN.md` > Overlays).
 - Confirmation popups: icon, title as a question ("Delete this item?"), one-line body that says what happens, Cancel + action button named after the action ("Delete", "Save", "Complete stage"). Destructive = Danger tone.
 - Saving a draft that removes items asks once with the count ("2 items have been deleted. Save to confirm..."); Cancel keeps the draft.
-- Unsaved changes: every way out of the page (Cancel, sidebar, breadcrumb, browser back) asks "Leave without saving?" (Leave without saving / Continue editing; the X also stays on the page). Refresh and tab close use the browser's own prompt (Salma, 2026-12-23). Where the page can save a draft (Add budget), the popup also has "Save as draft" as its main button (Salma, 2026-12-28).
+- Unsaved changes: every way out of the page (Cancel, sidebar, breadcrumb, browser back) asks "Leave without saving?" (Leave without saving / Continue editing; the X also stays on the page). Refresh and tab close use the browser's own prompt (Salma, 2026-12-23). Where the page can save a draft (Add budget), "Save as draft" replaces "Continue editing"; popups keep two buttons at most (Salma, 2026-12-28).
 - Success feedback is a toast (top right) with a plain check mark.
 
 ## Forms
