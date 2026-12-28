@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Contracts: no "Linked to" filter (Salma + Claude)
+- Contracts filter drawer has only Type and Date; the Linked to column stays. PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; drawer checked in the browser.
+
 ## 2026-12-28 — Nested tables: full width, even columns (Salma + Claude)
 - Contracts and Cost management: the nested actual spend table reaches the right edge of the main table and keeps the vertical guide line on its left, with its columns spread evenly instead of pushed to the right.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; both pages checked in the browser, in Dark and Light. Figma not updated yet (waits for approval).

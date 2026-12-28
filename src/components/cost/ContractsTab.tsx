@@ -26,7 +26,6 @@ export function ContractsTab() {
   const [query, setQuery] = useState("");
   const [types, setTypes] = useState<string[]>([]);
   const [dates, setDates] = useState<DateRangeValue>(NO_DATES);
-  const [linked, setLinked] = useState("all");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const { lineName, link, unlink, dialogs } = useLinking("contracts");
 
@@ -36,8 +35,7 @@ export function ContractsTab() {
       (!q || c.name.toLowerCase().includes(q)) &&
       (types.length === 0 || types.includes(c.type)) &&
       (!dates.from || c.start >= dates.from) &&
-      (!dates.to || c.end <= dates.to) &&
-      (linked === "all" || (linked === "linked") === !!c.lineId))
+      (!dates.to || c.end <= dates.to))
     .sort((a, b) => b.start.localeCompare(a.start));
   const pager = usePagination(contracts);
   const target = (c: Contract) => ({ id: c.id, label: c.name, amount: contractSpend(c), date: c.start, lineId: c.lineId });
@@ -122,10 +120,6 @@ export function ContractsTab() {
             options: [...new Set(data.contracts.map((c) => c.type))].sort().map((t) => ({ value: t, label: t })),
           },
           { key: "dates", label: "Date", mode: "daterange", value: dates, onChange: setDates },
-          {
-            key: "linked", label: "Linked to", value: linked, onChange: setLinked,
-            options: [{ value: "all", label: "All" }, { value: "linked", label: "Linked to a budget line" }, { value: "unlinked", label: "Not linked" }],
-          },
         ]}
       />
 
