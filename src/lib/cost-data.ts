@@ -234,6 +234,10 @@ export const partCost = (p: SparePart) => p.unitPrice * p.quantity;
 
 export const contractSpend = (c: Contract) => c.items.reduce((a, i) => a + i.cost, 0);
 
+/** Reserved on a budget line: the total budget of the contracts linked to it (PRD 7A). */
+export const reservedOf = (data: CostData, lineId: string) =>
+  data.contracts.filter((c) => c.lineId === lineId).reduce((a, c) => a + c.budget, 0);
+
 /** PRD 6.6 / 7.6 / 7A: a linked trip or spare part, and each item of a linked contract, shows as a system-generated actual spend record. */
 export function allSpends(data: CostData): SpendRow[] {
   return [

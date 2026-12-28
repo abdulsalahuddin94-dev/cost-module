@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { formatDateWithYear } from "@/lib/date-format";
 import {
   SOURCE_LABEL, SOURCE_SECTION, STATUS_LABEL, TYPE_LABEL, TYPE_TONE, actualOf, budgetFor, categoryPath, categoryType,
-  formatAmount, linesInYear, spendsOf, statistics, statusOf, todayIso, utilizationOf, yearOf,
+  formatAmount, linesInYear, reservedOf, spendsOf, statistics, statusOf, todayIso, utilizationOf, yearOf,
   type ActualSpend, type BudgetLine, type CategoryType, type CostStatus, type SpendRow,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
@@ -36,7 +36,7 @@ const STATUS_TONE: Record<CostStatus, string> = {
   overdue: "border-rag-red/50 bg-rag-red/10 text-rag-red",
 };
 
-const COLS = 8;
+const COLS = 9;
 const SPEND_GRID = "gap-x-4 grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(108px,1fr)]";
 
 /** Cost management sub-page (PRD 4, 5, 9): budget lines of a financial year, their actual spend and statistics. */
@@ -95,6 +95,7 @@ export function ManagementTab() {
     const expandable = spends.length > 0;
     const open = expanded[l.id] ?? false;
     const { actual, utilization, status } = lineInfo(l);
+    const reserved = reservedOf(data, l.id);
     const category = data.categories.find((c) => c.id === l.categoryId);
     const type = categoryType(data.categories, l.categoryId);
     const out: React.ReactNode[] = [
@@ -127,6 +128,7 @@ export function ManagementTab() {
           </span>
         </StyledTableCell>
         <StyledTableCell className="num-mono text-right">{formatAmount(l.planned)}</StyledTableCell>
+        <StyledTableCell className="num-mono text-right">{reserved > 0 ? formatAmount(reserved) : "—"}</StyledTableCell>
         <StyledTableCell className="num-mono text-right">{actual > 0 ? formatAmount(actual) : "—"}</StyledTableCell>
         <StyledTableCell className="num-mono text-right text-foreground">{utilization}%</StyledTableCell>
         <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(l.date)}</StyledTableCell>
@@ -255,6 +257,7 @@ export function ManagementTab() {
                     <StyledTableHead>Name</StyledTableHead>
                     <StyledTableHead>Category / type</StyledTableHead>
                     <StyledTableHead className="text-right">Planned (<RiyalSign />)</StyledTableHead>
+                    <StyledTableHead className="text-right">Reserved (<RiyalSign />)</StyledTableHead>
                     <StyledTableHead className="text-right">Actual (<RiyalSign />)</StyledTableHead>
                     <StyledTableHead className="text-right">Utilization</StyledTableHead>
                     <StyledTableHead>Date</StyledTableHead>

@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Cost management: Reserved column (Salma + Claude)
+- Cost management table: new Reserved column between Planned and Actual, the total budget of the contracts linked to the budget line ("—" when none, `reservedOf`). Information only; totals and status don't use it. PRD copy and question Q17 added.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; table checked in the browser in Dark and Light, and after linking a contract.
+
 ## 2026-12-28 — Contracts: no "Linked to" filter (Salma + Claude)
 - Contracts filter drawer has only Type and Date; the Linked to column stays. PRD copy updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; drawer checked in the browser.
