@@ -48,6 +48,9 @@ export type BusinessTrip = {
   lineId: string | null;
 };
 
+/** PRD 6: the classifications a trip can have. */
+export const TRIP_CLASSIFICATIONS = ["Corrective", "Preventive", "Training", "Certification"];
+
 export type SparePart = {
   id: string;
   item: string;

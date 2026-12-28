@@ -31,7 +31,13 @@ export function AmountInput({
       placeholder={placeholder}
       aria-invalid={invalid}
       className={className}
-      onFocus={() => setFocused(true)}
+      onFocus={(e) => {
+        const el = e.currentTarget;
+        const allSelected = el.value !== "" && el.selectionStart === 0 && el.selectionEnd === el.value.length;
+        setFocused(true);
+        // Dropping the commas clears the selection Tab makes, so typing would append to the old amount.
+        if (allSelected) requestAnimationFrame(() => el.select());
+      }}
       onBlur={() => setFocused(false)}
       onChange={(e) => {
         const raw = e.target.value.replace(/,/g, "");

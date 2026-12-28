@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Business trips: edit an unlinked trip (Salma + Claude)
+- Business trips: rows that are not linked show an Edit pencil on hover, beside "Budget line". The Edit business trip popup (`TripDialog.tsx`) changes only Classification (dropdown), Ticket no. and Cost, all mandatory. Linked rows have no Edit (unlink first). PRD copy updated.
+- `AmountInput` (all amount fields): tabbing into a filled amount and typing now replaces it; before, the new digits were added to the old amount.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; hover, required errors, saving and the linked row checked in the browser, row and popup in Dark and Light. Figma not updated yet (waits for approval).
+
 ## 2026-12-23 — Budget: "Continue editing" in the unsaved changes popup (Salma + Claude)
 - Add / Edit budget popup: "Save changes" is now "Continue editing" and only closes the popup (nothing is saved); the title is "Leave without saving?". Saving is done with Save budget. PRD and PATTERNS copy updated.
 - Figma Cost Module: same texts in Add 8 and Edit 5 (frames renamed "Leave without saving").

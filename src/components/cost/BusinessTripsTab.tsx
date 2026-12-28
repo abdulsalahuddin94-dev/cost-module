@@ -11,13 +11,15 @@ import { formatAmount, type BusinessTrip } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { LinkedToCell } from "./LinkedToCell";
 import { useLinking } from "./LinkedRecords";
+import { TripDialog } from "./TripDialog";
 
-/** Business trips sub-page (PRD 6): trips received from another table; users only link them to budget lines. */
+/** Business trips sub-page (PRD 6): trips received from another table; users link them to budget lines and edit the unlinked ones. */
 export function BusinessTripsTab() {
   const { data } = useCost();
   const [query, setQuery] = useState("");
   const [classes, setClasses] = useState<string[]>([]);
   const [linked, setLinked] = useState("all");
+  const [editing, setEditing] = useState<BusinessTrip | null>(null);
   const { lineName, link, unlink, dialogs } = useLinking("trips");
 
   const q = query.trim().toLowerCase();
@@ -65,7 +67,7 @@ export function BusinessTripsTab() {
                 <StyledTableHead>Classification</StyledTableHead>
                 <StyledTableHead>Ticket no.</StyledTableHead>
                 <StyledTableHead className="text-right">Cost (<RiyalSign />)</StyledTableHead>
-                <StyledTableHead className="w-56 text-center">Linked to</StyledTableHead>
+                <StyledTableHead className="w-64 text-center">Linked to</StyledTableHead>
               </StyledTableHeaderRow>
             </StyledTableHeader>
             <StyledTableBody>
@@ -79,7 +81,7 @@ export function BusinessTripsTab() {
                   <StyledTableCell className="num-mono">{t.ticketNo}</StyledTableCell>
                   <StyledTableCell className="num-mono text-right text-foreground">{formatAmount(t.cost)}</StyledTableCell>
                   <StyledTableCell className="text-center">
-                    <LinkedToCell lineName={lineName(t.lineId)} onLink={() => link(target(t))} onUnlink={() => unlink(target(t))} />
+                    <LinkedToCell lineName={lineName(t.lineId)} onLink={() => link(target(t))} onUnlink={() => unlink(target(t))} onEdit={() => setEditing(t)} />
                   </StyledTableCell>
                 </StyledTableRow>
               ))}
@@ -89,6 +91,7 @@ export function BusinessTripsTab() {
         </EmptyRegion>
       )}
       {dialogs}
+      <TripDialog trip={editing} onClose={() => setEditing(null)} />
     </div>
   );
 }

@@ -60,6 +60,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 ## 6. Business trips
 - Records come from another database table (not created by users). Empty state when none. Paginated table: Employee name, Department, Destination, Start / end date, Classification (Corrective, Preventive, Training, Certification…), Ticket no., Cost, Linked to. (Cost date removed, Salma 2026-12-21; the trip's end date is used instead.)
 - **Linked to**: a "Budget line" button opens **Link to a budget line** (Category hierarchical → Budget line). Once linked: shows the line name; actions Edit link, Unlink (the trip stays).
+- **Edit** (Salma, 2026-12-28): only trips that are not linked, from a pencil on row hover. The **Edit business trip** popup changes Classification (dropdown), Ticket no. and Cost, all mandatory; the other fields stay as received. A linked trip has no Edit: unlink it first.
 - Linking creates an actual spend record under the line: Name = employee name + ticket no., Date = trip end date, Amount = cost. Not editable from Cost management; link changes are reflected there.
 
 ## 7. Spare parts
