@@ -15,13 +15,15 @@ type Errors = Partial<Record<"category" | "line", React.ReactNode>>;
  * so it has to fit the line's planned amount and the year budget (BR-19, BR-20).
  */
 export function LinkLineDialog({
-  open, recordId, recordLabel, amount, year, currentLineId, onSave, onClose,
+  open, recordId, recordLabel, amount, amountLabel = "Cost", year, currentLineId, onSave, onClose,
 }: {
   open: boolean;
   /** Id of the trip, spare part or contract; its own spend record is left out of the limit check when re-linking. */
   recordId: string;
   recordLabel: string;
   amount: number;
+  /** What `amount` is: "Cost", or "Contract budget" for contracts, which reserve their full budget. */
+  amountLabel?: string;
   year: number;
   currentLineId: string | null;
   onSave: (lineId: string) => void;
@@ -51,8 +53,9 @@ export function LinkLineDialog({
     if (!lineId) next.line = "Select the budget line";
     if (line) {
       const limit = spendLimitError(data, rows, line, amount, recordId);
-      if (limit?.kind === "planned") next.line = <>The cost exceeds this line&apos;s planned amount. Remaining <Money value={limit.remaining} /></>;
-      if (limit?.kind === "budget") next.line = <>The cost exceeds the {year} budget. Remaining <Money value={limit.remaining} /></>;
+      const held = limit && limit.reserved > 0 ? <> (<Money value={limit.reserved} /> reserved for contracts)</> : null;
+      if (limit?.kind === "planned") next.line = <>The {amountLabel.toLowerCase()} exceeds this line&apos;s planned amount. Remaining <Money value={limit.remaining} />{held}</>;
+      if (limit?.kind === "budget") next.line = <>The {amountLabel.toLowerCase()} exceeds the {year} budget. Remaining <Money value={limit.remaining} />{held}</>;
     }
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -62,7 +65,7 @@ export function LinkLineDialog({
   return (
     <FormDialog open={open} onOpenChange={(o) => !o && onClose()} title="Link to a budget line" submitLabel="Save" onSubmit={save}>
       <p className="-mt-2 text-sm text-muted-foreground">
-        <span className="text-foreground">{recordLabel}</span> · Cost <Money value={amount} /> · {year}
+        <span className="text-foreground">{recordLabel}</span> · {amountLabel} <Money value={amount} /> · {year}
       </p>
       {yearLines.length === 0 && (
         <p className="rounded-lg border border-rag-amber/40 bg-rag-amber/10 px-3 py-2 text-sm text-foreground">

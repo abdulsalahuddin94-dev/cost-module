@@ -2,6 +2,12 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Reserved holds the budget for payment milestones (Salma + Claude)
+- Linking a contract reserves its full budget on the line; each milestone received moves its cost from Reserved to Actual (`reservedOf` = contract budget − received). Replaces "total budget, information only" from the entry below.
+- Reserved money is protected: manual spend, trips, spare parts and other contracts must fit planned − actual − reserved (`spendLimitError`, `spendAvailable`), the planned amount can't go below actual + reserved, and "Add actual spend" is disabled with a tooltip when all that is left is reserved.
+- Linking a contract now checks its full budget, not only the items received. Demo contract Technician outsourcing is 45,000; `SEED_VERSION` 6.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; column, disabled button, refused and accepted links, and a refused manual spend checked in the browser. Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Cost management: Reserved column (Salma + Claude)
 - Cost management table: new Reserved column between Planned and Actual, the total budget of the contracts linked to the budget line ("—" when none, `reservedOf`). Information only; totals and status don't use it. PRD copy and question Q17 added.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; table checked in the browser in Dark and Light, and after linking a contract.

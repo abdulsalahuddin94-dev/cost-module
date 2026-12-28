@@ -38,6 +38,7 @@ export function useLinking(kind: keyof typeof ENTITY) {
         recordId={linking?.id ?? ""}
         recordLabel={linking?.label ?? ""}
         amount={linking?.amount ?? 0}
+        amountLabel={kind === "contracts" ? "Contract budget" : undefined}
         year={linking ? yearOf(linking.date) : 0}
         currentLineId={linking?.lineId ?? null}
         onClose={() => setLinking(null)}
@@ -54,7 +55,7 @@ export function useLinking(kind: keyof typeof ENTITY) {
         tone="warning"
         icon={Unlink}
         title={`Unlink "${unlinking?.label}"?`}
-        description={`${kind === "contracts" ? "Its actual spend items are" : "Its cost is"} removed from the actual spend of "${lineName(unlinking?.lineId ?? null)}". The record stays here.`}
+        description={`${kind === "contracts" ? "Its actual spend items are removed and its reserved budget is released from" : "Its cost is removed from the actual spend of"} "${lineName(unlinking?.lineId ?? null)}". The record stays here.`}
         confirmLabel="Unlink"
         onConfirm={() => {
           if (!unlinking) return;

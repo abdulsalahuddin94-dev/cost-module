@@ -4,7 +4,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { linesInYear, newId, spendAvailable, spendLimitError, yearOf, type ActualSpend, type BudgetLine } from "@/lib/cost-data";
+import { linesInYear, newId, reservedOf, spendAvailable, spendLimitError, yearOf, type ActualSpend, type BudgetLine } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { Money, RiyalSign } from "@/components/Riyal";
 import { toast } from "@/lib/toast";
@@ -45,6 +45,7 @@ export function SpendDialog({
   const lineYear = target ? yearOf(target.date) : year;
   const categoryLines = yearLines.filter((l) => l.categoryId === categoryId).sort((a, b) => a.name.localeCompare(b.name));
 
+  const reserved = target ? reservedOf(data, target.id) : 0;
   const available = target ? spendAvailable(data, rows, target, editing?.id) : null;
 
   function save() {
@@ -58,8 +59,9 @@ export function SpendDialog({
     else if (!(value > 0)) next.amount = "Enter an amount greater than 0";
     if (target && !next.amount) {
       const limit = spendLimitError(data, rows, target, value, editing?.id);
-      if (limit?.kind === "planned") next.amount = <>Exceeds the planned amount. Remaining <Money value={limit.remaining} /></>;
-      if (limit?.kind === "budget") next.amount = <>Exceeds the {lineYear} budget. Remaining <Money value={limit.remaining} /></>;
+      const held = limit && limit.reserved > 0 ? <> (<Money value={limit.reserved} /> reserved for contracts)</> : null;
+      if (limit?.kind === "planned") next.amount = <>Exceeds the planned amount. Remaining <Money value={limit.remaining} />{held}</>;
+      if (limit?.kind === "budget") next.amount = <>Exceeds the {lineYear} budget. Remaining <Money value={limit.remaining} />{held}</>;
     }
     setErrors(next);
     if (Object.keys(next).length || !target) return;
@@ -124,7 +126,7 @@ export function SpendDialog({
         />
       </Field>
       <Field label={<>Amount (<RiyalSign />)</>} htmlFor="sp-amount" error={errors.amount}
-        note={available !== null ? <>Buffer available on this budget line: <Money value={available} /></> : undefined}>
+        note={available !== null ? <>Buffer available on this budget line: <Money value={available} />{reserved > 0 && <> (<Money value={reserved} /> reserved for contracts)</>}</> : undefined}>
         <AmountInput
           id="sp-amount"
           value={amount}

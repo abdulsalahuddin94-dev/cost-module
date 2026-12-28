@@ -11,7 +11,7 @@ import { EmptyRegion } from "@/lib/empty-preview";
 import { ChevronDown, ChevronUp } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { formatDateWithYear } from "@/lib/date-format";
-import { contractSpend, formatAmount, type Contract } from "@/lib/cost-data";
+import { contractCommitment, formatAmount, type Contract } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { LinkedToCell } from "./LinkedToCell";
 import { useLinking } from "./LinkedRecords";
@@ -38,7 +38,7 @@ export function ContractsTab() {
       (!dates.to || c.end <= dates.to))
     .sort((a, b) => b.start.localeCompare(a.start));
   const pager = usePagination(contracts);
-  const target = (c: Contract) => ({ id: c.id, label: c.name, amount: contractSpend(c), date: c.start, lineId: c.lineId });
+  const target = (c: Contract) => ({ id: c.id, label: c.name, amount: contractCommitment(c), date: c.start, lineId: c.lineId });
 
   const expandableIds = pager.pageItems.filter((c) => c.items.length > 0).map((c) => c.id);
   const anyExpanded = expandableIds.some((id) => expanded[id]);

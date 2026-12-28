@@ -234,9 +234,18 @@ export const partCost = (p: SparePart) => p.unitPrice * p.quantity;
 
 export const contractSpend = (c: Contract) => c.items.reduce((a, i) => a + i.cost, 0);
 
-/** Reserved on a budget line: the total budget of the contracts linked to it (PRD 7A). */
+/** What a contract needs on its budget line: its full budget, or its spend when that already passed the budget. */
+export const contractCommitment = (c: Contract) => Math.max(c.budget, contractSpend(c));
+
+/**
+ * Reserved on a budget line (PRD 7A): the part of its linked contracts' budgets not received yet. Each payment
+ * milestone moves its cost from reserved to actual, and no other spend can use what is reserved.
+ */
 export const reservedOf = (data: CostData, lineId: string) =>
-  data.contracts.filter((c) => c.lineId === lineId).reduce((a, c) => a + c.budget, 0);
+  data.contracts.filter((c) => c.lineId === lineId).reduce((a, c) => a + contractCommitment(c) - contractSpend(c), 0);
+
+const reservedInYear = (data: CostData, year: number) =>
+  linesInYear(data.lines, year).reduce((a, l) => a + reservedOf(data, l.id), 0);
 
 /** PRD 6.6 / 7.6 / 7A: a linked trip or spare part, and each item of a linked contract, shows as a system-generated actual spend record. */
 export function allSpends(data: CostData): SpendRow[] {
@@ -283,28 +292,31 @@ export function spendInYear(data: CostData, rows: SpendRow[], year: number, excl
 
 /**
  * Checks a new actual spend amount against its line's planned amount (BR-19) and the
- * year budget (BR-20). Returns which limit is passed and what is left, or null when it fits.
+ * year budget (BR-20), both less what is reserved for contracts. Returns which limit is passed,
+ * what is left and how much is reserved, or null when it fits.
  */
 export function spendLimitError(
   data: CostData, rows: SpendRow[], line: BudgetLine, amount: number, excludeId?: string,
-): { kind: "planned" | "budget"; remaining: number } | null {
-  const remaining = line.planned - actualOf(rows, line.id, excludeId);
-  if (amount > remaining) return { kind: "planned", remaining: Math.max(0, remaining) };
+): { kind: "planned" | "budget"; remaining: number; reserved: number } | null {
+  const reserved = reservedOf(data, line.id);
+  const remaining = line.planned - actualOf(rows, line.id, excludeId) - reserved;
+  if (amount > remaining) return { kind: "planned", remaining: Math.max(0, remaining), reserved };
   const year = yearOf(line.date);
   const draft = draftFromStore(data, year);
   const budget = draft ? totalBudget(data.categories, draft) : 0;
-  const left = budget - spendInYear(data, rows, year, excludeId);
-  if (amount > left) return { kind: "budget", remaining: Math.max(0, left) };
+  const yearReserved = reservedInYear(data, year);
+  const left = budget - spendInYear(data, rows, year, excludeId) - yearReserved;
+  if (amount > left) return { kind: "budget", remaining: Math.max(0, left), reserved: yearReserved };
   return null;
 }
 
-/** What can still be spent on a budget line: its unspent planned amount, capped by what is left of the year budget. */
+/** What can still be spent on a budget line: its unspent and unreserved planned amount, capped by what is left of the year budget. */
 export function spendAvailable(data: CostData, rows: SpendRow[], line: BudgetLine, excludeId?: string): number {
-  const lineLeft = line.planned - actualOf(rows, line.id, excludeId);
+  const lineLeft = line.planned - actualOf(rows, line.id, excludeId) - reservedOf(data, line.id);
   const year = yearOf(line.date);
   const draft = draftFromStore(data, year);
   const budget = draft ? totalBudget(data.categories, draft) : 0;
-  const yearLeft = budget - spendInYear(data, rows, year, excludeId);
+  const yearLeft = budget - spendInYear(data, rows, year, excludeId) - reservedInYear(data, year);
   return Math.max(0, Math.min(lineLeft, yearLeft));
 }
 
@@ -350,7 +362,7 @@ export function statistics(data: CostData, year: number, today = todayIso()) {
 
 /* ---------- Demo data ---------- */
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
 
 export function seedData(): CostData {
   const C = (id: string, name: string, type: CategoryType, parentId: string | null = null, description = "", active = true): CostCategory =>
@@ -430,7 +442,7 @@ export function seedData(): CostData {
       [["Site preparation", "2026-10-06", 40_000], ["Insulation materials", "2026-10-20", 80_000]], "bl-roof"),
     K("ct-2", "Chiller maintenance services", "Maintenance", "2026-01-01", "2026-12-31", 48_000, "2025-12-10",
       [["Quarterly service Q1", "2026-03-31", 12_000], ["Quarterly service Q2", "2026-06-30", 12_000], ["Quarterly service Q3", "2026-09-30", 12_000]]),
-    K("ct-3", "Technician outsourcing", "Service", "2026-07-01", "2026-12-31", 60_000, "2026-06-18",
+    K("ct-3", "Technician outsourcing", "Service", "2026-07-01", "2026-12-31", 45_000, "2026-06-18",
       [["Technicians October", "2026-10-31", 15_000], ["Technicians November", "2026-11-30", 15_000]]),
     K("ct-4", "Electrical spares supply", "Supply", "2026-06-01", "2027-05-31", 40_000, "2026-05-20",
       [["Contactors and relays", "2026-08-12", 9_400], ["Cable lugs and glands", "2026-11-04", 6_250]]),

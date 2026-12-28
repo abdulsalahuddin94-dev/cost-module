@@ -410,7 +410,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
         tone="danger"
         title={`Delete "${deletingLine?.name}"?`}
         description={
-          deletingLine && actualOf(rows, deletingLine.id) > 0
+          deletingLine && (actualOf(rows, deletingLine.id) > 0 || data.contracts.some((c) => c.lineId === deletingLine.id))
             ? "Its actual spend records are deleted and linked business trips, spare parts and contracts are unlinked. Category amounts are recalculated. Save the budget to confirm."
             : "Category amounts are recalculated. Save the budget to confirm."
         }

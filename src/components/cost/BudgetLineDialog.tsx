@@ -6,7 +6,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Money, RiyalSign } from "@/components/Riyal";
 import {
-  actualOf, draftFromStore, isCategoryUsable, isEnglishName, isLeaf, linesTotal, newId, yearRemainingFor,
+  actualOf, draftFromStore, isCategoryUsable, isEnglishName, isLeaf, linesTotal, newId, reservedOf, yearRemainingFor,
   type BudgetDraft, type BudgetLine,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
@@ -87,12 +87,17 @@ export function BudgetLineDialog({
 
     if (available !== null && !next.planned) {
       const actual = editing ? actualOf(rows, editing.id) : 0;
+      const reserved = editing ? reservedOf(data, editing.id) : 0;
       if (value > available) {
         next.planned = allocation !== undefined
           ? <>Amount cannot exceed the category planned budget. Remaining <Money value={available} /></>
           : <>Amount cannot exceed the year budget. Remaining <Money value={available} /></>;
       }
-      if (!next.planned && value < actual) next.planned = <>Can&apos;t be less than its actual spend (<Money value={actual} />)</>;
+      if (!next.planned && value < actual + reserved) {
+        next.planned = reserved > 0
+          ? <>Can&apos;t be less than its actual spend and the budget reserved for contracts (<Money value={actual + reserved} />)</>
+          : <>Can&apos;t be less than its actual spend (<Money value={actual} />)</>;
+      }
     }
     setErrors(next);
     if (Object.keys(next).length) return;

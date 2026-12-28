@@ -74,7 +74,8 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 - A contract row expands to its **actual spend items**: Name, Received date, Cost. A contract with no items yet has no expand arrow.
 - **Filter:** Type, Date (same rule as Business trips). Search by contract name.
 - Same link / unlink flow as Business trips, for the whole contract. Every item of a linked contract shows under the budget line in Cost management: Name = item name, Source = Contract, Date = received date, Amount = cost. Not editable there. Items of an unlinked contract don't count as actual spend.
-- Cost management has a **Reserved** column after Planned: the total budget of the contracts linked to the budget line, or "—" when there are none. It is information only: it doesn't change actual, utilization, status or the statistics (Salma, 2026-12-28).
+- **Reserved** (Salma, 2026-12-28): linking a contract reserves its full budget on the budget line, so its payment milestones (the contract's actual spend items) always have their budget. Each milestone received moves its cost from Reserved to Actual: Reserved = contract budget − milestones received, summed over the line's contracts. Cost management shows it in a column after Planned ("—" when nothing is reserved).
+- Reserved money can't be used by anything else: manual spend, business trips, spare parts and other contracts must fit planned − actual − reserved, and a line's planned amount can't go below actual + reserved. A contract can be linked only when its full budget fits. Unlinking releases what is reserved.
 
 ## 8. Calculations
 - Total budget: manual, or sum of category budgets. Category planned budget: manual, or sum of its lines. Main category: sum of its children. Buffer = category planned budget − its lines.

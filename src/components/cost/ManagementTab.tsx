@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { formatDateWithYear } from "@/lib/date-format";
 import {
   SOURCE_LABEL, SOURCE_SECTION, STATUS_LABEL, TYPE_LABEL, TYPE_TONE, actualOf, budgetFor, categoryPath, categoryType,
-  formatAmount, linesInYear, reservedOf, spendsOf, statistics, statusOf, todayIso, utilizationOf, yearOf,
+  formatAmount, linesInYear, reservedOf, spendAvailable, spendsOf, statistics, statusOf, todayIso, utilizationOf, yearOf,
   type ActualSpend, type BudgetLine, type CategoryType, type CostStatus, type SpendRow,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
@@ -96,6 +96,8 @@ export function ManagementTab() {
     const open = expanded[l.id] ?? false;
     const { actual, utilization, status } = lineInfo(l);
     const reserved = reservedOf(data, l.id);
+    // Contracts hold everything that is left, so only their payment milestones can still be spent here.
+    const heldByContracts = reserved > 0 && spendAvailable(data, rows, l) === 0;
     const category = data.categories.find((c) => c.id === l.categoryId);
     const type = categoryType(data.categories, l.categoryId);
     const out: React.ReactNode[] = [
@@ -136,7 +138,7 @@ export function ManagementTab() {
           <TableRowActions
             statusNode={<Pill label={STATUS_LABEL[status]} tone={STATUS_TONE[status]} />}
             extraActions={
-              <RowIconAction label="Add actual spend" disabled={status === "utilized"} onClick={() => setSpendDialog({ open: true, line: l })} />
+              <RowIconAction label={heldByContracts ? "The remaining budget is reserved for contracts" : "Add actual spend"} disabled={status === "utilized" || heldByContracts} onClick={() => setSpendDialog({ open: true, line: l })} />
             }
           />
         </StyledTableCell>

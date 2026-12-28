@@ -18,6 +18,5 @@ Each question shows what the prototype does now, so the screens work while the a
 | Q12 | Which classifications / systems exist for trips and spare parts, and how often do new records arrive? | Sample records; the Filter drawer lists the values found in the data. |
 | Q14 | Contracts: which types does CLM send? | Sample types: Construction, Maintenance, Service, Supply. |
 | Q15 | Contracts: which year's budget lines can a contract link to, when it runs over two years? | Lines in the year of the contract's start date. All its items go to that one line, whatever their received date. |
-| Q16 | Contracts: what if new items from CLM pass the linked line's planned amount? | Checked only when linking: the items received so far must fit the line's remaining planned amount and the year budget. The contract budget itself is not compared. |
-| Q17 | Should the Reserved amount limit anything (e.g. contract budgets above the planned amount, or money left to spend)? | No, it is only shown. |
+| Q16 | Contracts: what if the milestones received add up to more than the contract budget? | Reserved stays at 0 and the extra counts as actual spend on the line, even above its planned amount. |
 | Q13 | Dashboard KPIs and charts | Dashboard shows a "coming soon" empty state. |
