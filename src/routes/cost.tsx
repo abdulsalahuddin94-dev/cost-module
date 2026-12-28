@@ -14,8 +14,10 @@ export type CostTab = keyof typeof COST_TABS;
 
 /** Cost module (PRD 1.3): its seven sub-pages are sidebar sub-items under "Cost" (`?tab=`); budgets open their own pages. */
 export const Route = createFileRoute("/cost")({
-  validateSearch: (search: Record<string, unknown>): { tab?: CostTab } => ({
+  validateSearch: (search: Record<string, unknown>): { tab?: CostTab; view?: "drafts" } => ({
     tab: typeof search.tab === "string" && search.tab in COST_TABS ? (search.tab as CostTab) : undefined,
+    // Drafts tab of Budget management.
+    view: search.view === "drafts" ? "drafts" : undefined,
   }),
   component: CostLayout,
 });

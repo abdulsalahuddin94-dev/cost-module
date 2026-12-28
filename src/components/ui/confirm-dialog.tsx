@@ -86,6 +86,9 @@ export interface ConfirmDialogProps {
   confirmLabel?: string;
   /** Runs instead of just closing, when the secondary button is an action of its own (e.g. "Leave without saving"). */
   onCancel?: () => void;
+  /** Third action between the two (e.g. "Continue editing" beside leave and save). */
+  middleLabel?: string;
+  onMiddle?: () => void;
   /** Hide the secondary/cancel action (single-action acknowledgement popups). */
   hideCancel?: boolean;
   loading?: boolean;
@@ -105,6 +108,8 @@ export function ConfirmDialog({
   hideCancel = false,
   loading = false,
   onCancel,
+  middleLabel,
+  onMiddle,
   onConfirm,
   children,
 }: ConfirmDialogProps) {
@@ -114,7 +119,10 @@ export function ConfirmDialog({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/70 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
-          className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-modal border border-modal-border bg-modal-bg p-7 text-center shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          className={cn(
+            "fixed left-1/2 top-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 rounded-modal border border-modal-border bg-modal-bg p-7 text-center shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+            middleLabel ? "max-w-2xl" : "max-w-md",
+          )}
         >
           <DialogPrimitive.Close
             aria-label="Close"
@@ -137,12 +145,13 @@ export function ConfirmDialog({
 
           {children ? <div className="mt-4 text-left">{children}</div> : null}
 
-          <div className="mt-6 flex items-center justify-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             {!hideCancel && (
               <Button variant="secondary" onClick={onCancel ?? (() => onOpenChange(false))}>
                 {cancelLabel}
               </Button>
             )}
+            {middleLabel && <Button variant="outline" onClick={onMiddle}>{middleLabel}</Button>}
             <Button
               variant={t.confirmVariant}
               disabled={loading}

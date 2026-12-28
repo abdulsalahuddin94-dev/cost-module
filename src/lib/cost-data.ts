@@ -85,6 +85,8 @@ export type CostStatus = "planned" | "partially-utilized" | "utilized" | "overdu
 export type CostData = {
   categories: CostCategory[];
   budgets: Budget[];
+  /** Budgets saved as draft: kept apart from `budgets` and `lines`, so they never count in any figure. */
+  drafts: SavedDraft[];
   lines: BudgetLine[];
   spends: ActualSpend[];
   trips: BusinessTrip[];
@@ -173,6 +175,9 @@ export type BudgetDraft = {
   allocations: Record<string, number>;
   lines: BudgetLine[];
 };
+
+/** An unfinished budget: any field can still be empty. `savedAt` is an ISO date. */
+export type SavedDraft = BudgetDraft & { id: string; savedAt: string };
 
 export const budgetFor = (budgets: Budget[], year: number) => budgets.find((b) => b.year === year);
 export const linesInYear = (lines: BudgetLine[], year: number) => lines.filter((l) => yearOf(l.date) === year);
@@ -448,5 +453,5 @@ export function seedData(): CostData {
       [["Contactors and relays", "2026-08-12", 9_400], ["Cable lugs and glands", "2026-11-04", 6_250]]),
     K("ct-5", "Fire system inspection", "Service", "2026-12-01", "2027-11-30", 30_000, "2026-11-22", []),
   ];
-  return { categories, budgets, lines, spends, trips, parts, contracts };
+  return { categories, budgets, drafts: [], lines, spends, trips, parts, contracts };
 }

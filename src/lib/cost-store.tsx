@@ -11,7 +11,7 @@ const KEY = "cost-module-data";
 const VERSION_KEY = "cost-module-seed-version";
 
 /** `rows`: every actual spend record, manual and from linked trips / spare parts. */
-type Ctx = { data: CostData; rows: SpendRow[]; update: (fn: (d: CostData) => CostData) => void };
+type Ctx = { data: CostData; rows: SpendRow[]; /** The saved data was read (it is not available on the first render). */ loaded: boolean; update: (fn: (d: CostData) => CostData) => void };
 const CostContext = createContext<Ctx | null>(null);
 
 export function CostProvider({ children }: { children: ReactNode }) {
@@ -22,7 +22,8 @@ export function CostProvider({ children }: { children: ReactNode }) {
     try {
       if (Number(localStorage.getItem(VERSION_KEY)) === SEED_VERSION) {
         const raw = localStorage.getItem(KEY);
-        if (raw) setData(JSON.parse(raw) as CostData);
+        // Data saved before drafts existed has no `drafts`.
+        if (raw) setData({ drafts: [], ...JSON.parse(raw) } as CostData);
       } else {
         // Old data goes first: it may lack fields the new model needs.
         localStorage.removeItem(KEY);
@@ -43,7 +44,7 @@ export function CostProvider({ children }: { children: ReactNode }) {
     }
   }, [data, loaded]);
 
-  const value = useMemo<Ctx>(() => ({ data, rows: allSpends(data), update: (fn) => setData((d) => fn(d)) }), [data]);
+  const value = useMemo<Ctx>(() => ({ data, rows: allSpends(data), loaded, update: (fn) => setData((d) => fn(d)) }), [data, loaded]);
   return <CostContext.Provider value={value}>{children}</CostContext.Provider>;
 }
 

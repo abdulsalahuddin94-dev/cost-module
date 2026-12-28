@@ -22,6 +22,7 @@ export type EmptyStateEntry = {
 export const EMPTY_STATES: EmptyStateEntry[] = [
   { id: "cost-categories", module: "Cost", page: "Cost category", path: "/cost", art: "tag", title: "No cost categories yet", description: "Add main categories and their subcategories to classify every cost.", ctaLabel: "Add category" },
   { id: "cost-budgets", module: "Cost", page: "Budget management", path: "/cost", art: "coins", title: "No budgets yet", description: "Add the annual budget, allocate it to cost categories and plan its budget lines.", ctaLabel: "Add budget" },
+  { id: "cost-budget-drafts", module: "Cost", page: "Budget management", path: "/cost", art: "coins", title: "No draft budgets", description: "Use Save as draft on a new budget to keep it here and finish it later." },
   { id: "cost-budget-categories", module: "Cost", page: "Budget", path: "/cost/budgets", art: "tag", title: "No active cost categories", description: "Add or activate cost categories in Cost category to allocate this budget." },
   { id: "cost-budget-missing", module: "Cost", page: "Budget", path: "/cost/budgets", art: "search", title: "This budget doesn't exist", description: "It may have been deleted. Open Budget management to see the saved budgets." },
   { id: "cost-no-budget", module: "Cost", page: "Cost management", path: "/cost", art: "coins", title: "No budget for this year", description: "Add the year's budget and its budget lines in Budget management to track their costs here.", ctaLabel: "Add budget" },

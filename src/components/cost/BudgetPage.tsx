@@ -47,8 +47,17 @@ function commitDraft(d: CostData, draft: BudgetDraft, budgetId: string): CostDat
   };
 }
 
+type BudgetPageProps = { mode: BudgetPageMode; year?: number; /** Saved draft to continue on the Add budget page. */ draftId?: string };
+
 /** Add budget, Edit budget and Budget details pages (PRD 3.3 – 3.8). */
-export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; year?: number }) {
+export function BudgetPage(props: BudgetPageProps) {
+  const { loaded } = useCost();
+  // The form copies the saved budget or draft once, so it waits until the saved data is read.
+  if (!loaded && (props.mode === "edit" || props.draftId)) return null;
+  return <BudgetForm {...props} />;
+}
+
+function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
   const { data, rows, update } = useCost();
   const navigate = useNavigate();
   const cats = data.categories;
@@ -57,10 +66,14 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
   const currentYear = yearOf(todayIso());
 
   const initial = useMemo<BudgetDraft>(
-    () => (routeYear && draftFromStore(data, routeYear)) || { year: null, totalMode: "manual", total: 0, allocations: {}, lines: [] },
+    () => {
+      const d = data.drafts.find((x) => x.id === draftId);
+      if (d) return { year: d.year, totalMode: d.totalMode, total: d.total, allocations: d.allocations, lines: d.lines };
+      return (routeYear && draftFromStore(data, routeYear)) || { year: null, totalMode: "manual", total: 0, allocations: {}, lines: [] };
+    },
     // The draft starts from the saved budget once; later store changes don't reset what is being edited.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [routeYear, mode],
+    [routeYear, mode, draftId],
   );
   const [draftState, setDraft] = useState<BudgetDraft>(initial);
   // Details page: lines are added straight on the saved budget (PRD 3.8); editing and deleting them is on the Edit budget page.
@@ -75,7 +88,12 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
   const [lineDialog, setLineDialog] = useState<{ open: boolean; categoryId?: string; editing?: BudgetLine }>({ open: false });
   const [deletingLine, setDeletingLine] = useState<BudgetLine | null>(null);
 
+  // Checked once: saving the budget removes its draft while this page is still open.
+  const [draftMissing] = useState(() => !!draftId && !data.drafts.some((d) => d.id === draftId));
+
   const freeYears = [currentYear - 1, currentYear, currentYear + 1, currentYear + 2].filter((y) => !budgetFor(data.budgets, y));
+  // One budget per year, draft or active: a year that already has another draft can't be picked.
+  const hasOtherDraft = (y: number) => data.drafts.some((d) => d.year === y && d.id !== draftId);
   const total = totalBudget(cats, draft);
   const allocated = allocatedTotal(cats, draft);
 
@@ -150,14 +168,32 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
       ok = false;
     }
     if (!ok) { toast.error("Check the highlighted fields"); return false; }
-    update((d) => commitDraft(d, draft, saved?.id ?? newId("bud")));
+    update((d) => ({ ...commitDraft(d, draft, saved?.id ?? newId("bud")), drafts: d.drafts.filter((x) => x.id !== draftId) }));
     toast.done("Budget", mode === "new" ? "created" : "saved");
     leaving.current = true;
     return true;
   }
 
+  /** Keeps the budget as it is, without validation; it counts nowhere until Save budget. */
+  function saveDraft() {
+    const record = { ...draft, id: draftId ?? newId("draft"), savedAt: todayIso() };
+    update((d) => ({ ...d, drafts: [...d.drafts.filter((x) => x.id !== record.id), record] }));
+    toast.done("Budget draft", "saved");
+    leaving.current = true;
+  }
+
+  /** From the leave popup: back to Budget management opens its Drafts tab, any other way out goes on where it was heading. */
+  function leaveAsDraft() {
+    const next = blocker.status === "blocked" ? blocker.next : undefined;
+    saveDraft();
+    if (next?.pathname === "/cost" && (next.search as { tab?: string }).tab === "budgets") {
+      blocker.reset?.();
+      leave("drafts");
+    } else blocker.proceed?.();
+  }
+
   const dirty = editable && JSON.stringify(draftState) !== JSON.stringify(initial);
-  const leave = () => navigate({ to: "/cost", search: { tab: "budgets" } });
+  const leave = (view?: "drafts") => navigate({ to: "/cost", search: { tab: "budgets", view } });
   // Every way out (Cancel, sidebar, breadcrumb, browser back) asks first; refresh and tab close use the browser's own prompt.
   const leaving = useRef(false);
   const blocker = useBlocker({
@@ -166,7 +202,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     withResolver: true,
   });
 
-  if (routeYear && !saved) {
+  if ((routeYear && !saved) || draftMissing) {
     return (
       <>
         <PageHeader title="Budget not found" current="Budget not found" />
@@ -175,7 +211,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
     );
   }
 
-  const title = mode === "new" ? "Add budget" : mode === "edit" ? `Edit ${routeYear} budget` : `${routeYear} budget`;
+  const title = draftId ? "Edit draft budget" : mode === "new" ? "Add budget" : mode === "edit" ? `Edit ${routeYear} budget` : `${routeYear} budget`;
   const isOpen = (id: string) => expanded[id] ?? true;
 
   /** Vertical tree guides of ancestors that still have siblings below (x positions in px). */
@@ -314,7 +350,10 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
             </Button>
           ) : (
             <>
-              <Button variant="outline" onClick={leave}>Cancel</Button>
+              <Button variant="outline" onClick={() => leave(draftId ? "drafts" : undefined)}>Cancel</Button>
+              {mode === "new" && (
+                <Button variant="outline" disabled={!dirty} onClick={() => { saveDraft(); leave("drafts"); }}>Save as draft</Button>
+              )}
               <Button onClick={() => { if (commit()) leave(); }}>Save budget</Button>
             </>
           )
@@ -336,7 +375,9 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
                 <SelectValue placeholder="Select year" />
               </SelectTrigger>
               <SelectContent>
-                {freeYears.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                {freeYears.map((y) => (
+                  <SelectItem key={y} value={String(y)} disabled={hasOtherDraft(y)}>{hasOtherDraft(y) ? `${y} (has a draft)` : y}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </Field>
@@ -422,11 +463,21 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
         onOpenChange={(o) => !o && blocker.reset?.()}
         tone="warning"
         title="Leave without saving?"
-        description="This budget has unsaved changes. If you leave without saving, they will be lost."
+        description={
+          mode === "new"
+            ? "Save this budget as a draft to finish it later. If you leave without saving, your changes will be lost."
+            : "This budget has unsaved changes. If you leave without saving, they will be lost."
+        }
         cancelLabel="Leave without saving"
         onCancel={() => { leaving.current = true; blocker.proceed?.(); }}
-        confirmLabel="Continue editing"
-        onConfirm={() => blocker.reset?.()}
+        {...(mode === "new"
+          ? {
+              middleLabel: "Continue editing",
+              onMiddle: () => blocker.reset?.(),
+              confirmLabel: "Save as draft",
+              onConfirm: leaveAsDraft,
+            }
+          : { confirmLabel: "Continue editing", onConfirm: () => blocker.reset?.() })}
       />
     </div>
   );

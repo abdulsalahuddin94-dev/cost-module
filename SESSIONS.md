@@ -2,6 +2,12 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Budget: save as draft, Active and Drafts tabs (Salma + Claude)
+- Add budget: new "Save as draft" button, also in the leave popup (`ConfirmDialog` can now take a third button, `middleLabel`). Budget management has Active and Drafts tabs (`?view=drafts`); a draft opens again on `/cost/budgets/new?draft=<id>`, and Save budget moves it to Active. PRD and PATTERNS copy updated.
+- Drafts are stored in `drafts`, apart from `budgets` and `lines`, so no figure counts them. Saved demo data is kept (no `SEED_VERSION` change). A year with a draft can't be picked again, and a category used in a draft can't be deleted.
+- Edit budget and drafts now wait for the saved data before filling the form; before, a refresh on Edit budget filled it from the demo data.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; full flow checked in the browser (save from the button and the popup, reload, continue, delete, move to Active, older saved data), Dark and Light, and the empty state. Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Cost management: shorter statistics bar (Salma + Claude)
 - Total budget now shows the lines and categories count under it ("11 lines · 7 categories"), Planned cost is removed from the bar, and "To be paid" is now "Remaining" (still planned − actual). PRD copy and the empty state text updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; bar checked in the browser in Dark and Light, and the empty state. Figma not updated yet (waits for approval).

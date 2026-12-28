@@ -39,7 +39,8 @@ export function CategoryDialog({
   // A main category that already holds budget lines or a budget can't take subcategories:
   // its amounts would no longer add up from its children (PRD 3.4.3).
   const usedDirectly = (id: string) =>
-    data.lines.some((l) => l.categoryId === id) || data.budgets.some((b) => b.allocations[id] !== undefined);
+    data.lines.some((l) => l.categoryId === id) || [...data.budgets, ...data.drafts].some((b) => b.allocations[id] !== undefined) ||
+    data.drafts.some((d) => d.lines.some((l) => l.categoryId === id));
   const parentOptions = data.categories
     .filter((c) => !c.parentId && c.id !== editing?.id && (hasChildren(data.categories, c.id) || !usedDirectly(c.id) || c.id === editing?.parentId))
     .map((c) => ({ id: c.id, label: c.name }))

@@ -79,9 +79,11 @@ export function CategoriesTab() {
       .filter((b) => b.allocations[c.id] !== undefined)
       .map((b) => ({ year: b.year }))
       .sort((a, b) => a.year - b.year);
+    const drafted = data.drafts.some((d) => d.allocations[c.id] !== undefined || d.lines.some((l) => l.categoryId === c.id));
     if (children) setBlockedDelete({ cat: c, reason: `It has ${children} subcategor${children === 1 ? "y" : "ies"}. Delete or move them first.` });
     else if (linked.length) setBlockedDelete({ cat: c, reason: `It is used by budget lines in the following financial year${linked.length === 1 ? "" : "s"}. You can deactivate it instead.`, usedIn: linked });
     else if (budgeted.length) setBlockedDelete({ cat: c, reason: `It has a planned budget in the following financial year${budgeted.length === 1 ? "" : "s"}. You can deactivate it instead.`, usedIn: budgeted });
+    else if (drafted) setBlockedDelete({ cat: c, reason: "It is used in a draft budget. You can deactivate it instead." });
     else setDeleting(c);
   }
 
