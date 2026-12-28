@@ -3,7 +3,7 @@
 Source: Google Doc "Nera l MEM l Cost Module Highlevel Features", tab **business in v2** (version 2.0, consolidated requirements, currency Saudi riyal). v2.0 replaces v1.0 (2026-12-16). This file is the Markdown copy the team builds from. When the Google Doc changes, update this file in the same commit as the code. Open points: [`questions.md`](questions.md).
 
 ## 1. Overview
-- A new **Cost** item in the MEM side menu with six sections: **Cost category**, **Budget management**, **Cost management**, **Business trips**, **Spare parts**, **Dashboard** (dashboard requirements come later).
+- A new **Cost** item in the MEM side menu with seven sections: **Cost category**, **Budget management**, **Cost management**, **Business trips**, **Spare parts**, **Contracts** (added by Salma, 2026-12-28), **Dashboard** (dashboard requirements come later).
 - Goals: centralized cost management, two-level cost categories, annual budgets allocated to categories, budget lines, actual spend, payment progress and overdue tracking, Business trips and Spare parts costs linked to budget lines, financial statistics.
 
 ## 2. Cost category
@@ -49,7 +49,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 | Utilized | Actual equals planned (whatever the date) |
 | Overdue | The planned date has passed and actual is zero |
 
-- Budget line actions: Edit, Delete, Add actual spend. Manual spend records: Edit, Delete. Records from Business trips / Spare parts can't be edited or deleted here.
+- Budget line actions: Edit, Delete, Add actual spend. Manual spend records: Edit, Delete. Records from Business trips / Spare parts / Contracts can't be edited or deleted here.
 
 ## 5. Actual spend
 - From a budget line's plus icon (tooltip "Add actual spend"): Name, Date, Amount (⃁), all mandatory.
@@ -68,6 +68,12 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 - Records come from another database table. Paginated table: Item name, Location, System, Date, Equipment, Reasoning, Price / unit, Quantity, Cost (= price / unit × quantity), Linked to.
 - **Filter:** System, Reasoning (list, no search), Date (from the start date to the end date, both included; either can be empty; Salma, 2026-12-28), Linked to.
 - Same link / edit / unlink flow as Business trips. Linked record: Name = item name, Date = spare part date, Amount = calculated cost.
+
+## 7A. Contracts (Salma, 2026-12-28; not in the client's v2.0 document)
+- Contracts come from the CLM product (not created or edited here). Paginated table: Contract name, Type, Start / end date, Contract budget, Approval date, Linked to. Empty state when none.
+- A contract row expands to its **actual spend items**: Name, Received date, Cost. A contract with no items yet has no expand arrow.
+- **Filter:** Type, Date (same rule as Business trips), Linked to. Search by contract name.
+- Same link / unlink flow as Business trips, for the whole contract. Every item of a linked contract shows under the budget line in Cost management: Name = item name, Source = Contract, Date = received date, Amount = cost. Not editable there. Items of an unlinked contract don't count as actual spend.
 
 ## 8. Calculations
 - Total budget: manual, or sum of category budgets. Category planned budget: manual, or sum of its lines. Main category: sum of its children. Buffer = category planned budget − its lines.

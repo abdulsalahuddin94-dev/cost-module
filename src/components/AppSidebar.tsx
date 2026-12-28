@@ -35,6 +35,7 @@ const items: NavItem[] = [
       { title: "Cost management", tab: "management" },
       { title: "Business trips", tab: "trips" },
       { title: "Spare parts", tab: "parts" },
+      { title: "Contracts", tab: "contracts" },
     ],
   },
 ];

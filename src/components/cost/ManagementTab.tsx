@@ -18,7 +18,7 @@ import { ChevronDown, ChevronUp, Lock, Plus } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { formatDateWithYear } from "@/lib/date-format";
 import {
-  SOURCE_LABEL, STATUS_LABEL, TYPE_LABEL, TYPE_TONE, actualOf, budgetFor, categoryPath, categoryType,
+  SOURCE_LABEL, SOURCE_SECTION, STATUS_LABEL, TYPE_LABEL, TYPE_TONE, actualOf, budgetFor, categoryPath, categoryType,
   formatAmount, linesInYear, spendsOf, statistics, statusOf, todayIso, utilizationOf, yearOf,
   type ActualSpend, type BudgetLine, type CategoryType, type CostStatus, type SpendRow,
 } from "@/lib/cost-data";
@@ -165,14 +165,14 @@ export function ManagementTab() {
                       {manual ? (
                         <TableRowActions onEdit={() => setSpendDialog({ open: true, line: l, editing: manual })} onDelete={() => setDeletingSpend(manual)} />
                       ) : (
-                        // BR-22: records from business trips / spare parts are managed in their own section.
+                        // BR-22: records from business trips / spare parts / contracts are managed in their own section.
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="inline-flex h-9 w-9 items-center justify-center text-muted-foreground" aria-label={`Managed in ${s.source === "trip" ? "Business trips" : "Spare parts"}`}>
+                            <span className="inline-flex h-9 w-9 items-center justify-center text-muted-foreground" aria-label={`Managed in ${SOURCE_SECTION[s.source as keyof typeof SOURCE_SECTION]}`}>
                               <Lock className="h-4 w-4" />
                             </span>
                           </TooltipTrigger>
-                          <TooltipContent>Managed in {s.source === "trip" ? "Business trips" : "Spare parts"}</TooltipContent>
+                          <TooltipContent>Managed in {SOURCE_SECTION[s.source as keyof typeof SOURCE_SECTION]}</TooltipContent>
                         </Tooltip>
                       )}
                     </span>

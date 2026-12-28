@@ -2,6 +2,12 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Contracts page (Salma + Claude)
+- New Cost sub-page Contracts (`?tab=contracts`, `ContractsTab.tsx`): contracts from CLM (name, type, start / end date, contract budget, approval date, linked to), each expanding to its actual spend items (name, received date, cost). Search, filters (Type, Date, Linked to), link / unlink to a budget line, empty state `cost-contracts`.
+- Items of a linked contract show in Cost management as actual spend with source "Contract" (read only, "Managed in Contracts") and count in every total. Deleting a budget or budget line unlinks its contracts.
+- Demo data: "Insulation materials" on Roof insulation block A is now two items of a linked contract (same 120,000, so totals don't change). `SEED_VERSION` 5 resets saved demo data. The store now removes the old saved data on a version change; before, a second load could read it and crash the page. PRD section 7A and questions Q14 to Q16 added.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; page, expand, Type filter, link, unlink, Cost management and the empty state checked in the browser, page in Dark and Light. Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Spare parts: reasoning and date filters (Salma + Claude)
 - Spare parts filter drawer: new Reasoning (multi-select, no search) and Date (start and end date, both included). PRD copy updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; both filters checked in the browser, drawer in Dark and Light. Figma not updated yet (waits for approval).

@@ -3,7 +3,7 @@ import { EditAction, LinkLine, Unlink } from "@/lib/icons";
 import { RowIconAction } from "./RowIconAction";
 
 /**
- * "Linked to" cell of Business trips and Spare parts (PRD 6.4–6.5, 7.4–7.5): "Not linked" or the
+ * "Linked to" cell of Business trips, Spare parts and Contracts (PRD 6.4–6.5, 7.4–7.5, 7A): "Not linked" or the
  * line name at rest; on row hover the round actions replace it: Link (and Edit when `onEdit` is
  * given) while not linked, Unlink only once linked.
  */

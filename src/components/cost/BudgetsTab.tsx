@@ -35,6 +35,7 @@ export function BudgetsTab() {
       spends: d.spends.filter((s) => !ids.has(s.lineId)),
       trips: d.trips.map((t) => (t.lineId && ids.has(t.lineId) ? { ...t, lineId: null } : t)),
       parts: d.parts.map((p) => (p.lineId && ids.has(p.lineId) ? { ...p, lineId: null } : p)),
+      contracts: d.contracts.map((c) => (c.lineId && ids.has(c.lineId) ? { ...c, lineId: null } : c)),
     }));
     toast.done("Budget", "deleted");
     setDeleting(null);
@@ -129,7 +130,7 @@ export function BudgetsTab() {
         title={`Delete the ${deleting?.year} budget?`}
         description={
           deletingLines
-            ? `Its ${deletingLines} budget line${deletingLines === 1 ? "" : "s"} and their actual spend are deleted too, and linked business trips and spare parts are unlinked. This can't be undone.`
+            ? `Its ${deletingLines} budget line${deletingLines === 1 ? "" : "s"} and their actual spend are deleted too, and linked business trips, spare parts and contracts are unlinked. This can't be undone.`
             : "This budget will be removed. This can't be undone."
         }
         confirmLabel="Delete"

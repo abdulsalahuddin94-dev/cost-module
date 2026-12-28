@@ -8,20 +8,25 @@ import { LinkLineDialog } from "./LinkLineDialog";
 
 export type LinkTarget = { id: string; label: string; amount: number; date: string; lineId: string | null };
 
+const ENTITY = { trips: "Business trip", parts: "Spare part", contracts: "Contract" };
+
 /**
- * Link / edit link / unlink flow shared by Business trips and Spare parts (PRD 6.4–6.6, 7.4–7.6).
- * The link lives on the trip or spare part, so Cost management always reflects it (BR-32).
+ * Link / edit link / unlink flow shared by Business trips, Spare parts and Contracts (PRD 6.4–6.6, 7.4–7.6, 7A).
+ * The link lives on the record itself, so Cost management always reflects it (BR-32).
  */
-export function useLinking(kind: "trips" | "parts") {
+export function useLinking(kind: keyof typeof ENTITY) {
   const { data, update } = useCost();
   const [linking, setLinking] = useState<LinkTarget | null>(null);
   const [unlinking, setUnlinking] = useState<LinkTarget | null>(null);
-  const entity = kind === "trips" ? "Business trip" : "Spare part";
+  const entity = ENTITY[kind];
 
   function setLine(id: string, lineId: string | null) {
-    update((d) => (kind === "trips"
-      ? { ...d, trips: d.trips.map((t) => (t.id === id ? { ...t, lineId } : t)) }
-      : { ...d, parts: d.parts.map((p) => (p.id === id ? { ...p, lineId } : p)) }));
+    const relink = <T extends { id: string; lineId: string | null }>(records: T[]) => records.map((r) => (r.id === id ? { ...r, lineId } : r));
+    update((d) => {
+      if (kind === "trips") return { ...d, trips: relink(d.trips) };
+      if (kind === "parts") return { ...d, parts: relink(d.parts) };
+      return { ...d, contracts: relink(d.contracts) };
+    });
   }
 
   const lineName = (lineId: string | null) => data.lines.find((l) => l.id === lineId)?.name ?? null;
@@ -49,7 +54,7 @@ export function useLinking(kind: "trips" | "parts") {
         tone="warning"
         icon={Unlink}
         title={`Unlink "${unlinking?.label}"?`}
-        description={`Its cost is removed from the actual spend of "${lineName(unlinking?.lineId ?? null)}". The record stays here.`}
+        description={`${kind === "contracts" ? "Its actual spend items are" : "Its cost is"} removed from the actual spend of "${lineName(unlinking?.lineId ?? null)}". The record stays here.`}
         confirmLabel="Unlink"
         onConfirm={() => {
           if (!unlinking) return;

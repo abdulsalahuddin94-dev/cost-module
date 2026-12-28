@@ -8,10 +8,11 @@ export const COST_TABS = {
   management: "Cost management",
   trips: "Business trips",
   parts: "Spare parts",
+  contracts: "Contracts",
 } as const;
 export type CostTab = keyof typeof COST_TABS;
 
-/** Cost module (PRD 1.3): its six sub-pages are sidebar sub-items under "Cost" (`?tab=`); budgets open their own pages. */
+/** Cost module (PRD 1.3): its seven sub-pages are sidebar sub-items under "Cost" (`?tab=`); budgets open their own pages. */
 export const Route = createFileRoute("/cost")({
   validateSearch: (search: Record<string, unknown>): { tab?: CostTab } => ({
     tab: typeof search.tab === "string" && search.tab in COST_TABS ? (search.tab as CostTab) : undefined,

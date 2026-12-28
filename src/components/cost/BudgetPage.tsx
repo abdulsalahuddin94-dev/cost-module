@@ -43,6 +43,7 @@ function commitDraft(d: CostData, draft: BudgetDraft, budgetId: string): CostDat
     spends: d.spends.filter((s) => !removed.has(s.lineId)),
     trips: d.trips.map((t) => (t.lineId && removed.has(t.lineId) ? { ...t, lineId: null } : t)),
     parts: d.parts.map((p) => (p.lineId && removed.has(p.lineId) ? { ...p, lineId: null } : p)),
+    contracts: d.contracts.map((c) => (c.lineId && removed.has(c.lineId) ? { ...c, lineId: null } : c)),
   };
 }
 
@@ -410,7 +411,7 @@ export function BudgetPage({ mode, year: routeYear }: { mode: BudgetPageMode; ye
         title={`Delete "${deletingLine?.name}"?`}
         description={
           deletingLine && actualOf(rows, deletingLine.id) > 0
-            ? "Its actual spend records are deleted and linked business trips and spare parts are unlinked. Category amounts are recalculated. Save the budget to confirm."
+            ? "Its actual spend records are deleted and linked business trips, spare parts and contracts are unlinked. Category amounts are recalculated. Save the budget to confirm."
             : "Category amounts are recalculated. Save the budget to confirm."
         }
         confirmLabel="Delete"

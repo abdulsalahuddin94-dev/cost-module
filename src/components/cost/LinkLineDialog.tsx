@@ -10,7 +10,7 @@ import { CategorySelect } from "./CategorySelect";
 type Errors = Partial<Record<"category" | "line", React.ReactNode>>;
 
 /**
- * "Link to a budget line" popup for business trips and spare parts (PRD 6.4, 7.4).
+ * "Link to a budget line" popup for business trips, spare parts and contracts (PRD 6.4, 7.4, 7A).
  * Lists the budget lines of the record's cost year; the cost becomes actual spend on the line,
  * so it has to fit the line's planned amount and the year budget (BR-19, BR-20).
  */
@@ -18,7 +18,7 @@ export function LinkLineDialog({
   open, recordId, recordLabel, amount, year, currentLineId, onSave, onClose,
 }: {
   open: boolean;
-  /** Id of the trip or spare part; its own spend record is left out of the limit check when re-linking. */
+  /** Id of the trip, spare part or contract; its own spend record is left out of the limit check when re-linking. */
   recordId: string;
   recordLabel: string;
   amount: number;

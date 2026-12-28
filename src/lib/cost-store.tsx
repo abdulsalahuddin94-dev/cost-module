@@ -24,6 +24,8 @@ export function CostProvider({ children }: { children: ReactNode }) {
         const raw = localStorage.getItem(KEY);
         if (raw) setData(JSON.parse(raw) as CostData);
       } else {
+        // Old data goes first: it may lack fields the new model needs.
+        localStorage.removeItem(KEY);
         localStorage.setItem(VERSION_KEY, String(SEED_VERSION));
       }
     } catch {
