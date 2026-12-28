@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Spare parts: reasoning and date filters (Salma + Claude)
+- Spare parts filter drawer: new Reasoning (multi-select, no search) and Date (start and end date, both included). PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; both filters checked in the browser, drawer in Dark and Light. Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Link and Edit are both row icons, trip filters (Salma + Claude)
 - Business trips and Spare parts: the "Budget line" button is now a round link icon on row hover, same as Edit and Unlink; the cell shows "Not linked" at rest. PRD copy updated.
 - Business trips filter drawer: new Destination (multi-select with search) and Date (start and end date).

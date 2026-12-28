@@ -66,6 +66,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 
 ## 7. Spare parts
 - Records come from another database table. Paginated table: Item name, Location, System, Date, Equipment, Reasoning, Price / unit, Quantity, Cost (= price / unit × quantity), Linked to.
+- **Filter:** System, Reasoning (list, no search), Date (from the start date to the end date, both included; either can be empty; Salma, 2026-12-28), Linked to.
 - Same link / edit / unlink flow as Business trips. Linked record: Name = item name, Date = spare part date, Amount = calculated cost.
 
 ## 8. Calculations

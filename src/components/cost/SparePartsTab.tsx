@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
+import { PageToolbar, EmptyRow, type DateRangeValue } from "@/components/ds/PageToolbar";
 import {
   StyledTable, StyledTableBody, StyledTableCell, StyledTableHead, StyledTableHeader, StyledTableHeaderRow, StyledTableRow,
 } from "@/components/StyledTable";
@@ -12,11 +12,15 @@ import { useCost } from "@/lib/cost-store";
 import { LinkedToCell } from "./LinkedToCell";
 import { useLinking } from "./LinkedRecords";
 
+const NO_DATES: DateRangeValue = { from: "", to: "" };
+
 /** Spare parts sub-page (PRD 7): records received from another table; cost = price / unit × quantity. */
 export function SparePartsTab() {
   const { data } = useCost();
   const [query, setQuery] = useState("");
   const [systems, setSystems] = useState<string[]>([]);
+  const [reasons, setReasons] = useState<string[]>([]);
+  const [dates, setDates] = useState<DateRangeValue>(NO_DATES);
   const [linked, setLinked] = useState("all");
   const { lineName, link, unlink, dialogs } = useLinking("parts");
 
@@ -25,6 +29,9 @@ export function SparePartsTab() {
     .filter((p) =>
       (!q || [p.item, p.equipment, p.location].some((v) => v.toLowerCase().includes(q))) &&
       (systems.length === 0 || systems.includes(p.system)) &&
+      (reasons.length === 0 || reasons.includes(p.reasoning)) &&
+      (!dates.from || p.date >= dates.from) &&
+      (!dates.to || p.date <= dates.to) &&
       (linked === "all" || (linked === "linked") === !!p.lineId))
     .sort((a, b) => b.date.localeCompare(a.date));
   const pager = usePagination(parts);
@@ -38,12 +45,17 @@ export function SparePartsTab() {
         placeholder="Search by item, equipment or location"
         resultCount={parts.length}
         totalCount={data.parts.length}
-        onReset={() => { setQuery(""); setSystems([]); setLinked("all"); }}
+        onReset={() => { setQuery(""); setSystems([]); setReasons([]); setDates(NO_DATES); setLinked("all"); }}
         filterGroups={[
           {
             key: "system", label: "System", mode: "multi", value: systems, onChange: setSystems,
             options: [...new Set(data.parts.map((p) => p.system))].sort().map((s) => ({ value: s, label: s })),
           },
+          {
+            key: "reasoning", label: "Reasoning", mode: "multi", value: reasons, onChange: setReasons, searchable: false,
+            options: [...new Set(data.parts.map((p) => p.reasoning))].sort().map((r) => ({ value: r, label: r })),
+          },
+          { key: "dates", label: "Date", mode: "daterange", value: dates, onChange: setDates },
           {
             key: "linked", label: "Linked to", value: linked, onChange: setLinked,
             options: [{ value: "all", label: "All" }, { value: "linked", label: "Linked to a budget line" }, { value: "unlinked", label: "Not linked" }],
