@@ -275,16 +275,8 @@ export function DashboardTab() {
             <Panel title="Contracts – Monthly spending" headerClassName="py-2">
               {contractItems.length ? <MonthlyCost color="var(--chart-2)" height={216} values={monthly.map((m) => m.contracts)} year={year} onClick={() => goTab("contracts")} /> : <ChartEmpty text={`No contracts spend for ${year}.`} />}
             </Panel>
-            <Panel
-              title="Contracts – Cost by type"
-              headerClassName="py-2"
-              aside={contractItems.length ? (
-                <span className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
-                  Total <Money value={sum(contractTypes, (t) => t.value)} className="text-xl font-semibold num-mono text-foreground" signClassName="text-muted-foreground" />
-                </span>
-              ) : undefined}
-            >
-              {contractItems.length ? <ShareBreakdown slices={contractTypes} onSlice={() => goTab("contracts")} onOthers={(s) => setOthersOf({ title: "Contracts – Cost by type", slices: s })} /> : <ChartEmpty text={`No contracts spend for ${year}.`} />}
+            <Panel title="Contracts – Cost by type" headerClassName="py-2">
+              {contractItems.length ? <div className="flex flex-1 items-center justify-center"><Donut total size={216} slices={contractTypes} onSlice={() => goTab("contracts")} onOthers={(s) => setOthersOf({ title: "Contracts – Cost by type", slices: s })} /></div> : <ChartEmpty text={`No contracts spend for ${year}.`} />}
             </Panel>
           </div>
         </div>

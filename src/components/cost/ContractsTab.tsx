@@ -89,7 +89,7 @@ export function ContractsTab() {
           <div className="ml-8 border-l border-border pl-3">
             <div className="overflow-hidden rounded-lg bg-table-header-bg">
               <div className={cn("grid items-center px-5 py-3 text-sm font-normal text-table-header-fg", ITEM_GRID)}>
-                <span>Name of actual spend</span>
+                <span>Name of payment milestone</span>
                 <span className="text-center">Received date</span>
                 <span className="text-right">Cost (<RiyalSign />)</span>
               </div>
@@ -141,7 +141,7 @@ export function ContractsTab() {
                 <StyledTableHead>Contract name</StyledTableHead>
                 <StyledTableHead>Type</StyledTableHead>
                 <StyledTableHead>Start / end date</StyledTableHead>
-                <StyledTableHead className="text-right">Contract budget (<RiyalSign />)</StyledTableHead>
+                <StyledTableHead className="text-right">Budget (<RiyalSign />)</StyledTableHead>
                 <StyledTableHead className="pl-10">Approval date</StyledTableHead>
                 <StyledTableHead className="w-56 text-center">Linked to</StyledTableHead>
               </StyledTableHeaderRow>

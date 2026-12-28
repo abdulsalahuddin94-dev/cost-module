@@ -2,8 +2,12 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Contracts wording (Salma + Claude)
+- Contracts table: "Contract budget" column is now "Budget", and the nested column "Name of actual spend" is now "Name of payment milestone". Cost management keeps "Name of actual spend". PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser.
+
 ## 2026-12-28 — Dashboard: Contracts analysis (Salma + Claude)
-- New section after Spare parts analysis with the same two chart types: Contracts – Monthly spending (blue bars) and Contracts – Cost by type (share bar and ranked list). They count the items received in the selected year, linked or not. PRD copy updated.
+- New section after Spare parts analysis with two charts: Contracts – Monthly spending (blue bars) and Contracts – Cost by type (donut with the total in the middle, so it differs from Cost by reasoning above it). They count the items received in the selected year, linked or not. PRD copy updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; section checked in the browser in Dark and Light, and in a year without contracts. Figma not updated yet (waits for approval).
 
 ## 2026-12-28 — Reserved holds the budget for payment milestones (Salma + Claude)
