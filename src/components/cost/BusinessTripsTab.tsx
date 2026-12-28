@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PageToolbar, EmptyRow } from "@/components/ds/PageToolbar";
+import { PageToolbar, EmptyRow, type DateRangeValue } from "@/components/ds/PageToolbar";
 import {
   StyledTable, StyledTableBody, StyledTableCell, StyledTableHead, StyledTableHeader, StyledTableHeaderRow, StyledTableRow,
 } from "@/components/StyledTable";
@@ -13,11 +13,15 @@ import { LinkedToCell } from "./LinkedToCell";
 import { useLinking } from "./LinkedRecords";
 import { TripDialog } from "./TripDialog";
 
+const NO_DATES: DateRangeValue = { from: "", to: "" };
+
 /** Business trips sub-page (PRD 6): trips received from another table; users link them to budget lines and edit the unlinked ones. */
 export function BusinessTripsTab() {
   const { data } = useCost();
   const [query, setQuery] = useState("");
   const [classes, setClasses] = useState<string[]>([]);
+  const [destinations, setDestinations] = useState<string[]>([]);
+  const [dates, setDates] = useState<DateRangeValue>(NO_DATES);
   const [linked, setLinked] = useState("all");
   const [editing, setEditing] = useState<BusinessTrip | null>(null);
   const { lineName, link, unlink, dialogs } = useLinking("trips");
@@ -27,6 +31,9 @@ export function BusinessTripsTab() {
     .filter((t) =>
       (!q || [t.employee, t.ticketNo, t.destination, t.department].some((v) => v.toLowerCase().includes(q))) &&
       (classes.length === 0 || classes.includes(t.classification)) &&
+      (destinations.length === 0 || destinations.includes(t.destination)) &&
+      (!dates.from || t.start >= dates.from) &&
+      (!dates.to || t.end <= dates.to) &&
       (linked === "all" || (linked === "linked") === !!t.lineId))
     .sort((a, b) => b.end.localeCompare(a.end));
   const pager = usePagination(trips);
@@ -40,12 +47,17 @@ export function BusinessTripsTab() {
         placeholder="Search by employee, ticket or destination"
         resultCount={trips.length}
         totalCount={data.trips.length}
-        onReset={() => { setQuery(""); setClasses([]); setLinked("all"); }}
+        onReset={() => { setQuery(""); setClasses([]); setDestinations([]); setDates(NO_DATES); setLinked("all"); }}
         filterGroups={[
           {
             key: "classification", label: "Classification", mode: "multi", value: classes, onChange: setClasses,
             options: [...new Set(data.trips.map((t) => t.classification))].sort().map((c) => ({ value: c, label: c })),
           },
+          {
+            key: "destination", label: "Destination", mode: "multi", value: destinations, onChange: setDestinations, searchable: true,
+            options: [...new Set(data.trips.map((t) => t.destination))].sort().map((d) => ({ value: d, label: d })),
+          },
+          { key: "dates", label: "Date", mode: "daterange", value: dates, onChange: setDates },
           {
             key: "linked", label: "Linked to", value: linked, onChange: setLinked,
             options: [{ value: "all", label: "All" }, { value: "linked", label: "Linked to a budget line" }, { value: "unlinked", label: "Not linked" }],
@@ -67,7 +79,7 @@ export function BusinessTripsTab() {
                 <StyledTableHead>Classification</StyledTableHead>
                 <StyledTableHead>Ticket no.</StyledTableHead>
                 <StyledTableHead className="text-right">Cost (<RiyalSign />)</StyledTableHead>
-                <StyledTableHead className="w-64 text-center">Linked to</StyledTableHead>
+                <StyledTableHead className="w-56 text-center">Linked to</StyledTableHead>
               </StyledTableHeaderRow>
             </StyledTableHeader>
             <StyledTableBody>

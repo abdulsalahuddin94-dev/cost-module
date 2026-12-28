@@ -2,6 +2,11 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Link and Edit are both row icons, trip filters (Salma + Claude)
+- Business trips and Spare parts: the "Budget line" button is now a round link icon on row hover, same as Edit and Unlink; the cell shows "Not linked" at rest. PRD copy updated.
+- Business trips filter drawer: new Destination (multi-select with search) and Date (start and end date).
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser: both filters, hover, Link and Edit popups on Business trips (Light), the link icon on Spare parts (Dark). Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Business trips: edit an unlinked trip (Salma + Claude)
 - Business trips: rows that are not linked show an Edit pencil on hover, beside "Budget line". The Edit business trip popup (`TripDialog.tsx`) changes only Classification (dropdown), Ticket no. and Cost, all mandatory. Linked rows have no Edit (unlink first). PRD copy updated.
 - `AmountInput` (all amount fields): tabbing into a filled amount and typing now replaces it; before, the new digits were added to the old amount.
