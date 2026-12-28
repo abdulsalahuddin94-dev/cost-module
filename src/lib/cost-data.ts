@@ -327,7 +327,7 @@ export function statistics(data: CostData, year: number, today = todayIso()) {
   const lines = linesInYear(data.lines, year);
   const draft = draftFromStore(data, year);
   const month = today.slice(0, 7);
-  let toBePaid = 0;
+  let totalRemaining = 0;
   let dueThisMonth = 0;
   let dueThisMonthLines = 0;
   let overdue = 0;
@@ -335,7 +335,7 @@ export function statistics(data: CostData, year: number, today = todayIso()) {
   for (const l of lines) {
     const actual = actualOf(rows, l.id);
     const remaining = Math.max(0, l.planned - actual);
-    toBePaid += remaining;
+    totalRemaining += remaining;
     if (l.date.slice(0, 7) === month) {
       dueThisMonth += remaining;
       if (remaining > 0) dueThisMonthLines += 1;
@@ -352,7 +352,7 @@ export function statistics(data: CostData, year: number, today = todayIso()) {
     categoryCount: new Set(lines.map((l) => l.categoryId)).size,
     spend,
     utilization: utilizationOf(planned, spend),
-    toBePaid,
+    remaining: totalRemaining,
     overdue,
     dueThisMonth,
     dueThisMonthLines,

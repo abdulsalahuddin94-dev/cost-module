@@ -8,12 +8,11 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 export type FinancialStats = {
   budget: number | null;
-  planned: number;
   lineCount: number;
   categoryCount: number;
   spend: number;
   utilization: number;
-  toBePaid: number;
+  remaining: number;
   overdue: number;
   dueThisMonth: number;
   dueThisMonthLines: number;
@@ -22,7 +21,7 @@ export type FinancialStats = {
 type Indicator = { label: string; value: number | null; hint: ReactNode; tint?: string };
 
 /**
- * PRD §9 statistics bar: five indicators for the selected financial year.
+ * PRD §9 statistics bar: four indicators for the selected financial year.
  * Only budget lines and their spend are summed (never category totals), so nothing is counted twice
  * (BR-34). Values recalculate on every change because they are derived (BR-33).
  */
@@ -37,12 +36,7 @@ export function FinancialStatistics({ stats, year, isCurrentYear, aside }: {
     {
       label: "Total budget",
       value: stats.budget,
-      hint: stats.budget === null ? `No budget for ${year}` : `Financial year ${year}`,
-    },
-    {
-      label: "Planned cost",
-      value: stats.planned,
-      hint: `${plural(stats.lineCount, "line")} · ${plural(stats.categoryCount, "category", "categories")}`,
+      hint: stats.budget === null ? `No budget for ${year}` : `${plural(stats.lineCount, "line")} · ${plural(stats.categoryCount, "category", "categories")}`,
     },
     {
       label: "Spent",
@@ -51,8 +45,8 @@ export function FinancialStatistics({ stats, year, isCurrentYear, aside }: {
       tint: "text-accent",
     },
     {
-      label: "To be paid",
-      value: stats.toBePaid,
+      label: "Remaining",
+      value: stats.remaining,
       hint: (
         <span className="inline-flex items-baseline gap-1">
           <RiyalSign />
@@ -69,7 +63,7 @@ export function FinancialStatistics({ stats, year, isCurrentYear, aside }: {
 
   return (
     <EmptyRegion id="cost-statistics">
-      <section aria-label="Financial statistics" className={cn("glass-card mb-5 grid items-stretch p-0 sm:grid-cols-2", aside ? "lg:grid-cols-[repeat(5,minmax(0,1fr))_auto]" : "lg:grid-cols-5")}>
+      <section aria-label="Financial statistics" className={cn("glass-card mb-5 grid items-stretch p-0 sm:grid-cols-2", aside ? "lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]" : "lg:grid-cols-4")}>
         {indicators.map((c, i) => (
           <div key={c.label} className={cn("flex flex-col justify-center border-border px-5 py-4", (aside || i < indicators.length - 1) && "border-b lg:border-b-0 lg:border-r")}>
             <span className="label-eyebrow">{c.label}</span>

@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-28 — Cost management: shorter statistics bar (Salma + Claude)
+- Total budget now shows the lines and categories count under it ("11 lines · 7 categories"), Planned cost is removed from the bar, and "To be paid" is now "Remaining" (still planned − actual). PRD copy and the empty state text updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; bar checked in the browser in Dark and Light, and the empty state. Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Contracts wording (Salma + Claude)
 - Contracts table: "Contract budget" column is now "Budget", and the nested column "Name of actual spend" is now "Name of payment milestone". Cost management keeps "Name of actual spend". PRD copy updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser.

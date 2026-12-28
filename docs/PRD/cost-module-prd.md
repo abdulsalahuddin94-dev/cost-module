@@ -84,11 +84,12 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 ## 9. Financial statistics (Cost management)
 | Indicator | Calculation |
 |---|---|
-| Total budget | Total annual budget of the selected year |
-| Planned cost | Sum of the year's budget lines |
+| Total budget | Total annual budget of the selected year, with its number of budget lines and categories under it |
 | Spend | Sum of actual spend records (manual and linked) |
-| To be paid | Sum of remaining amounts (planned − actual) |
+| Remaining | Sum of remaining amounts (planned − actual) |
 | Due this month | Remaining amounts of lines dated in the current month |
+
+Planned cost was removed from the bar, and "To be paid" renamed to "Remaining" (Salma, 2026-12-28).
 
 No double counting of parent / child amounts (BR-34). Plus a **CapEx / OpEx** chart: total spend (riyal sign), CapEx (theme accent, indigo in Light and lavender in Dark) and OpEx (blue) amounts and shares, matching PMO.
 
