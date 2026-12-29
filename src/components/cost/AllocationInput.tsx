@@ -2,8 +2,10 @@ import { useState } from "react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { Calculator, ChevronDown, ManualEntry } from "@/lib/icons";
 import { formatAmount } from "@/lib/cost-data";
+import { AllocationModeTip } from "./AllocationModeIcon";
 import { AmountInput } from "./AmountInput";
 
 /**
@@ -47,18 +49,29 @@ export function AllocationInput({ name, value, linesSum, hasLines, onChange, inv
         </div>
       )}
       <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={`${name}: ${auto ? "calculated from budget lines" : "entered manually"}. Change`}
-          title={auto ? "Calculated from budget lines" : "Entered manually"}
-          className="absolute inset-y-1 left-1 flex cursor-pointer items-center gap-1 rounded-md px-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
-        >
-          <ModeIcon className="h-5 w-5" />
-          <ChevronDown className="h-3 w-3" />
-        </DropdownMenuTrigger>
+        <Tooltip>
+          {/* Hover only: closing the menu puts the focus back here and would open it again. */}
+          <TooltipTrigger asChild onFocus={(e) => e.preventDefault()}>
+            <DropdownMenuTrigger
+              aria-label={`${name}: ${auto ? "calculated from budget lines" : "entered manually"}. Change`}
+              className="absolute inset-y-1 left-1 flex cursor-pointer items-center gap-1 rounded-md px-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
+            >
+              <ModeIcon className="h-5 w-5" />
+              <ChevronDown className="h-3 w-3" />
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <AllocationModeTip mode={auto ? "auto" : "manual"} />
+        </Tooltip>
         <DropdownMenuContent align="start">
           <DropdownMenuRadioGroup value={auto ? "auto" : "manual"} onValueChange={pick}>
-            <DropdownMenuRadioItem value="manual">Enter manually</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="auto">Calculate from budget lines</DropdownMenuRadioItem>
+            {(["manual", "auto"] as const).map((mode) => (
+              <Tooltip key={mode}>
+                <TooltipTrigger asChild>
+                  <DropdownMenuRadioItem value={mode}>{mode === "auto" ? "Calculate from budget lines" : "Enter manually"}</DropdownMenuRadioItem>
+                </TooltipTrigger>
+                <AllocationModeTip mode={mode} side="left" />
+              </Tooltip>
+            ))}
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -320,7 +320,7 @@ function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) 
             </>
           )}
           <TreeCell depth={depth} expandable={expandable} expanded={open} onToggle={() => setExpanded((e) => ({ ...e, [c.id]: !open }))}>
-            {leaf && depth > 0 && !editable && <AllocationModeIcon entered={!auto} hasLines={lineCount > 0} />}
+            {leaf && depth > 0 && !editable && <AllocationModeIcon mode={auto && lineCount > 0 ? "auto" : "manual"} />}
             <span className={depth === 0 ? "text-[15px] font-semibold text-foreground" : "text-sm font-normal text-foreground"}>{c.name}</span>
             {buffer > 0 && (
               <span className="ml-2 inline-flex whitespace-nowrap rounded bg-rag-green/15 px-1.5 py-0.5 text-xs text-rag-green">

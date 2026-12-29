@@ -3,7 +3,7 @@
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
 ## 2026-12-29 — Budget details: how each category was planned (Salma + Claude)
-- Budget details (live and draft): icon with a tooltip before each subcategory, never a main category (hand = entered manually, calculator = calculated from budget lines; `AllocationModeIcon.tsx`). It replaces the "Sum of budget lines" text (kept on main categories) and the file icon on budget lines there; Edit budget keeps both. PRD copy updated.
+- Budget details (live and draft): icon with a tooltip before each subcategory, never a main category (hand = entered manually, calculator = calculated from budget lines; `AllocationModeIcon.tsx`). It replaces the "Sum of budget lines" text (kept on main categories) and the file icon on budget lines there; Edit budget keeps both. The tooltips explain each option, and also show on Edit budget (icon and menu options). PRD copy updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; icons and tooltips checked in the browser, Dark and Light. Figma not updated yet (waits for approval).
 
 ## 2026-12-29 — Category budget: enter manually or calculate from budget lines (Salma + Claude)

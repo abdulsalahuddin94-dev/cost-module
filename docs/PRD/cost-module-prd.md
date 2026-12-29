@@ -41,7 +41,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
   - **Publish budget** validates the draft, asks for confirmation and moves it to Active. When something is missing, the form opens with those fields marked.
   - Drafts count in no statistic, and don't show in Cost management or the Dashboard. One budget per year, draft or active: a year that has a draft can't be picked for another budget. A category used in a draft can't be deleted.
   - A saved (active) budget can't go back to draft: Edit budget has no Save as draft, on the page or in its leave popup (Salma, 2026-12-29).
-- **Budget details**: all saved information; each subcategory has an icon before its name, with a tooltip: Entered manually, Calculated from budget lines, or No amount entered yet. Main categories have no icon (Salma, 2026-12-29); budget lines can be added under a category directly (no Edit needed). Editing and deleting budget lines is done from Edit budget only (Salma, 2026-12-22).
+- **Budget details**: all saved information; each subcategory has an icon before its name, with a tooltip that explains its option (Enter manually or Calculate from budget lines; a category with nothing planned shows Enter manually). Main categories have no icon (Salma, 2026-12-29); budget lines can be added under a category directly (no Edit needed). Editing and deleting budget lines is done from Edit budget only (Salma, 2026-12-22).
 - No general **Add budget line** CTA at the top of the page: lines are added from the plus icon of their category (Salma, 2026-12-22; the Google Doc still lists it).
 
 ## 4. Cost management
