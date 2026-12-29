@@ -23,6 +23,7 @@ import {
   yearRemainingFor, type BudgetDraft, type BudgetLine, type CostCategory, type CostData,
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
+import { AllocationInput } from "./AllocationInput";
 import { AmountInput } from "./AmountInput";
 import { BudgetLineDialog } from "./BudgetLineDialog";
 import { RowIconAction } from "./RowIconAction";
@@ -329,12 +330,13 @@ function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) 
         <StyledTableCell className="w-56">
           {leaf && editable ? (
             <div className="space-y-1">
-              <AmountInput
+              <AllocationInput
+                name={c.name}
                 value={allocText[c.id] ?? ""}
+                linesSum={linesTotal(draft.lines, c.id)}
+                hasLines={lineCount > 0}
                 onChange={(v) => setAllocation(c.id, v)}
-                placeholder={planned ? formatAmount(planned) : "Enter amount"}
-                aria-invalid={!!error}
-                className="text-right num-mono"
+                invalid={!!error}
               />
               {error ? (
                 <p className="text-xs text-[var(--field-error-fg)]">{error}</p>

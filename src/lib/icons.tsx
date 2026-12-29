@@ -117,6 +117,7 @@ export const FileUp = sax("DocumentUpload");
 export const Filter = sax("Setting4");
 /** Table row actions — Edit / Delete buttons. */
 export const EditAction = sax("Edit2");
+export const Calculator = sax("Calculator");
 export const DeleteAction = sax("Trash");
 export const Flame = sax("Flash");
 export const Folder = sax("Folder");

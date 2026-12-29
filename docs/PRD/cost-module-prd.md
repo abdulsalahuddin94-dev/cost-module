@@ -28,7 +28,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
   - **Budget information**: Financial year (mandatory); Total budget (⃁) — entered manually **or** calculated automatically as the sum of the category budgets. Both must be supported. Amounts show in financial format.
   - **Cost category budget allocation**: all active categories, Main → Sub, each with Category name, Type, Planned budget (⃁), and a plus icon "Add budget line".
     - Planned budget: English numerals, financial format. A category budget above the remaining year budget shows "Amount cannot exceed the year budget. Remaining ⃁ [amount]" and is blocked.
-    - A category with no planned budget entered = sum of its budget lines.
+    - Each category without subcategories has two options in a small menu inside its amount field: **Enter manually** or **Calculate from budget lines** (Salma, 2026-12-29). A calculated amount is read-only. With no planned budget entered, a category = sum of its budget lines.
     - A main category = sum of its subcategories.
   - **Add budget line** popup (plus icon with tooltip "Add budget line"): Name (mandatory; English letters and numbers only), Cost category (mandatory; preselected and locked from the plus icon), Planned amount (⃁, mandatory; English numerals; must not exceed the remaining category planned budget when one is set: "Amount cannot exceed the category planned budget. Remaining ⃁ [amount]"), Date (mandatory; date picker limited to the selected financial year). Without a year: "Choose the budget Financial Year first".
   - **Buffer**: category planned budget − its budget lines, shown as a "Buffer (amount)" tag when positive.

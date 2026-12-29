@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-29 — Category budget: enter manually or calculate from budget lines (Salma + Claude)
+- Add / Edit budget: the amount field of each category without subcategories has a small icon menu (pencil / calculator) with the two options (`AllocationInput.tsx`). Calculated amounts are read-only; switching to manual starts from the current sum. No data model change. PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; switching checked in the browser, Dark and Light. Figma not updated yet (waits for approval).
+
 ## 2026-12-29 — Drafts open read-only, with Edit, Delete and Publish (Salma + Claude)
 - Clicking a draft card opens it read-only with Delete, Edit and Publish budget, in that order (`/cost/budgets/new?draft=<id>`). Edit (`&edit=true`, also the card's pencil) has Cancel, Save as draft and Publish budget; Cancel and Save as draft go back to the draft page.
 - Publish budget asks first, then moves the draft to Active. A draft that isn't ready opens in edit with its fields marked (`&check=true`).
