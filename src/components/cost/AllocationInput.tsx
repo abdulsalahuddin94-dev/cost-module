@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Calculator, ChevronDown, EditAction } from "@/lib/icons";
+import { Calculator, ChevronDown, ManualEntry } from "@/lib/icons";
 import { formatAmount } from "@/lib/cost-data";
 import { AmountInput } from "./AmountInput";
 
@@ -24,7 +24,7 @@ export function AllocationInput({ name, value, linesSum, hasLines, onChange, inv
   // Clearing the amount keeps the field open for a new one until the user leaves it.
   const [typing, setTyping] = useState(false);
   const auto = value === "" && !typing && (hasLines || autoPicked);
-  const ModeIcon = auto ? Calculator : EditAction;
+  const ModeIcon = auto ? Calculator : ManualEntry;
 
   function pick(mode: string) {
     setAutoPicked(mode === "auto");

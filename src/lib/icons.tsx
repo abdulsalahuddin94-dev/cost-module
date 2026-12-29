@@ -4,7 +4,7 @@
  */
 import * as Sax from "iconsax-react";
 import { Icon } from "@iconify/react";
-import { X as LucideX, Check as LucideCheck, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
+import { X as LucideX, Check as LucideCheck, ChevronsDownUp, ChevronsUpDown, TextCursorInput } from "lucide-react";
 export { ChevronsDownUp, ChevronsUpDown };
 import type { SVGProps } from "react";
 
@@ -118,6 +118,10 @@ export const Filter = sax("Setting4");
 /** Table row actions — Edit / Delete buttons. */
 export const EditAction = sax("Edit2");
 export const Calculator = sax("Calculator");
+/** Amount typed by hand (field with a text cursor). */
+export const ManualEntry = ({ isActive: _isActive, ...rest }: IconProps) => (
+  <TextCursorInput strokeWidth={1.75} {...(rest as Record<string, unknown>)} />
+);
 export const DeleteAction = sax("Trash");
 export const Flame = sax("Flash");
 export const Folder = sax("Folder");
