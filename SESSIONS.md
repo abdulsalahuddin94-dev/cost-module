@@ -2,6 +2,12 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-29 — Drafts open read-only, with Edit, Delete and Publish (Salma + Claude)
+- Clicking a draft card opens it read-only with Edit, Delete and Publish budget (`/cost/budgets/new?draft=<id>`). Edit (`&edit=true`, also the card's pencil) has Cancel, Save as draft and Publish budget; Cancel and Save as draft go back to the draft page.
+- Publish budget asks first, then moves the draft to Active. A draft that isn't ready opens in edit with its fields marked (`&check=true`).
+- Active budgets have no Save as draft, on Edit budget or in its leave popup (rule confirmed by Salma; no code change needed). PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; full flow checked in the browser, draft page in Dark and Light. Figma not updated yet (waits for approval).
+
 ## 2026-12-28 — Demo: 2028 goes back to draft on refresh (Salma + Claude)
 - Every refresh restores the 2028 example draft when it was moved to Active or deleted (`withExampleDraft`), so the draft case is always visible. A 2028 budget saved as active is removed with its lines on refresh; edits to the draft itself are kept. Demo behavior only, not a business rule.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; move to Active, delete and edit, each followed by a refresh, checked in the browser.

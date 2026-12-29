@@ -164,7 +164,7 @@ export function BudgetsTab() {
           <EmptyRegion id="cost-budget-drafts" force={drafts.length === 0}>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {drafts.map((d) => {
-                const open = () => navigate({ to: "/cost/budgets/new", search: { draft: d.id } });
+                const open = (edit?: true) => navigate({ to: "/cost/budgets/new", search: { draft: d.id, edit } });
                 return (
                   <BudgetCard
                     key={d.id}
@@ -176,8 +176,8 @@ export function BudgetsTab() {
                       { label: "Budget lines", value: d.lines.length, money: false },
                     ]}
                     footer={<p className="text-xs text-muted-foreground">Last saved {formatDateWithYear(d.savedAt)}</p>}
-                    onOpen={open}
-                    onEdit={open}
+                    onOpen={() => open()}
+                    onEdit={() => open(true)}
                     onDelete={() => setDeletingDraft(d)}
                   />
                 );

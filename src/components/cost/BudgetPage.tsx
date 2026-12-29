@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -13,7 +13,7 @@ import {
 } from "@/components/StyledTable";
 import { TableRowActions } from "@/components/TableRowActions";
 import { EmptyRegion } from "@/lib/empty-preview";
-import { EditAction, FileText } from "@/lib/icons";
+import { DeleteAction, EditAction, FileText, Send } from "@/lib/icons";
 import { formatDateWithYear } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
@@ -47,7 +47,7 @@ function commitDraft(d: CostData, draft: BudgetDraft, budgetId: string): CostDat
   };
 }
 
-type BudgetPageProps = { mode: BudgetPageMode; year?: number; /** Saved draft to continue on the Add budget page. */ draftId?: string };
+type BudgetPageProps = { mode: BudgetPageMode; year?: number; /** Saved draft to show (view) or continue (new). */ draftId?: string; /** Marks the fields that stop the draft from being published. */ check?: boolean };
 
 /** Add budget, Edit budget and Budget details pages (PRD 3.3 – 3.8). */
 export function BudgetPage(props: BudgetPageProps) {
@@ -57,7 +57,7 @@ export function BudgetPage(props: BudgetPageProps) {
   return <BudgetForm {...props} />;
 }
 
-function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
+function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) {
   const { data, rows, update } = useCost();
   const navigate = useNavigate();
   const cats = data.categories;
@@ -77,7 +77,8 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
   );
   const [draftState, setDraft] = useState<BudgetDraft>(initial);
   // Details page: lines are added straight on the saved budget (PRD 3.8); editing and deleting them is on the Edit budget page.
-  const draft: BudgetDraft = mode === "view" && routeYear ? (draftFromStore(data, routeYear) ?? initial) : draftState;
+  const savedNow = routeYear ? draftFromStore(data, routeYear) : data.drafts.find((x) => x.id === draftId);
+  const draft: BudgetDraft = mode === "view" ? (savedNow ?? initial) : draftState;
   const [totalText, setTotalText] = useState(initial.totalMode === "manual" && initial.total ? String(initial.total) : "");
   const [allocText, setAllocText] = useState<Record<string, string>>(
     Object.fromEntries(Object.entries(initial.allocations).map(([k, v]) => [k, String(v)])),
@@ -87,6 +88,7 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
   const [totalError, setTotalError] = useState<React.ReactNode>();
   const [lineDialog, setLineDialog] = useState<{ open: boolean; categoryId?: string; editing?: BudgetLine }>({ open: false });
   const [deletingLine, setDeletingLine] = useState<BudgetLine | null>(null);
+  const [draftDialog, setDraftDialog] = useState<"publish" | "delete" | null>(null);
 
   // Checked once: saving the budget removes its draft while this page is still open.
   const [draftMissing] = useState(() => !!draftId && !data.drafts.some((d) => d.id === draftId));
@@ -131,6 +133,8 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
     setLineDialog({ open: true, categoryId });
   }
 
+  const confirmHint = draftId ? "Save as draft or publish to confirm." : "Save the budget to confirm.";
+
   function saveLine(line: BudgetLine) {
     const isEdit = draft.lines.some((l) => l.id === line.id);
     if (mode === "view") {
@@ -140,7 +144,7 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
     }
     setExpanded((e) => ({ ...e, [line.categoryId]: true }));
     if (mode === "view") toast.done("Budget line", "added");
-    else toast.info(`Budget line ${isEdit ? "updated" : "added"}. Save the budget to confirm.`);
+    else toast.info(`Budget line ${isEdit ? "updated" : "added"}. ${confirmHint}`);
   }
 
   function confirmDeleteLine() {
@@ -148,11 +152,11 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
     const id = deletingLine.id;
     setDraft((d) => ({ ...d, lines: d.lines.filter((l) => l.id !== id) }));
     setDeletingLine(null);
-    toast.info("Budget line deleted. Save the budget to confirm.");
+    toast.info(`Budget line deleted. ${confirmHint}`);
   }
 
-  /** Validates and saves the draft; false when a field needs fixing. */
-  function commit(): boolean {
+  /** Marks the fields that need fixing; true when the budget can be saved. */
+  function validate(): boolean {
     let ok = true;
     if (!draft.year) { setYearError("Select the financial year"); ok = false; }
     if (draft.totalMode === "manual") {
@@ -167,14 +171,39 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
       setExpanded((e) => ({ ...e, [badCategory.parentId ?? badCategory.id]: true }));
       ok = false;
     }
-    if (!ok) { toast.error("Check the highlighted fields"); return false; }
+    return ok;
+  }
+
+  /** Saves the budget as active; a draft it came from is removed. False when a field needs fixing. */
+  function commit(): boolean {
+    if (!validate()) { toast.error("Check the highlighted fields"); return false; }
     update((d) => ({ ...commitDraft(d, draft, saved?.id ?? newId("bud")), drafts: d.drafts.filter((x) => x.id !== draftId) }));
-    toast.done("Budget", mode === "new" ? "created" : "saved");
+    toast.done("Budget", draftId ? "published" : mode === "new" ? "created" : "saved");
     leaving.current = true;
     return true;
   }
 
-  /** Keeps the budget as it is, without validation; it counts nowhere until Save budget. */
+  /** Publishing can't be undone, so it asks first. A draft that isn't ready opens in edit with its fields marked. */
+  function askPublish() {
+    if (validate()) { setDraftDialog("publish"); return; }
+    toast.error("Check the highlighted fields");
+    if (!editable) navigate({ to: "/cost/budgets/new", search: { draft: draftId, edit: true, check: true } });
+  }
+
+  function deleteDraft() {
+    setDraftDialog(null);
+    update((d) => ({ ...d, drafts: d.drafts.filter((x) => x.id !== draftId) }));
+    toast.done("Budget draft", "deleted");
+    leave("drafts");
+  }
+
+  useEffect(() => {
+    if (check && editable) validate();
+    // Only when the page opens; after that Publish budget checks again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Keeps the budget as it is, without validation; it counts nowhere until it is published. */
   function saveDraft() {
     const record = { ...draft, id: draftId ?? newId("draft"), savedAt: todayIso() };
     update((d) => ({ ...d, drafts: [...d.drafts.filter((x) => x.id !== record.id), record] }));
@@ -194,6 +223,7 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
 
   const dirty = editable && JSON.stringify(draftState) !== JSON.stringify(initial);
   const leave = (view?: "drafts") => navigate({ to: "/cost", search: { tab: "budgets", view } });
+  const openDraft = (edit?: true) => navigate({ to: "/cost/budgets/new", search: { draft: draftId, edit } });
   // Every way out (Cancel, sidebar, breadcrumb, browser back) asks first; refresh and tab close use the browser's own prompt.
   const leaving = useRef(false);
   const blocker = useBlocker({
@@ -211,7 +241,8 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
     );
   }
 
-  const title = draftId ? "Edit draft budget" : mode === "new" ? "Add budget" : mode === "edit" ? `Edit ${routeYear} budget` : `${routeYear} budget`;
+  const draftTitle = draft.year ? `${draft.year} draft budget` : "draft budget";
+  const title = draftId ? (editable ? `Edit ${draftTitle}` : draft.year ? draftTitle : "Draft budget") : mode === "new" ? "Add budget" : mode === "edit" ? `Edit ${routeYear} budget` : `${routeYear} budget`;
   const isOpen = (id: string) => expanded[id] ?? true;
 
   /** Vertical tree guides of ancestors that still have siblings below (x positions in px). */
@@ -321,7 +352,7 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
         </StyledTableCell>
         <StyledTableCell>
           <div className="flex h-9 items-center justify-end">
-            {leaf && usable && <RowIconAction label="Add budget line" onClick={() => openLineDialog(c.id)} />}
+            {leaf && usable && (editable || !draftId) && <RowIconAction label="Add budget line" onClick={() => openLineDialog(c.id)} />}
           </div>
         </StyledTableCell>
       </StyledTableRow>
@@ -343,18 +374,40 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
         title={title}
         current={title}
         actions={
-          mode === "view" ? (
+          mode === "view" && draftId ? (
+            <>
+              <Button variant="secondary" onClick={() => openDraft(true)}>
+                <EditAction className="h-5 w-5" />
+                Edit
+              </Button>
+              <Button variant="dangerOutline" onClick={() => setDraftDialog("delete")}>
+                <DeleteAction className="h-5 w-5" />
+                Delete
+              </Button>
+              <Button onClick={askPublish}>
+                <Send className="h-5 w-5" />
+                Publish budget
+              </Button>
+            </>
+          ) : mode === "view" ? (
             <Button onClick={() => navigate({ to: "/cost/budgets/$year", params: { year: String(routeYear) }, search: { edit: true } })}>
               <EditAction className="h-5 w-5" />
               Edit budget
             </Button>
           ) : (
             <>
-              <Button variant="secondary" onClick={() => leave(draftId ? "drafts" : undefined)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => (draftId ? openDraft() : leave())}>Cancel</Button>
               {mode === "new" && (
-                <Button variant="outline" disabled={!dirty} onClick={() => { saveDraft(); leave("drafts"); }}>Save as draft</Button>
+                <Button variant="outline" disabled={!dirty} onClick={() => { saveDraft(); if (draftId) openDraft(); else leave("drafts"); }}>Save as draft</Button>
               )}
-              <Button onClick={() => { if (commit()) leave(); }}>Save budget</Button>
+              {draftId ? (
+                <Button onClick={askPublish}>
+                  <Send className="h-5 w-5" />
+                  Publish budget
+                </Button>
+              ) : (
+                <Button onClick={() => { if (commit()) leave(); }}>Save budget</Button>
+              )}
             </>
           )
         }
@@ -372,7 +425,7 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
               searchable={false}
             >
               <SelectTrigger aria-invalid={!!yearError || undefined}>
-                <SelectValue placeholder="Select year" />
+                <SelectValue placeholder={editable ? "Select year" : "Not selected"} />
               </SelectTrigger>
               <SelectContent>
                 {freeYears.map((y) => (
@@ -453,10 +506,29 @@ function BudgetForm({ mode, year: routeYear, draftId }: BudgetPageProps) {
         description={
           deletingLine && (actualOf(rows, deletingLine.id) > 0 || data.contracts.some((c) => c.lineId === deletingLine.id))
             ? "Its actual spend records are deleted and linked business trips, spare parts and contracts are unlinked. Category amounts are recalculated. Save the budget to confirm."
-            : "Category amounts are recalculated. Save the budget to confirm."
+            : `Category amounts are recalculated. ${confirmHint}`
         }
         confirmLabel="Delete"
         onConfirm={confirmDeleteLine}
+      />
+      <ConfirmDialog
+        open={draftDialog === "publish"}
+        onOpenChange={(o) => !o && setDraftDialog(null)}
+        tone="info"
+        icon={Send}
+        title={`Publish the ${draft.year} budget?`}
+        description="It moves to Active and counts in Cost management and the Dashboard. A published budget can't go back to draft."
+        confirmLabel="Publish"
+        onConfirm={() => { setDraftDialog(null); if (commit()) leave(); }}
+      />
+      <ConfirmDialog
+        open={draftDialog === "delete"}
+        onOpenChange={(o) => !o && setDraftDialog(null)}
+        tone="danger"
+        title={draft.year ? `Delete the ${draft.year} draft budget?` : "Delete this draft budget?"}
+        description="Everything entered in this draft will be removed. This can't be undone."
+        confirmLabel="Delete"
+        onConfirm={deleteDraft}
       />
       <ConfirmDialog
         open={blocker.status === "blocked"}
