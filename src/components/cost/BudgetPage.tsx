@@ -376,13 +376,13 @@ function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) 
         actions={
           mode === "view" && draftId ? (
             <>
-              <Button variant="secondary" onClick={() => openDraft(true)}>
-                <EditAction className="h-5 w-5" />
-                Edit
-              </Button>
               <Button variant="dangerOutline" onClick={() => setDraftDialog("delete")}>
                 <DeleteAction className="h-5 w-5" />
                 Delete
+              </Button>
+              <Button variant="secondary" onClick={() => openDraft(true)}>
+                <EditAction className="h-5 w-5" />
+                Edit
               </Button>
               <Button onClick={askPublish}>
                 <Send className="h-5 w-5" />
