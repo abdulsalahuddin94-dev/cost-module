@@ -320,7 +320,7 @@ function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) 
             </>
           )}
           <TreeCell depth={depth} expandable={expandable} expanded={open} onToggle={() => setExpanded((e) => ({ ...e, [c.id]: !open }))}>
-            {leaf && !editable && <AllocationModeIcon entered={!auto} hasLines={lineCount > 0} />}
+            {leaf && depth > 0 && !editable && <AllocationModeIcon entered={!auto} hasLines={lineCount > 0} />}
             <span className={depth === 0 ? "text-[15px] font-semibold text-foreground" : "text-sm font-normal text-foreground"}>{c.name}</span>
             {buffer > 0 && (
               <span className="ml-2 inline-flex whitespace-nowrap rounded bg-rag-green/15 px-1.5 py-0.5 text-xs text-rag-green">
@@ -352,6 +352,8 @@ function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) 
             <div className="text-right">
               <span className="num-mono text-foreground">{formatAmount(planned)}</span>
               {!leaf && <p className="text-xs text-muted-foreground">Sum of subcategories</p>}
+              {/* Main categories have no icon, so a calculated one says it here. */}
+              {leaf && depth === 0 && auto && planned > 0 && <p className="text-xs text-muted-foreground">Sum of budget lines</p>}
             </div>
           )}
         </StyledTableCell>

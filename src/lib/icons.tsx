@@ -127,7 +127,7 @@ const HAND_TAP = {
 
 /** Amount entered by hand. */
 export const ManualEntry = ({ size, isActive: _isActive, ...rest }: IconProps) => (
-  <Icon icon={HAND_TAP} width={size ?? 20} height={size ?? 20} {...(rest as Record<string, unknown>)} />
+  <Icon ssr icon={HAND_TAP} width={size ?? 20} height={size ?? 20} {...(rest as Record<string, unknown>)} />
 );
 export const DeleteAction = sax("Trash");
 export const Flame = sax("Flash");
