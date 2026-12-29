@@ -3,7 +3,7 @@
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
 ## 2026-12-29 — Category budget: enter manually or calculate from budget lines (Salma + Claude)
-- Add / Edit budget: the amount field of each category without subcategories has a small icon menu (hand / calculator) with the two options (`AllocationInput.tsx`). Calculated amounts are read-only; switching to manual starts from the current sum. No data model change. PRD copy updated.
+- Add / Edit budget: the amount field of each category without subcategories has a small icon menu (hand with coins / calculator) with the two options (`AllocationInput.tsx`). Calculated amounts are read-only; switching to manual starts from the current sum. No data model change. PRD copy updated.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; switching checked in the browser, Dark and Light. Figma not updated yet (waits for approval).
 
 ## 2026-12-29 — Drafts open read-only, with Edit, Delete and Publish (Salma + Claude)

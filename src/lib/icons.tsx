@@ -4,7 +4,7 @@
  */
 import * as Sax from "iconsax-react";
 import { Icon } from "@iconify/react";
-import { X as LucideX, Check as LucideCheck, ChevronsDownUp, ChevronsUpDown, Pointer } from "lucide-react";
+import { X as LucideX, Check as LucideCheck, ChevronsDownUp, ChevronsUpDown, HandCoins } from "lucide-react";
 export { ChevronsDownUp, ChevronsUpDown };
 import type { SVGProps } from "react";
 
@@ -120,7 +120,7 @@ export const EditAction = sax("Edit2");
 export const Calculator = sax("Calculator");
 /** Amount entered by hand. */
 export const ManualEntry = ({ isActive: _isActive, ...rest }: IconProps) => (
-  <Pointer strokeWidth={1.75} {...(rest as Record<string, unknown>)} />
+  <HandCoins strokeWidth={1.5} {...(rest as Record<string, unknown>)} />
 );
 export const DeleteAction = sax("Trash");
 export const Flame = sax("Flash");

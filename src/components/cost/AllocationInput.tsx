@@ -42,7 +42,7 @@ export function AllocationInput({ name, value, linesSum, hasLines, onChange, inv
             value={value}
             onChange={(v) => { setTyping(true); onChange(v); }}
             aria-invalid={invalid}
-            className="pl-14 text-right num-mono"
+            className="pl-16 text-right num-mono"
           />
         </div>
       )}
@@ -52,7 +52,7 @@ export function AllocationInput({ name, value, linesSum, hasLines, onChange, inv
           title={auto ? "Calculated from budget lines" : "Entered manually"}
           className="absolute inset-y-1 left-1 flex cursor-pointer items-center gap-1 rounded-md px-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
         >
-          <ModeIcon className="h-4 w-4" />
+          <ModeIcon className="h-5 w-5" />
           <ChevronDown className="h-3 w-3" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
