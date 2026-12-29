@@ -24,6 +24,7 @@ import {
 } from "@/lib/cost-data";
 import { useCost } from "@/lib/cost-store";
 import { AllocationInput } from "./AllocationInput";
+import { AllocationModeIcon } from "./AllocationModeIcon";
 import { AmountInput } from "./AmountInput";
 import { BudgetLineDialog } from "./BudgetLineDialog";
 import { RowIconAction } from "./RowIconAction";
@@ -263,11 +264,13 @@ function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) 
           <StyledTableCell className="relative">
             {railLines(rails)}
             <span aria-hidden className={cn("absolute -top-1.5 w-px bg-muted-foreground/60", last ? "bottom-1/2" : "-bottom-1.5")} style={{ left: guideX }} />
-            <span aria-hidden className="absolute top-1/2 h-px w-5 bg-muted-foreground/60" style={{ left: guideX }} />
-            <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 24 + 32 }}>
-              <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
-                <FileText className="h-3.5 w-3.5" />
-              </span>
+            <span aria-hidden className={cn("absolute top-1/2 h-px bg-muted-foreground/60", editable ? "w-5" : "w-11")} style={{ left: guideX }} />
+            <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 24 + (editable ? 32 : 64) }}>
+              {editable && (
+                <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
+                  <FileText className="h-3.5 w-3.5" />
+                </span>
+              )}
               <span className="truncate text-foreground" title={l.name}>{l.name}</span>
             </div>
           </StyledTableCell>
@@ -317,6 +320,7 @@ function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) 
             </>
           )}
           <TreeCell depth={depth} expandable={expandable} expanded={open} onToggle={() => setExpanded((e) => ({ ...e, [c.id]: !open }))}>
+            {leaf && !editable && <AllocationModeIcon entered={!auto} hasLines={lineCount > 0} />}
             <span className={depth === 0 ? "text-[15px] font-semibold text-foreground" : "text-sm font-normal text-foreground"}>{c.name}</span>
             {buffer > 0 && (
               <span className="ml-2 inline-flex whitespace-nowrap rounded bg-rag-green/15 px-1.5 py-0.5 text-xs text-rag-green">
@@ -348,7 +352,6 @@ function BudgetForm({ mode, year: routeYear, draftId, check }: BudgetPageProps) 
             <div className="text-right">
               <span className="num-mono text-foreground">{formatAmount(planned)}</span>
               {!leaf && <p className="text-xs text-muted-foreground">Sum of subcategories</p>}
-              {leaf && auto && planned > 0 && <p className="text-xs text-muted-foreground">Sum of budget lines</p>}
             </div>
           )}
         </StyledTableCell>
