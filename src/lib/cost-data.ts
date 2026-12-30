@@ -75,7 +75,6 @@ export type Contract = {
   start: string;
   end: string;
   budget: number;
-  approvalDate: string;
   items: ContractItem[];
   lineId: string | null;
 };
@@ -475,18 +474,18 @@ export function seedData(): CostData {
     P("pt-5", "Cooling tower fan motor", "Roof", "HVAC", "2026-12-03", "CT-01", "Motor burnt out", 7_800, 1),
     P("pt-6", "Fire pump seal kit", "Pump room", "Fire fighting", "2026-11-25", "FP-01", "Leak at pump seal", 1_150, 2),
   ];
-  const K = (id: string, name: string, type: string, start: string, end: string, budget: number, approvalDate: string, items: [string, string, number][], lineId: string | null = null): Contract =>
-    ({ id, name, type, start, end, budget, approvalDate, lineId, items: items.map(([item, receivedDate, cost], n) => ({ id: `${id}-${n + 1}`, name: item, receivedDate, cost })) });
+  const K = (id: string, name: string, type: string, start: string, end: string, budget: number, items: [string, string, number][], lineId: string | null = null): Contract =>
+    ({ id, name, type, start, end, budget, lineId, items: items.map(([item, receivedDate, cost], n) => ({ id: `${id}-${n + 1}`, name: item, receivedDate, cost })) });
   const contracts: Contract[] = [
-    K("ct-1", "Roof insulation works", "Construction", "2026-10-01", "2026-12-31", 260_000, "2026-09-15",
+    K("ct-1", "Roof insulation works", "Construction", "2026-10-01", "2026-12-31", 260_000,
       [["Site preparation", "2026-10-06", 40_000], ["Insulation materials", "2026-10-20", 80_000]], "bl-roof"),
-    K("ct-2", "Chiller maintenance services", "Maintenance", "2026-01-01", "2026-12-31", 48_000, "2025-12-10",
+    K("ct-2", "Chiller maintenance services", "Maintenance", "2026-01-01", "2026-12-31", 48_000,
       [["Quarterly service Q1", "2026-03-31", 12_000], ["Quarterly service Q2", "2026-06-30", 12_000], ["Quarterly service Q3", "2026-09-30", 12_000]]),
-    K("ct-3", "Technician outsourcing", "Service", "2026-07-01", "2026-12-31", 45_000, "2026-06-18",
+    K("ct-3", "Technician outsourcing", "Service", "2026-07-01", "2026-12-31", 45_000,
       [["Technicians October", "2026-10-31", 15_000], ["Technicians November", "2026-11-30", 15_000]]),
-    K("ct-4", "Electrical spares supply", "Supply", "2026-06-01", "2027-05-31", 40_000, "2026-05-20",
+    K("ct-4", "Electrical spares supply", "Supply", "2026-06-01", "2027-05-31", 40_000,
       [["Contactors and relays", "2026-08-12", 9_400], ["Cable lugs and glands", "2026-11-04", 6_250]]),
-    K("ct-5", "Fire system inspection", "Service", "2026-12-01", "2027-11-30", 30_000, "2026-11-22", []),
+    K("ct-5", "Fire system inspection", "Service", "2026-12-01", "2027-11-30", 30_000, []),
   ];
   return { categories, budgets, drafts, lines, spends, trips, parts, contracts };
 }

@@ -16,7 +16,7 @@ import { useCost } from "@/lib/cost-store";
 import { LinkedToCell } from "./LinkedToCell";
 import { useLinking } from "./LinkedRecords";
 
-const COLS = 7;
+const COLS = 6;
 const ITEM_GRID = "grid-cols-3 gap-x-4";
 const NO_DATES: DateRangeValue = { from: "", to: "" };
 
@@ -76,7 +76,6 @@ export function ContractsTab() {
         <StyledTableCell>{c.type}</StyledTableCell>
         <StyledTableCell className="whitespace-nowrap">{formatDateWithYear(c.start)} – {formatDateWithYear(c.end)}</StyledTableCell>
         <StyledTableCell className="num-mono text-right text-foreground">{formatAmount(c.budget)}</StyledTableCell>
-        <StyledTableCell className="whitespace-nowrap pl-10">{formatDateWithYear(c.approvalDate)}</StyledTableCell>
         <StyledTableCell className="text-center" onClick={(e) => e.stopPropagation()}>
           <LinkedToCell lineName={lineName(c.lineId)} onLink={() => link(target(c))} onUnlink={() => unlink(target(c))} />
         </StyledTableCell>
@@ -142,7 +141,6 @@ export function ContractsTab() {
                 <StyledTableHead>Type</StyledTableHead>
                 <StyledTableHead>Start / end date</StyledTableHead>
                 <StyledTableHead className="text-right">Budget (<RiyalSign />)</StyledTableHead>
-                <StyledTableHead className="pl-10">Approval date</StyledTableHead>
                 <StyledTableHead className="w-56 text-center">Linked to</StyledTableHead>
               </StyledTableHeaderRow>
             </StyledTableHeader>

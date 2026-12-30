@@ -2,6 +2,10 @@
 
 Newest first. Every session that changes code adds an entry: date, what changed, how it was verified, who (Abdul / Salma / tool).
 
+## 2026-12-30 — Contracts: Approval date removed (Salma + Claude)
+- Contracts table no longer has the "Approval date" column; the field is also removed from the contract type and the demo data. PRD copy updated.
+- Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; table and an expanded contract checked in the browser, Dark and Light. Figma updated (16 Contracts screens).
+
 ## 2026-12-30 — Contracts: more space after the Cost column (Salma + Claude)
 - Payment milestones table inside a contract: Cost no longer sits against the right border; it lines up under "Linked to". The table stays full width.
 - Verified: `npx tsc --noEmit`, `npm test` and `npm run build` OK; checked in the browser, Dark and Light. Figma updated.

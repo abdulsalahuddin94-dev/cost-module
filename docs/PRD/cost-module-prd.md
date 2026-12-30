@@ -77,7 +77,7 @@ Rules: one parent at most; max Parent → Child; children inherit Type (read-onl
 - Same link / edit / unlink flow as Business trips. Linked record: Name = item name, Date = spare part date, Amount = calculated cost.
 
 ## 7A. Contracts (Salma, 2026-12-28; not in the client's v2.0 document)
-- Contracts come from the CLM product (not created or edited here). Paginated table: Contract name, Type, Start / end date, Budget, Approval date, Linked to. Empty state when none.
+- Contracts come from the CLM product (not created or edited here). Paginated table: Contract name, Type, Start / end date, Budget, Linked to. Empty state when none.
 - A contract row expands to its **payment milestones** (its actual spend items): Name of payment milestone, Received date, Cost. A contract with no items yet has no expand arrow.
 - **Filter:** Type, Date (same rule as Business trips). Search by contract name.
 - Same link / unlink flow as Business trips, for the whole contract. Every item of a linked contract shows under the budget line in Cost management: Name = item name, Source = Contract, Date = received date, Amount = cost. Not editable there. Items of an unlinked contract don't count as actual spend.
