@@ -88,13 +88,13 @@ export function ContractsTab() {
         <StyledTableCell colSpan={COLS} className="px-0 pb-3 pt-1">
           <div className="ml-8 border-l border-border pl-3">
             <div className="overflow-hidden rounded-lg bg-table-header-bg">
-              <div className={cn("grid items-center px-5 py-3 text-sm font-normal text-table-header-fg", ITEM_GRID)}>
+              <div className={cn("grid items-center py-3 pl-5 pr-20 text-sm font-normal text-table-header-fg", ITEM_GRID)}>
                 <span>Name of payment milestone</span>
                 <span className="text-center">Received date</span>
                 <span className="text-right">Cost (<RiyalSign />)</span>
               </div>
               {[...c.items].sort((a, b) => a.receivedDate.localeCompare(b.receivedDate)).map((i) => (
-                <div key={i.id} className={cn("grid items-center border-t border-border px-5 py-3 text-sm text-foreground transition-colors hover:bg-table-row-hover", ITEM_GRID)}>
+                <div key={i.id} className={cn("grid items-center border-t border-border py-3 pl-5 pr-20 text-sm text-foreground transition-colors hover:bg-table-row-hover", ITEM_GRID)}>
                   <span className="truncate" title={i.name}>{i.name}</span>
                   <span className="text-center">{formatDateWithYear(i.receivedDate)}</span>
                   <span className="num-mono text-right">{formatAmount(i.cost)}</span>
